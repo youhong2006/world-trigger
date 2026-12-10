@@ -414,9 +414,9 @@ export function createGameUI({
         zz = x * s + z * c;
       return [320 + xx * 10, 240 + zz * 5 - y * 9];
     };
-    ctx.fillStyle = '#0a202d';
+    ctx.fillStyle = '#101b29';
     ctx.fillRect(0, 0, 640, 380);
-    ctx.strokeStyle = '#24404f';
+    ctx.strokeStyle = 'rgba(107, 139, 164, 0.28)';
     ctx.lineWidth = 1;
     for (let n = -30; n <= 30; n += 5) {
       for (const pair of [
@@ -437,41 +437,54 @@ export function createGameUI({
         ctx.stroke();
       }
     }
-    ctx.strokeStyle = '#14ddef';
-    ctx.lineWidth = 3;
-    ctx.shadowColor = '#08b8d3';
-    ctx.shadowBlur = settings.glow * 12;
+    ctx.strokeStyle = '#38e8c6';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 0;
     ctx.beginPath();
     points.forEach((p, i) => {
       const q = project(p);
       i ? ctx.lineTo(...q) : ctx.moveTo(...q);
     });
     ctx.stroke();
-    ctx.shadowBlur = 0;
     points.forEach((p, i) => {
       const [x, y] = project(p);
-      ctx.fillStyle = i === selectedPoint ? '#ffbc7c' : '#8dffff';
+      const active = i === selectedPoint;
+      ctx.fillStyle = active ? '#38e8c6' : '#eaf6ff';
+      ctx.strokeStyle = active ? '#eaf6ff' : '#6b8ba4';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(x, y, i === selectedPoint ? 7 : 5, 0, Math.PI * 2);
+      ctx.arc(x, y, active ? 6 : 4.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = '13px sans-serif';
-      ctx.fillText(i === 0 ? '起點' : i === 3 ? '目標' : `轉折 ${i}`, x + 12, y - 8);
+      ctx.stroke();
+      if (active) {
+        ctx.strokeStyle = '#38e8c6';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x, y, 10, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#eaf6ff';
+      ctx.font = '12px ui-monospace, sans-serif';
+      ctx.fillText(i === 0 ? '起點' : i === 3 ? '目標' : `轉折 ${i}`, x + 13, y - 7);
     });
     if (progress !== null) {
       const q = project(samplePolyline(points, progress));
-      ctx.fillStyle = '#d0ffff';
+      ctx.fillStyle = '#eaf6ff';
+      ctx.strokeStyle = '#38e8c6';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(...q, 6, 0, Math.PI * 2);
+      ctx.arc(...q, 5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
     const svg = $('#path-top');
     if (svg) {
       svg.innerHTML =
-        `<path d="${points.map(([x, y, z], i) => `${i ? 'L' : 'M'} ${180 + x * 6} ${230 + z * 6}`).join(' ')}" fill="none" stroke="#17daed" stroke-width="2"/>` +
+        `<path d="${points.map(([x, y, z], i) => `${i ? 'L' : 'M'} ${180 + x * 6} ${230 + z * 6}`).join(' ')}" fill="none" stroke="#38e8c6" stroke-width="1.8"/>` +
         points
           .map(
             ([x, y, z], i) =>
-              `<circle data-point="${i}" cx="${180 + x * 6}" cy="${230 + z * 6}" r="${i === selectedPoint ? 8 : 6}" fill="${i === selectedPoint ? '#ffbc7c' : '#86f8ff'}" tabindex="0" role="button" aria-label="選擇路線節點 ${i + 1}"/>`,
+              `<circle data-point="${i}" cx="${180 + x * 6}" cy="${230 + z * 6}" r="${i === selectedPoint ? 7 : 5.5}" fill="${i === selectedPoint ? '#38e8c6' : '#101b29'}" stroke="${i === selectedPoint ? '#eaf6ff' : '#6b8ba4'}" stroke-width="1.5" tabindex="0" role="button" aria-label="選擇路線節點 ${i + 1}"/>`,
           )
           .join('');
     }

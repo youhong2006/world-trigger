@@ -237,10 +237,10 @@ export function createHQController({
       const [px, py] = project(x - w / 2, z - d / 2);
       return add('rect', { x: px, y: py, width: w * scale, height: d * scale, ...attrs });
     };
-    rect(0, -150, e.halfW * 2, e.halfD * 2, { fill: '#416779', stroke: '#6da8b8', 'stroke-width': 2 });
+    rect(0, -150, e.halfW * 2, e.halfD * 2, { fill: '#162436', stroke: '#6b8ba4', 'stroke-width': 1.5 });
     rect(0, -150, (e.halfW - e.wingDepth) * 2, (e.halfD - e.wingDepth) * 2, {
-      fill: '#102e3c',
-      stroke: '#345c6f',
+      fill: '#101b29',
+      stroke: '#6b8ba4',
     });
     const strips = {
       front: [0, -150 + e.halfD - e.wingDepth / 2, e.halfW * 2, e.wingDepth],
@@ -250,9 +250,9 @@ export function createHQController({
     };
     for (const wing of WINGS) {
       const r = rect(...strips[wing], {
-        fill: selectedWing === wing ? '#49b7c4' : '#386174',
-        stroke: '#739bad',
-        'stroke-width': 0.8,
+        fill: selectedWing === wing ? '#38e8c6' : '#1d2f46',
+        stroke: '#6b8ba4',
+        'stroke-width': 1,
         tabindex: 0,
         role: 'button',
         'aria-label': wingName(wing),
@@ -276,13 +276,13 @@ export function createHQController({
         (range.minU + range.maxU) / 2,
         (range.vMin + range.vMax) / 2,
       );
-      rect(a.x, a.z, range.maxU - range.minU, range.vMax - range.vMin, { fill: '#e5a0ac', opacity: 0.85 });
+      rect(a.x, a.z, range.maxU - range.minU, range.vMax - range.vMin, { fill: '#e84a4a', opacity: 0.72 });
     }
     const mapRooms = WINGS.flatMap((wing) => rooms.filter((room) => room.wing === wing).slice(0, 48));
     for (const room of mapRooms) {
       const point = room.point ?? roomPoint(room);
       const [cx, cy] = project(point.x, point.z);
-      add('circle', { cx, cy, r: 1.7, fill: '#c0e8ed', opacity: 0.65 });
+      add('circle', { cx, cy, r: 1.7, fill: '#eaf6ff', opacity: 0.55 });
     }
     for (const facility of importantFacilities().filter(
       (f) => floor.y >= f.y && floor.y < f.top && f.id !== 'shooting-range',
@@ -292,8 +292,7 @@ export function createHQController({
       const [cx, cy] = project(p.x, p.z),
         w = facility.w * scale,
         d = facility.d * scale;
-      const color =
-        facility.kind === 'hangar' ? '#b7ac5d' : facility.kind === 'command' ? '#48d4dd' : '#6c9fae';
+      const color = facility.kind === 'command' ? '#38e8c6' : '#1d2f46';
       add('rect', {
         x: cx - w / 2,
         y: cy - d / 2,
@@ -301,8 +300,8 @@ export function createHQController({
         height: d,
         transform: `rotate(${(-turn * 180) / Math.PI} ${cx} ${cy})`,
         fill: color,
-        opacity: 0.8,
-        stroke: '#c4e7de',
+        opacity: 0.85,
+        stroke: '#6b8ba4',
         'stroke-width': 1,
       });
       const label = add(
@@ -310,7 +309,7 @@ export function createHQController({
         {
           x: cx,
           y: cy + 4,
-          fill: '#081c28',
+          fill: facility.kind === 'command' ? '#0b1622' : '#eaf6ff',
           'text-anchor': 'middle',
           'font-size': 11,
           'font-weight': 'bold',
@@ -321,48 +320,49 @@ export function createHQController({
     }
     for (const core of transitCores()) {
       const [lx, ly] = project(core.x, core.z);
-      add('rect', { x: lx - 4, y: ly - 4, width: 8, height: 8, fill: '#72eaf0', stroke: '#0b2f3c' });
-      add('text', { x: lx + 6, y: ly + 3, fill: '#d6faff', 'font-size': 10 }, core.code ?? core.id);
+      add('rect', { x: lx - 4, y: ly - 4, width: 8, height: 8, fill: '#38e8c6', stroke: '#101b29' });
+      add('text', { x: lx + 6, y: ly + 3, fill: '#eaf6ff', 'font-size': 10 }, core.code ?? core.id);
       add('path', {
         d: `M ${lx + 6} ${ly + 8} h 3 v -2 h 3 v -2 h 3`,
-        stroke: '#d9ecc4',
+        stroke: '#6b8ba4',
         fill: 'none',
-        'stroke-width': 1.5,
+        'stroke-width': 1.2,
       });
     }
     for (const issue of issueLog.records.filter((r) => r.floor === floor.id && r.status !== 'fixed')) {
       const [cx, cy] = project(issue.position.x, issue.position.z);
       const marker = add('path', {
         d: `M ${cx} ${cy - 5} L ${cx + 5} ${cy + 4} L ${cx - 5} ${cy + 4} Z`,
-        fill: issue.status === 'confirmed' ? '#f08070' : '#f2ca78',
-        stroke: '#1e2b34',
+        fill: '#e84a4a',
+        stroke: '#101b29',
       });
       const title = document.createElementNS(ns, 'title');
       title.textContent = `${HQ_ISSUE_STATUSES[issue.status]}：${issue.note || issue.title}`;
       marker.append(title);
     }
-    add('text', { x: 310, y: 192, fill: '#9bc0ce', 'text-anchor': 'middle', 'font-size': 15 }, '中央中庭');
+    add('text', { x: 310, y: 192, fill: '#eaf6ff', 'text-anchor': 'middle', 'font-size': 15 }, '中央中庭');
     add(
       'text',
-      { x: 310, y: 217, fill: '#769ead', 'text-anchor': 'middle', 'font-size': 11 },
+      { x: 310, y: 217, fill: '#93aebf', 'text-anchor': 'middle', 'font-size': 11 },
       `${floor.id} / ${floor.name}`,
     );
-    add('text', { x: 310, y: 21, fill: '#b5dce5', 'text-anchor': 'middle', 'font-size': 12 }, '北側翼');
+    add('text', { x: 310, y: 21, fill: '#eaf6ff', 'text-anchor': 'middle', 'font-size': 12 }, '北側翼');
     add(
       'text',
-      { x: 310, y: 385, fill: '#b5dce5', 'text-anchor': 'middle', 'font-size': 12 },
+      { x: 310, y: 385, fill: '#eaf6ff', 'text-anchor': 'middle', 'font-size': 12 },
       '南側・正面入口',
     );
     if (Math.abs(motor.position.y - floor.y) < 2.5) {
       const [cx, cy] = project(motor.position.x, motor.position.z);
-      add('circle', { cx, cy, r: 5, fill: '#ffd38c', stroke: '#182f3c', 'stroke-width': 2 });
+      add('circle', { cx, cy, r: 9, fill: 'none', stroke: '#38e8c6', 'stroke-width': 1, opacity: 0.65 });
+      add('circle', { cx, cy, r: 4.5, fill: '#38e8c6', stroke: '#101b29', 'stroke-width': 1.5 });
     }
     if (waypoint && Math.abs(waypoint.y - floor.y) < 2.5) {
       const [cx, cy] = project(waypoint.x, waypoint.z);
       add('path', {
         d: `M ${cx} ${cy - 7} L ${cx + 6} ${cy} L ${cx} ${cy + 7} L ${cx - 6} ${cy} Z`,
-        fill: '#f1f9c9',
-        stroke: '#a7d161',
+        fill: '#eaf6ff',
+        stroke: '#38e8c6',
       });
     }
   }
@@ -385,21 +385,21 @@ export function createHQController({
       return add('rect', { x: x1, y: y1, width: x2 - x1, height: y2 - y1, ...attrs });
     };
     rectBounds(HQ_HUB_LOBBY.xMin, HQ_HUB_LOBBY.xMax, HQ_HUB_LOBBY.zMin, HQ_HUB_LOBBY.zMax, {
-      fill: '#2b4a5e',
-      stroke: '#6ad8e6',
-      'stroke-width': 1.5,
+      fill: '#162436',
+      stroke: '#6b8ba4',
+      'stroke-width': 1,
     });
     rectBounds(HQ_HUB_CORRIDOR.xMin, HQ_HUB_CORRIDOR.xMax, HQ_HUB_CORRIDOR.zMin, HQ_HUB_CORRIDOR.zMax, {
-      fill: '#233f52',
-      stroke: '#58b8c9',
-      'stroke-width': 1.5,
+      fill: '#101b29',
+      stroke: '#6b8ba4',
+      'stroke-width': 1,
     });
     for (const f of HQ_HUB_FACILITIES) {
       const b = f.bounds;
       const r = rectBounds(b.xMin, b.xMax, b.zMin, b.zMax, {
-        fill: f.color,
-        opacity: 0.78,
-        stroke: '#d8f6fb',
+        fill: '#1d2f46',
+        opacity: 0.92,
+        stroke: '#6b8ba4',
         'stroke-width': 1,
         tabindex: 0,
         role: 'button',
@@ -410,22 +410,23 @@ export function createHQController({
       const [cx, cy] = project((b.xMin + b.xMax) / 2, (b.zMin + b.zMax) / 2);
       const label = add(
         'text',
-        { x: cx, y: cy + 4, fill: '#081b26', 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 'bold' },
+        { x: cx, y: cy + 4, fill: '#eaf6ff', 'text-anchor': 'middle', 'font-size': 11, 'font-weight': '700' },
         f.code,
       );
       label.style.pointerEvents = 'none';
     }
     const [ex, ey] = project(0, 10);
-    add('rect', { x: ex - 10, y: ey - 3, width: 20, height: 6, fill: '#55e9ed' });
-    add('text', { x: ex, y: ey + 16, fill: '#9feef6', 'text-anchor': 'middle', 'font-size': 11 }, '返回三門市出口');
+    add('rect', { x: ex - 10, y: ey - 3, width: 20, height: 6, fill: '#38e8c6' });
+    add('text', { x: ex, y: ey + 16, fill: '#eaf6ff', 'text-anchor': 'middle', 'font-size': 11 }, '返回三門市出口');
     const [px, py] = project(motor.position.x, motor.position.z);
-    add('circle', { cx: px, cy: py, r: 5, fill: '#ffd38c', stroke: '#182f3c', 'stroke-width': 2 });
+    add('circle', { cx: px, cy: py, r: 9, fill: 'none', stroke: '#38e8c6', 'stroke-width': 1, opacity: 0.6 });
+    add('circle', { cx: px, cy: py, r: 4.5, fill: '#38e8c6', stroke: '#101b29', 'stroke-width': 1.5 });
     if (waypoint) {
       const [wx, wy] = project(waypoint.x, waypoint.z);
       add('path', {
         d: `M ${wx} ${wy - 7} L ${wx + 6} ${wy} L ${wx} ${wy + 7} L ${wx - 6} ${wy} Z`,
-        fill: '#f1f9c9',
-        stroke: '#a7d161',
+        fill: '#eaf6ff',
+        stroke: '#38e8c6',
       });
     }
   }
@@ -439,6 +440,20 @@ export function createHQController({
       svg.append(el);
       return el;
     };
+    add('rect', { x: 0, y: 0, width: 620, height: 400, fill: '#101b29' });
+    for (const r of [64, 128, 186]) {
+      add('circle', {
+        cx: 310,
+        cy: 200,
+        r,
+        fill: 'none',
+        stroke: '#6b8ba4',
+        'stroke-opacity': 0.24,
+        'stroke-width': 1,
+      });
+    }
+    add('line', { x1: 100, y1: 200, x2: 520, y2: 200, stroke: '#6b8ba4', 'stroke-opacity': 0.22, 'stroke-width': 1 });
+    add('line', { x1: 310, y1: 12, x2: 310, y2: 388, stroke: '#6b8ba4', 'stroke-opacity': 0.22, 'stroke-width': 1 });
     const floor = interior.current;
     const b = floor?.mapBounds ?? { xMin: -40, xMax: 40, zMin: -40, zMax: 40 };
     const spanX = Math.max(10, b.xMax - b.xMin);
@@ -455,9 +470,9 @@ export function createHQController({
         y: y1,
         width: Math.max(2, x2 - x1),
         height: Math.max(2, y2 - y1),
-        fill: z.color ?? '#2a4a5e',
-        opacity: 0.78,
-        stroke: '#9be7f2',
+        fill: '#162436',
+        opacity: 0.88,
+        stroke: '#6b8ba4',
         'stroke-width': 1,
       });
       if (z.label && x2 - x1 > 30 && y2 - y1 > 16) {
@@ -466,7 +481,7 @@ export function createHQController({
           {
             x: (x1 + x2) / 2,
             y: (y1 + y2) / 2 + 4,
-            fill: '#e8fbff',
+            fill: '#eaf6ff',
             'text-anchor': 'middle',
             'font-size': 11,
             'font-weight': '600',
@@ -476,7 +491,8 @@ export function createHQController({
       }
     }
     const [px, py] = project(motor.position.x, motor.position.z);
-    add('circle', { cx: px, cy: py, r: 5.5, fill: '#ffd38c', stroke: '#102432', 'stroke-width': 2 });
+    add('circle', { cx: px, cy: py, r: 10, fill: 'none', stroke: '#38e8c6', 'stroke-width': 1, opacity: 0.7 });
+    add('circle', { cx: px, cy: py, r: 4.5, fill: '#38e8c6', stroke: '#101b29', 'stroke-width': 1.5 });
   }
   function elevatorFloorPanel() {
     if (!isElevatorFloors) {
@@ -497,8 +513,6 @@ export function createHQController({
       btn.type = 'button';
       btn.dataset.floor = meta.id;
       const badge = create('div', 'hq-elevator-floor-badge', meta.id);
-      badge.style.borderColor = meta.accent;
-      badge.style.color = meta.accent;
       const info = create('div');
       info.append(
         create('strong', '', `${meta.name}${meta.id === currentId ? '（目前所在）' : ''}`),

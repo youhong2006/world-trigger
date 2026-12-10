@@ -1760,6 +1760,23 @@ mapCtx.fillRect(
 mapCtx.font = '8px sans-serif';
 mapCtx.fillStyle = '#294638';
 mapCtx.fillText('BORDER', baseX - 15, baseZ - 3);
+function drawRadarOverlay(cx, cy, maxR, stroke = 'rgba(107, 139, 164, 0.34)') {
+  ctx.save();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1;
+  for (const r of [maxR * 0.34, maxR * 0.67, maxR]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(cx - maxR - 10, cy);
+  ctx.lineTo(cx + maxR + 10, cy);
+  ctx.moveTo(cx, cy - maxR - 10);
+  ctx.lineTo(cx, cy + maxR + 10);
+  ctx.stroke();
+  ctx.restore();
+}
 function drawMap() {
   if (hqWorld.active || hqTraining?.active) {
     const simulation = !!hqTraining?.active;
@@ -1776,10 +1793,11 @@ function drawMap() {
       const oy = 144 - ((b.zMin + b.zMax) / 2) * scale;
       project = (x, z) => [ox + x * scale, oy + z * scale];
     }
-    ctx.fillStyle = '#0c2335';
+    ctx.fillStyle = '#101b29';
     ctx.fillRect(0, 0, 360, 260);
+    drawRadarOverlay(180, 134, 108, 'rgba(107, 139, 164, 0.24)');
     if (simulation) {
-      ctx.strokeStyle = '#3d93b5';
+      ctx.strokeStyle = 'rgba(107, 139, 164, 0.36)';
       ctx.lineWidth = 1;
       for (let i = 0; i <= 360; i += 36) {
         ctx.beginPath();
@@ -1793,9 +1811,9 @@ function drawMap() {
         ctx.lineTo(360, i);
         ctx.stroke();
       }
-      ctx.fillStyle = '#afebfa';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('SIM-01  模擬訓練空間', 14, 22);
+      ctx.fillStyle = '#eaf6ff';
+      ctx.font = '12px ui-monospace, sans-serif';
+      ctx.fillText('SIM-01  模擬訓練空間', 12, 20);
     } else if (floor) {
       ctx.font = '10px sans-serif';
       ctx.textAlign = 'center';
@@ -1805,32 +1823,38 @@ function drawMap() {
         const [x2, y2] = project(z.xMax, z.zMax);
         const w = Math.max(2, x2 - x1);
         const h = Math.max(2, y2 - y1);
-        ctx.fillStyle = z.color ?? '#2b4a5e';
+        ctx.fillStyle = 'rgba(29, 47, 70, 0.84)';
         ctx.fillRect(x1, y1, w, h);
-        ctx.strokeStyle = '#9ce7f0';
+        ctx.strokeStyle = '#6b8ba4';
         ctx.lineWidth = 1;
         ctx.strokeRect(x1, y1, w, h);
         const zoneLabel = z.label ?? z.name ?? '';
         if (zoneLabel && w >= 34 && h >= 14) {
-          ctx.fillStyle = '#f2fbff';
+          ctx.fillStyle = '#eaf6ff';
           ctx.fillText(zoneLabel.slice(0, 8), (x1 + x2) / 2, (y1 + y2) / 2);
         }
       }
       ctx.textAlign = 'start';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#baf3f7';
-      ctx.font = '12px sans-serif';
-      ctx.fillText(`BORDER ${floor.id} · ${floor.meta.name}`, 12, 20);
+      ctx.fillStyle = '#eaf6ff';
+      ctx.font = '11px ui-monospace, sans-serif';
+      ctx.fillText(`BORDER ${floor.id} · ${floor.meta.name}`, 12, 19);
     }
     const [px, pz] = project(motor.position.x, motor.position.z);
-    ctx.fillStyle = '#ffdc9a';
+    ctx.strokeStyle = 'rgba(56, 232, 198, 0.55)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(px, pz, 4, 0, Math.PI * 2);
+    ctx.arc(px, pz, 8, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#38e8c6';
+    ctx.beginPath();
+    ctx.arc(px, pz, 3.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#ffdc9a';
+    ctx.strokeStyle = '#eaf6ff';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(px, pz);
-    ctx.lineTo(px - Math.sin(yaw) * 12, pz - Math.cos(yaw) * 12);
+    ctx.lineTo(px - Math.sin(yaw) * 13, pz - Math.cos(yaw) * 13);
     ctx.stroke();
     document.querySelector('#location').textContent = simulation
       ? 'SIM-01 模擬空間'
@@ -1849,52 +1873,53 @@ function drawMap() {
     ? (x, z) => [180 + ((x - ARENA.x) * 180) / ARENA.radius, 130 + ((z - ARENA.z) * 130) / ARENA.radius]
     : mapPoint;
   if (local) {
-    ctx.fillStyle = '#0b2532';
+    ctx.fillStyle = '#101b29';
     ctx.fillRect(0, 0, 360, 260);
-    ctx.strokeStyle = '#2a5660';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 360; i += 36) {
-      ctx.beginPath();
-      ctx.moveTo(i, 0);
-      ctx.lineTo(i, 260);
-      ctx.stroke();
-    }
-    for (let i = 0; i < 260; i += 26) {
-      ctx.beginPath();
-      ctx.moveTo(0, i);
-      ctx.lineTo(360, i);
-      ctx.stroke();
-    }
+    drawRadarOverlay(180, 130, 114, 'rgba(107, 139, 164, 0.42)');
     for (const enemy of battle.targets) {
       const [x, z] = projection(enemy.position.x, enemy.position.z);
-      ctx.fillStyle = enemy.state === 'telegraph' ? '#ffbb66' : '#15d7e8';
+      ctx.fillStyle = enemy.state === 'telegraph' ? '#e84a4a' : '#eaf6ff';
+      ctx.strokeStyle = '#e84a4a';
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(x, z, enemy.boss ? 5 : 3, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
     const waypoint = battle.snapshot.waypoint;
     if (waypoint) {
       const [x, z] = projection(waypoint.x, waypoint.z);
-      ctx.strokeStyle = '#4bf5e6';
+      ctx.strokeStyle = '#38e8c6';
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(x - 5, z - 5, 10, 10);
     }
-  } else ctx.drawImage(mapBackground, 0, 0);
+  } else {
+    ctx.drawImage(mapBackground, 0, 0);
+    ctx.fillStyle = 'rgba(16, 27, 41, 0.48)';
+    ctx.fillRect(0, 0, 360, 260);
+    drawRadarOverlay(180, 130, 112, 'rgba(107, 139, 164, 0.46)');
+  }
   const mapPosition = exploring ? motor.position : camera.position;
   const [px, pz] = projection(mapPosition.x, mapPosition.z);
   if (exploring) {
-    ctx.fillStyle = '#214f39';
+    ctx.strokeStyle = 'rgba(56, 232, 198, 0.65)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(px, pz, 4, 0, Math.PI * 2);
+    ctx.arc(px, pz, 8, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#38e8c6';
+    ctx.beginPath();
+    ctx.arc(px, pz, 3.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#214f3977';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#eaf6ff';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(px, pz, 7, 0, Math.PI * 2);
     ctx.moveTo(px, pz);
-    ctx.lineTo(px - Math.sin(yaw) * 13, pz - Math.cos(yaw) * 13);
+    ctx.lineTo(px - Math.sin(yaw) * 14, pz - Math.cos(yaw) * 14);
     ctx.stroke();
   } else {
-    ctx.strokeStyle = '#fff7';
+    ctx.strokeStyle = 'rgba(234, 246, 255, 0.55)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(140, 260);
     ctx.lineTo(baseX - 30, baseZ);

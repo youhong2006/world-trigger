@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <meta name="theme-color" content="#091d2b" />
+    <meta name="theme-color" content="#101b29" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23091d2b'/%3E%3Cpolygon points='32,8 56,32 32,56 8,32' fill='%23163b50' stroke='%2355e9ed' stroke-width='4'/%3E%3Cpolygon points='32,20 44,32 32,44 20,32' fill='%2355e9ed'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101b29'/%3E%3Cpolygon points='32,8 56,32 32,56 8,32' fill='%23162436' stroke='%236b8ba4' stroke-width='3'/%3E%3Cpolygon points='32,20 44,32 32,44 20,32' fill='%2338e8c6'/%3E%3C/svg%3E"
     />
     <meta
       name="description"
@@ -102,7 +102,9 @@
           <div class="trion-number">
             <strong id="trion-value">100</strong><small>/ 100</small><span id="trion-rate">緩慢恢復</span>
           </div>
-          <progress id="trion-bar" max="100" value="100" aria-label="剩餘三離子"></progress>
+          <div class="trion-meter">
+            <progress id="trion-bar" max="100" value="100" aria-label="剩餘三離子"></progress>
+          </div>
           <div class="hud-foot"><span>戰鬥體 · 機動演習</span><span id="pad-count">跳板 00</span></div>
           <section id="body-panel" class="hud-card" aria-label="戰鬥體部位狀態">
             <div class="hud-caption">COMBAT BODY <span id="action-state">就緒</span></div>
@@ -146,6 +148,7 @@
           ><span><strong>蚱蜢</strong><small id="cast-status">按住準備 · 放開釋放</small></span
           ><b>◇</b>
         </button>
+        <div class="chevron-gauge" aria-hidden="true"></div>
         <div class="hud-foot"><span>GRASSHOPPER</span><span>0.3 三離子 / 次</span></div>
       </section>
       <div id="exhausted-notice" hidden>
