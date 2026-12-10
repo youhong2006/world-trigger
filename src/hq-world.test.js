@@ -58,6 +58,11 @@ test('multi-floor headquarters builds 7 isolated elevator floors with distinct s
       `${floor.id} must have interactive elevator controls`,
     );
     assert.ok(floor.mapZones.length >= 1, `${floor.id} must expose mapZones for minimap`);
+    for (const z of floor.mapZones) {
+      assert.equal(typeof z.label, 'string', `${floor.id} mapZone must have string label`);
+      assert.ok(z.label.length > 0, `${floor.id} mapZone label must be non-empty`);
+      assert.ok(z.xMax > z.xMin && z.zMax > z.zMin, `${floor.id} mapZone ${z.label} has invalid bounds`);
+    }
   }
   const rangeFloor = world.floors.get('7F');
   assert.equal(world.range.root.parent, rangeFloor.scene);

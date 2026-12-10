@@ -1803,9 +1803,10 @@ function drawMap() {
         ctx.strokeStyle = '#9ce7f0';
         ctx.lineWidth = 1;
         ctx.strokeRect(x1, y1, w, h);
-        if (w >= 34 && h >= 14) {
+        const zoneLabel = z.label ?? z.name ?? '';
+        if (zoneLabel && w >= 34 && h >= 14) {
           ctx.fillStyle = '#f2fbff';
-          ctx.fillText(z.name.slice(0, 8), (x1 + x2) / 2, (y1 + y2) / 2);
+          ctx.fillText(zoneLabel.slice(0, 8), (x1 + x2) / 2, (y1 + y2) / 2);
         }
       }
       ctx.textAlign = 'start';

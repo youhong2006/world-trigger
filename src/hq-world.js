@@ -59,8 +59,12 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
   // Dynamic proxy exposing the currently active floor's collision index to long-lived callers.
   const collisionProxy = {
     canOccupy: (...args) => currentFloor().collision.canOccupy(...args),
+    blocked: (...args) => currentFloor().collision.blocked(...args),
+    blockedAt: (...args) => currentFloor().collision.blockedAt(...args),
     surfaceHeightAt: (...args) => currentFloor().collision.surfaceHeightAt(...args),
     segmentFraction: (...args) => currentFloor().collision.segmentFraction(...args),
+    hasObstacle: (...args) => currentFloor().collision.hasObstacle(...args),
+    overlapsBox: (...args) => currentFloor().collision.overlapsBox(...args),
     add: (...args) => currentFloor().collision.add(...args),
   };
 
