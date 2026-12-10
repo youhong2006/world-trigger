@@ -1,103 +1,34 @@
 import * as THREE from 'three';
-import { BASE, createCollisionIndex } from './city-layout.js';
-import { HQ, envelopeAt } from './hq-layout.js';
-import { createHeadquarters } from './headquarters.js';
-import { createHQInterior } from './hq-interior.js';
+import { createCollisionIndex } from './city-layout.js';
+import { createHQHub, HQ_HUB_ENTRY } from './hq-hub.js';
 import { createHQRange } from './hq-range.js';
 
-export const HQ_WORLD_ENTRY = Object.freeze({ x: 0, y: 0, z: 230 });
-export const HQ_CITY_RETURN = Object.freeze({ x: 0, y: 0, z: 278 });
+export const HQ_WORLD_ENTRY = Object.freeze({ ...HQ_HUB_ENTRY });
+export const HQ_CITY_RETURN = Object.freeze({ x: 0, y: 0, z: 282 });
 
-// This datum belongs to the independent headquarters; city terrain and river
-// surfaces must never become supports for its basement or simulation rooms.
-export function headquartersGroundHeight(x, z) {
-  const e = envelopeAt(0);
-  if (x > e.left && x < e.right && z > e.back && z < e.front)
-    return x < e.innerLeft || x > e.innerRight || z < e.innerBack || z > e.innerFront
-      ? HQ.basementY
-      : HQ.floor;
-  return HQ.floor;
+// Flat floor datum for the pocket-dimension corridor hub.
+export function headquartersGroundHeight() {
+  return 0;
 }
 
-/** A real, separate scene and collision world. City meshes are never added here. */
+/** A clean, independent pocket-dimension corridor hub. No giant exterior shell is built here. */
 export function createHQWorld({ storage, notify = () => {} } = {}) {
   const scene = new THREE.Scene();
-  scene.name = 'BORDER independent headquarters world';
-  scene.background = new THREE.Color('#0b1c2e');
-  scene.fog = new THREE.Fog('#193346', 1600, 5000);
+  scene.name = 'BORDER pocket-dimension headquarters hub';
+  scene.background = new THREE.Color('#0c1e2e');
+  scene.fog = new THREE.Fog('#102538', 180, 420);
   const index = createCollisionIndex({ groundHeight: headquartersGroundHeight });
-  const ambient = new THREE.HemisphereLight('#d6eaff', '#3a514c', 1.75);
-  const sun = new THREE.DirectionalLight('#f0f7ff', 2.05);
-  sun.position.set(-1200, 2000, 1400);
-  sun.target.position.set(0, 150, HQ.centerZ);
-  // The city owns its own cached sunlight shadows. This world is lit separately.
-  sun.castShadow = false;
-  scene.add(ambient, sun, sun.target);
 
-  const cube = new THREE.BoxGeometry(1, 1, 1),
-    materials = new Map();
-  const material = (color) => {
-    if (!materials.has(color))
-      materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.9 }));
-    return materials.get(color);
-  };
-  const scale = BASE.scale;
-  const offset = new THREE.Vector3(-23 * scale, 0, HQ.centerZ + 117 * scale);
-  const shell = new THREE.Group();
-  shell.name = 'BORDER independent world hollow shell';
-  shell.scale.setScalar(scale);
-  shell.position.copy(offset);
-  scene.add(shell);
-  const convert = (volume) => ({
-    ...volume,
-    x: volume.x * scale + offset.x,
-    y: volume.y * scale,
-    z: volume.z * scale + offset.z,
-    w: volume.w * scale,
-    h: volume.h * scale,
-    d: volume.d * scale,
-    planes: volume.planes?.map(([nx, ny, nz, a]) => [nx, ny, nz, a * scale + nx * offset.x + nz * offset.z]),
-  });
-  const headquarters = createHeadquarters({
-    scene: shell,
-    solidBody: false,
-    solid: (volume) => index.add(convert(volume)),
-    box(x, y, z, w, h, d, color, solid = false) {
-      const mesh = new THREE.Mesh(cube, material(color));
-      mesh.position.set(x, y + h / 2, z);
-      mesh.scale.set(w, h, d);
-      mesh.receiveShadow = true;
-      shell.add(mesh);
-      if (solid) index.add(convert({ x, y, z, w, h, d }));
-      return mesh;
-    },
-    cylinder(x, y, z, radius, height, color, segments = 8) {
-      const mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius, radius, height, segments),
-        material(color),
-      );
-      mesh.position.set(x, y + height / 2, z);
-      shell.add(mesh);
-      return mesh;
-    },
-  });
-  // A contained apron keeps an accidental exit from the hollow shell safe while
-  // the actual return route remains the marked front portal.
-  // Four exterior rectangles leave the entire building footprint open. Even an
-  // uncollidable plane across the wings would cover the basement from above.
-  for (const [x, z, w, d] of [
-    [0, HQ.front + 80, 1600, 160],
-    [0, HQ.back - 80, 1600, 160],
-    [-712, HQ.centerZ, 176, 800],
-    [712, HQ.centerZ, 176, 800],
-  ]) {
-    const apron = new THREE.Mesh(new THREE.PlaneGeometry(w, d), material('#243d4e'));
-    apron.rotation.x = -Math.PI / 2;
-    apron.position.set(x, -0.025, z);
-    apron.name = 'BORDER world exterior apron';
-    scene.add(apron);
-  }
-  const interior = createHQInterior({ scene, collision: index });
+  const ambient = new THREE.HemisphereLight('#dff3ff', '#3b5163', 1.85);
+  const key = new THREE.DirectionalLight('#f4fbff', 1.35);
+  key.position.set(60, 120, 80);
+  key.castShadow = false;
+  const fill = new THREE.DirectionalLight('#9ed9f5', 0.7);
+  fill.position.set(-80, 90, -140);
+  fill.castShadow = false;
+  scene.add(ambient, key, fill);
+
+  const interior = createHQHub({ scene, collision: index });
   const range = createHQRange({ scene, collision: index, storage, notify });
   range.update(0, HQ_WORLD_ENTRY, false);
   const worldObjects = Object.freeze(scene.children.filter((object) => !object.isLight));
@@ -153,8 +84,8 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
     index,
     interior,
     range,
-    shell,
-    headquarters,
+    shell: null,
+    headquarters: null,
     worldObjects,
     groundHeight: headquartersGroundHeight,
     enter,

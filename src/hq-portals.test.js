@@ -139,14 +139,14 @@ test('doorway transfers in both directions, with safe cooldown and independent w
     exit = 0;
   const portals = createHQPortals({ onEnter: () => enter++, onExit: () => exit++ });
   ready(portals);
-  portals.update(0.1, { x: 0, y: 0, z: 259 }, 'city');
+  portals.update(0.1, { x: 0, y: 0, z: HQ_PORTALS.city.z - 1 }, 'city');
   assert.equal(enter, 1);
-  portals.update(0.01, { x: 0, y: 0, z: 230 }, 'hq');
+  portals.update(0.01, { x: 0, y: 0, z: 0 }, 'hq');
   assert.equal(exit, 0, 'arrival cannot bounce back');
-  portals.update(2, { x: 0, y: 0, z: 230 }, 'hq');
-  portals.update(0.01, { x: 0, y: 0, z: 245 }, 'hq');
+  portals.update(2, { x: 0, y: 0, z: 0 }, 'hq');
+  portals.update(0.01, { x: 0, y: 0, z: HQ_PORTALS.hq.z + 1 }, 'hq');
   assert.equal(exit, 1);
-  portals.update(2, { x: 0, y: 0, z: 278 }, 'city');
+  portals.update(2, { x: 0, y: 0, z: 282 }, 'city');
   assert.equal(enter, 1);
   assert.equal(portals.snapshot.transfers, 2);
 });
@@ -155,20 +155,20 @@ test('F interaction respects proximity, disabled gameplay and reset debounce', (
   let enters = 0;
   const portals = createHQPortals({ onEnter: () => enters++ });
   ready(portals);
-  assert.equal(portals.interact({ x: 0, y: 0, z: 263 }, 'city'), false);
-  assert.equal(portals.interact({ x: 0, y: 0, z: 262 }, 'city'), true);
+  assert.equal(portals.interact({ x: 0, y: 0, z: HQ_PORTALS.city.z + 4 }, 'city'), false);
+  assert.equal(portals.interact({ x: 0, y: 0, z: HQ_PORTALS.city.z + 2 }, 'city'), true);
   assert.equal(enters, 1);
   portals.reset();
-  assert.equal(portals.interact({ x: 0, y: 0, z: 260 }, 'city'), false);
-  portals.update(2, { x: 0, y: 0, z: 260 }, 'city', false);
+  assert.equal(portals.interact({ x: 0, y: 0, z: HQ_PORTALS.city.z }, 'city'), false);
+  portals.update(2, { x: 0, y: 0, z: HQ_PORTALS.city.z }, 'city', false);
   assert.equal(
-    portals.interact({ x: 0, y: 0, z: 260 }, 'city'),
+    portals.interact({ x: 0, y: 0, z: HQ_PORTALS.city.z }, 'city'),
     false,
     'training or paused state cannot transfer',
   );
-  portals.update(0.01, { x: 0, y: 0, z: 262 }, 'city', true);
+  portals.update(0.01, { x: 0, y: 0, z: HQ_PORTALS.city.z + 2 }, 'city', true);
   assert.equal(portals.snapshot.nearby.action, 'enter');
-  assert.equal(portals.interact({ x: 0, y: 0, z: 262 }, 'city'), true);
+  assert.equal(portals.interact({ x: 0, y: 0, z: HQ_PORTALS.city.z + 2 }, 'city'), true);
 });
 
 test('swept doorway crossing handles high speed, but rejects side approaches and upper floors', () => {

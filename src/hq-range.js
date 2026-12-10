@@ -1,11 +1,15 @@
 import * as THREE from 'three';
-import { HQ_RANGE, wingFrame, wingPoint } from './hq-layout.js';
+import { HQ_HUB_FACILITIES } from './hq-hub.js';
 
-// The red reference band is a real physical shooting hall in the headquarters.
-// Virtual-city practice remains a separate facility and scene.
+const RANGE_ROOM = HQ_HUB_FACILITIES.find((f) => f.id === 'shooting-range');
+const RANGE_BOUNDS = RANGE_ROOM.bounds;
+const TARGET_DISTANCES = [-46, -71, -96];
+const TARGET_LANES = [-148, -142, -136, -130];
+
+// Physical shooting hall targets inside RNG-01 of the seamless corridor hub.
 export function createHQRange({ scene, collision, storage, notify = () => {} }) {
   const root = new THREE.Group();
-  root.name = 'BORDER physical lower shooting hall targets';
+  root.name = 'BORDER physical shooting hall targets';
   scene.add(root);
   const targets = [],
     visuals = [],
@@ -13,7 +17,7 @@ export function createHQRange({ scene, collision, storage, notify = () => {} }) 
   const paper = new THREE.MeshStandardMaterial({
     color: '#dce5df',
     emissive: '#607c87',
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.2,
     roughness: 0.8,
   });
   const energy = new THREE.MeshBasicMaterial({ color: '#40deed' }),
@@ -28,46 +32,48 @@ export function createHQRange({ scene, collision, storage, notify = () => {} }) 
   try {
     best = Number(storage?.getItem('mikado-hq-live-range-best')) || 0;
   } catch {}
-  for (
-    let u = Math.ceil(HQ_RANGE.minU / HQ_RANGE.laneSpacing) * HQ_RANGE.laneSpacing, lane = 1;
-    u <= HQ_RANGE.maxU - 4;
-    u += HQ_RANGE.laneSpacing, lane++
-  ) {
-    if (u > 31 && u < 77) continue;
-    const p = wingPoint('front', HQ_RANGE.y, u, HQ_RANGE.targetV),
-      position = { x: p.x, y: p.y + 2.5, z: p.z };
-    const id = `LIVE-${String(lane).padStart(2, '0')}`,
-      t = { id, position, radius: 0.72, maxHealth: 32, health: 32, lane };
-    targets.push(t);
-    const g = new THREE.Group();
-    g.position.copy(position);
-    const board = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.6, 0.12), paper);
-    g.add(board);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.34, 24), energy);
-    ring.position.z = 0.068;
-    g.add(ring);
-    const core = new THREE.Mesh(new THREE.CircleGeometry(0.13, 20), energy);
-    core.position.z = 0.07;
-    g.add(core);
-    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.7, 0.14), dark);
-    pole.position.y = -1.65;
-    g.add(pole);
-    root.add(g);
-    visuals.push(g);
-    colliders.push(collision.add({ x: p.x, y: p.y + 1.7, z: p.z, w: 1.25, h: 1.6, d: 0.16 }));
+
+  let serial = 1;
+  for (const x of TARGET_DISTANCES) {
+    for (const z of TARGET_LANES) {
+      const position = { x, y: 2.2, z };
+      const id = `LIVE-${String(serial).padStart(2, '0')}`;
+      const t = { id, position, radius: 0.72, maxHealth: 32, health: 32, lane: serial };
+      serial++;
+      targets.push(t);
+      const g = new THREE.Group();
+      g.position.set(position.x, position.y, position.z);
+      // Face +X toward the firing stalls at x ≈ -16.
+      g.rotation.y = Math.PI / 2;
+      const board = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.6, 0.12), paper);
+      g.add(board);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.34, 24), energy);
+      ring.position.z = 0.068;
+      g.add(ring);
+      const core = new THREE.Mesh(new THREE.CircleGeometry(0.13, 20), energy);
+      core.position.z = 0.07;
+      g.add(core);
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 0.14), dark);
+      pole.position.y = -1.5;
+      g.add(pole);
+      root.add(g);
+      visuals.push(g);
+      colliders.push(collision.add({ x, y: 1.4, z, w: 0.16, h: 1.6, d: 1.25 }));
+    }
   }
+
   function contains(p) {
-    const f = wingFrame('front', HQ_RANGE.y),
-      v = p.z - f.z;
+    if (!p) return false;
     return (
-      p.y >= HQ_RANGE.y - 0.25 &&
-      p.y <= HQ_RANGE.top + 0.2 &&
-      p.x > HQ_RANGE.minU - 3 &&
-      p.x < HQ_RANGE.maxU + 3 &&
-      v >= HQ_RANGE.vMin - 5 &&
-      v <= HQ_RANGE.vMax + 4
+      p.y >= -0.5 &&
+      p.y <= RANGE_BOUNDS.height + 0.2 &&
+      p.x >= RANGE_BOUNDS.xMin - 1 &&
+      p.x <= RANGE_BOUNDS.xMax + 1 &&
+      p.z >= RANGE_BOUNDS.zMin - 1 &&
+      p.z <= RANGE_BOUNDS.zMax + 1
     );
   }
+
   function reset() {
     time = hits = shots = 0;
     started = finished = false;
@@ -76,6 +82,7 @@ export function createHQRange({ scene, collision, storage, notify = () => {} }) 
       colliders[i].enabled = true;
     });
   }
+
   return {
     root,
     targets,
@@ -96,7 +103,7 @@ export function createHQRange({ scene, collision, storage, notify = () => {} }) 
       t.health = Math.max(0, t.health - damage);
       hits++;
       if (t.health === 0) colliders[i].enabled = false;
-      if (targets.every((t) => t.health <= 0)) {
+      if (targets.every((target) => target.health <= 0)) {
         finished = true;
         const score = Math.max(0, Math.round(targets.length * 100 - time * 2));
         best = Math.max(best, score);
@@ -110,23 +117,15 @@ export function createHQRange({ scene, collision, storage, notify = () => {} }) 
     update(dt, position, enabled = true) {
       active = enabled && contains(position);
       if (active && started && !finished) time += Math.max(0, dt);
-      const f = wingFrame('front', HQ_RANGE.y);
-      root.visible =
-        enabled &&
-        position.y >= HQ_RANGE.y - 8 &&
-        position.y <= HQ_RANGE.top + 6 &&
-        Math.abs(position.z - f.z) < HQ_RANGE.vMax + 40;
-      for (let i = 0; i < visuals.length; i++)
-        visuals[i].visible =
-          targets[i].health > 0 &&
-          Math.hypot(position.x - targets[i].position.x, position.z - targets[i].position.z) < 210;
+      root.visible = enabled;
+      for (let i = 0; i < visuals.length; i++) visuals[i].visible = targets[i].health > 0;
     },
     get active() {
       return active;
     },
     get snapshot() {
       return {
-        floor: HQ_RANGE.floor,
+        floor: '中樞層',
         active,
         time,
         hits,

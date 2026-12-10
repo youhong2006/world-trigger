@@ -33,7 +33,7 @@ import { createHQWorld } from './hq-world.js';
 import { createHQPortals } from './hq-portals.js';
 import { createHQController } from './hq-ui.js';
 import { createHQTraining } from './hq-training.js';
-import { HQ, HQ_CORES, HQ_SPECIAL_FACILITIES, floorAt, envelopeAt } from './hq-layout.js';
+import { HQ_HUB_FACILITIES, HQ_HUB_CORRIDOR, HQ_HUB_LOBBY, hubFacilityAt } from './hq-hub.js';
 import { createHeadquarters } from './headquarters.js';
 import { createCity } from './city.js';
 import { createSky, terrainRGB } from './landscape.js';
@@ -213,7 +213,7 @@ const destinations = [
   },
   {
     name: 'BORDER 本部',
-    pos: new THREE.Vector3(0, groundHeight(0, 278) + PERSON.eyeHeight, 278),
+    pos: new THREE.Vector3(0, groundHeight(0, 282) + PERSON.eyeHeight, 282),
     yaw: 0,
     pitch: 0.08,
     previewPosition: new THREE.Vector3(1350, 2800, 1350),
@@ -1711,12 +1711,10 @@ mapCtx.fillStyle = '#294638';
 mapCtx.fillText('BORDER', baseX - 15, baseZ - 3);
 function drawMap() {
   if (hqWorld.active || hqTraining?.active) {
-    const simulation = !!hqTraining?.active,
-      f = floorAt(motor.position.y),
-      e = envelopeAt(f.y);
+    const simulation = !!hqTraining?.active;
     const project = simulation
       ? (x, z) => [180 + x * 1.8, 130 + z * 1.25]
-      : (x, z) => [180 + x * 0.25, 130 + (z - HQ.centerZ) * 0.25];
+      : (x, z) => [212 + x * 0.92, 238 + z * 0.92];
     ctx.fillStyle = '#0c2335';
     ctx.fillRect(0, 0, 360, 260);
     if (simulation) {
@@ -1738,30 +1736,30 @@ function drawMap() {
       ctx.font = '13px sans-serif';
       ctx.fillText('SIM-01  模擬訓練空間', 14, 22);
     } else {
-      const [x, z] = project(-e.outerHalfW, HQ.centerZ - e.outerHalfD);
-      ctx.fillStyle = '#38596d';
-      ctx.fillRect(x, z, e.outerHalfW * 0.5, e.outerHalfD * 0.5);
-      const [ix, iz] = project(-e.innerHalfW, HQ.centerZ - e.innerHalfD);
-      ctx.fillStyle = '#172f3d';
-      ctx.fillRect(ix, iz, e.innerHalfW * 0.5, e.innerHalfD * 0.5);
-      ctx.font = '10px sans-serif';
-      for (const core of HQ_CORES) {
-        const [cx, cz] = project(core.x, core.z);
-        ctx.fillStyle = '#5ce2ed';
-        ctx.fillRect(cx - 3, cz - 3, 6, 6);
-        ctx.fillText(core.code, cx + 5, cz + 3);
-      }
-      for (const facility of HQ_SPECIAL_FACILITIES.filter(
-        (s) => motor.position.y >= s.y - 0.3 && motor.position.y < s.top,
-      )) {
-        const [cx, cz] = project(facility.world.x, facility.world.z);
-        ctx.fillStyle = facility.id === 'hangar' ? '#d9cd80' : '#9edbe5';
-        ctx.fillRect(cx - 4, cz - 4, 8, 8);
-        ctx.fillText(facility.code, cx + 6, cz - 5);
+      const rect = (xMin, xMax, zMin, zMax, fill, stroke = null) => {
+        const [x1, y1] = project(xMin, zMin);
+        const [x2, y2] = project(xMax, zMax);
+        ctx.fillStyle = fill;
+        ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        }
+      };
+      rect(HQ_HUB_LOBBY.xMin, HQ_HUB_LOBBY.xMax, HQ_HUB_LOBBY.zMin, HQ_HUB_LOBBY.zMax, '#2b4a5e', '#6ad8e6');
+      rect(HQ_HUB_CORRIDOR.xMin, HQ_HUB_CORRIDOR.xMax, HQ_HUB_CORRIDOR.zMin, HQ_HUB_CORRIDOR.zMax, '#233f52', '#58b8c9');
+      ctx.font = '9px sans-serif';
+      for (const f of HQ_HUB_FACILITIES) {
+        const b = f.bounds;
+        rect(b.xMin, b.xMax, b.zMin, b.zMax, f.color, '#c8f0f6');
+        const [cx, cy] = project((b.xMin + b.xMax) / 2, (b.zMin + b.zMax) / 2);
+        ctx.fillStyle = '#081b26';
+        ctx.fillText(f.code, cx - 15, cy + 3);
       }
       ctx.fillStyle = '#baf3f7';
       ctx.font = '12px sans-serif';
-      ctx.fillText(`BORDER 基地世界 / ${f.id}`, 14, 22);
+      ctx.fillText('BORDER 基地設施中樞', 12, 20);
     }
     const [px, pz] = project(motor.position.x, motor.position.z);
     ctx.fillStyle = '#ffdc9a';
@@ -1773,12 +1771,15 @@ function drawMap() {
     ctx.moveTo(px, pz);
     ctx.lineTo(px - Math.sin(yaw) * 12, pz - Math.cos(yaw) * 12);
     ctx.stroke();
+    const currentFacility = !simulation ? hubFacilityAt(motor.position) : null;
     document.querySelector('#location').textContent = simulation
       ? 'SIM-01 模擬空間'
-      : `BORDER 獨立世界 · ${f.id}`;
+      : currentFacility
+        ? `BORDER · ${currentFacility.code} ${currentFacility.name}`
+        : 'BORDER 設施中樞';
     document.querySelector('#coordinates').textContent =
       `X ${Math.round(motor.position.x)} / Z ${Math.round(motor.position.z)}`;
-    mc.setAttribute('aria-label', simulation ? '模擬訓練場地圖' : 'BORDER 基地目前樓層平面圖');
+    mc.setAttribute('aria-label', simulation ? '模擬訓練場地圖' : 'BORDER 設施中樞平面圖');
     return;
   }
   mc.setAttribute('aria-label', '目前位置與城市地圖');

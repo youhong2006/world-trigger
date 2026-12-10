@@ -16,6 +16,15 @@ import {
   facilityAt,
 } from './hq-wayfinding.js';
 import { createHQIssueLog, HQ_ISSUE_STATUSES } from './hq-issues.js';
+import {
+  HQ_HUB_FACILITIES,
+  HQ_HUB_CORRIDOR,
+  HQ_HUB_LOBBY,
+  hubFacilityAt,
+  hubFacilityDestination,
+  isHubInterior,
+  hubRouteStep,
+} from './hq-hub.js';
 import './hq-ui.css';
 
 const { HQ, HQ_STOPS, floorAt } = Layout;
@@ -106,8 +115,10 @@ export function createHQController({
     storage = globalThis.localStorage;
   } catch {}
   const issueLog = createHQIssueLog(storage);
+  const isHub = interior.diagnostics?.mode === 'corridor-hub';
   const doorSystem = createDoorSystem(interior.doors);
-  const liftSystems = (interior.lifts ?? [interior.lift]).map((record) => ({
+  const rawLifts = Array.isArray(interior.lifts) ? interior.lifts : interior.lift ? [interior.lift] : [];
+  const liftSystems = rawLifts.map((record) => ({
     record,
     system: createLiftSystem(
       record,
@@ -115,8 +126,8 @@ export function createHQController({
       collision,
     ),
   }));
-  const lift = liftSystems.find((r) => (r.record.id ?? 'main') === 'main')?.system ?? liftSystems[0].system;
-  const liftFor = (id = 'main') => liftSystems.find((r) => (r.record.id ?? 'main') === id) ?? liftSystems[0];
+  const lift = liftSystems.find((r) => (r.record.id ?? 'main') === 'main')?.system ?? liftSystems[0]?.system ?? null;
+  const liftFor = (id = 'main') => liftSystems.find((r) => (r.record.id ?? 'main') === id) ?? liftSystems[0] ?? null;
   const movingLift = () =>
     liftSystems.find(
       (r) =>
@@ -346,7 +357,129 @@ export function createHQController({
       });
     }
   }
+  function drawHubMap(svg) {
+    svg.replaceChildren();
+    const ns = 'http://www.w3.org/2000/svg';
+    const add = (tag, attrs, text) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      if (text !== undefined) el.textContent = text;
+      svg.append(el);
+      return el;
+    };
+    // Map world x ∈ [-120, 65], z ∈ [-245, 20] onto 620 × 400
+    const scale = 1.42;
+    const project = (x, z) => [360 + x * scale, 368 + z * scale];
+    const rectBounds = (xMin, xMax, zMin, zMax, attrs) => {
+      const [x1, y1] = project(xMin, zMin);
+      const [x2, y2] = project(xMax, zMax);
+      return add('rect', { x: x1, y: y1, width: x2 - x1, height: y2 - y1, ...attrs });
+    };
+    rectBounds(HQ_HUB_LOBBY.xMin, HQ_HUB_LOBBY.xMax, HQ_HUB_LOBBY.zMin, HQ_HUB_LOBBY.zMax, {
+      fill: '#2b4a5e',
+      stroke: '#6ad8e6',
+      'stroke-width': 1.5,
+    });
+    rectBounds(HQ_HUB_CORRIDOR.xMin, HQ_HUB_CORRIDOR.xMax, HQ_HUB_CORRIDOR.zMin, HQ_HUB_CORRIDOR.zMax, {
+      fill: '#233f52',
+      stroke: '#58b8c9',
+      'stroke-width': 1.5,
+    });
+    for (const f of HQ_HUB_FACILITIES) {
+      const b = f.bounds;
+      const r = rectBounds(b.xMin, b.xMax, b.zMin, b.zMax, {
+        fill: f.color,
+        opacity: 0.78,
+        stroke: '#d8f6fb',
+        'stroke-width': 1,
+        tabindex: 0,
+        role: 'button',
+        'aria-label': `${f.code} ${f.name}`,
+      });
+      r.style.cursor = 'pointer';
+      r.addEventListener('click', () => mark(hubFacilityDestination(f)));
+      const [cx, cy] = project((b.xMin + b.xMax) / 2, (b.zMin + b.zMax) / 2);
+      const label = add(
+        'text',
+        { x: cx, y: cy + 4, fill: '#081b26', 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 'bold' },
+        f.code,
+      );
+      label.style.pointerEvents = 'none';
+    }
+    const [ex, ey] = project(0, 10);
+    add('rect', { x: ex - 10, y: ey - 3, width: 20, height: 6, fill: '#55e9ed' });
+    add('text', { x: ex, y: ey + 16, fill: '#9feef6', 'text-anchor': 'middle', 'font-size': 11 }, '返回三門市出口');
+    const [px, py] = project(motor.position.x, motor.position.z);
+    add('circle', { cx: px, cy: py, r: 5, fill: '#ffd38c', stroke: '#182f3c', 'stroke-width': 2 });
+    if (waypoint) {
+      const [wx, wy] = project(waypoint.x, waypoint.z);
+      add('path', {
+        d: `M ${wx} ${wy - 7} L ${wx + 6} ${wy} L ${wx} ${wy + 7} L ${wx - 6} ${wy} Z`,
+        fill: '#f1f9c9',
+        stroke: '#a7d161',
+      });
+    }
+  }
   function directory() {
+    if (isHub) {
+      const content = show(
+        'BORDER 設施中樞導覽',
+        '所有處室均沿中央走廊直連。點擊任一設施即可標記步行方向，或直接沿走廊走入各處室滑動門。',
+        [],
+        true,
+      );
+      const facilitySection = create('section', 'hq-major-facilities');
+      facilitySection.append(create('h3', '', '全部處室 · 點擊標記走廊路線'));
+      const majorCards = create('div', 'hq-facility-cards');
+      for (const f of HQ_HUB_FACILITIES) {
+        const destination = hubFacilityDestination(f);
+        const button = create('button');
+        button.type = 'button';
+        button.dataset.facility = f.id;
+        button.append(
+          create('strong', '', `${f.code}　${f.name}`),
+          create('span', '', f.subtitle),
+        );
+        button.onclick = () => mark(destination);
+        majorCards.append(button);
+      }
+      const exitButton = create('button');
+      exitButton.type = 'button';
+      exitButton.dataset.facility = 'city-exit';
+      exitButton.append(create('strong', '', 'EXIT　返回三門市'), create('span', '', '入口大廳南側傳送門'));
+      exitButton.onclick = () => mark({ x: 0, y: 0, z: 8, name: '返回三門市出口', floor: '中樞層' });
+      majorCards.append(exitButton);
+      facilitySection.append(majorCards);
+      content.append(facilitySection);
+      const mapFrame = create('div', 'hq-map-frame');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.classList.add('hq-floor-map');
+      svg.setAttribute('viewBox', '0 0 620 400');
+      svg.setAttribute('aria-label', 'BORDER 設施中樞平面圖');
+      svg.setAttribute('role', 'img');
+      drawHubMap(svg);
+      const legend = create('div', 'hq-map-legend');
+      legend.append(
+        create('span', 'special', '直連處室（點擊可導航）'),
+        create('span', 'player', '目前位置'),
+      );
+      mapFrame.append(svg, legend);
+      content.append(mapFrame);
+      if (waypoint) {
+        const quick = create('div', 'hq-actions');
+        const clearBtn = create('button', '', '清除目前導覽標記');
+        clearBtn.type = 'button';
+        clearBtn.onclick = () => {
+          waypoint = null;
+          resetRoute();
+          close();
+          notify('已清除導覽標記');
+        };
+        quick.append(clearBtn);
+        content.append(quick);
+      }
+      return;
+    }
     const current = floorAt(motor.position.y);
     const content = show(
       '基地樓層與區域導覽',
@@ -715,14 +848,14 @@ export function createHQController({
       elevator(object.coreId);
       return;
     }
-    if (object.kind === 'loadout' || object.kind === 'missions') {
-      onConsole(object.kind === 'loadout' ? 'loadout' : 'missions');
+    if (object.kind === 'loadout' || object.kind === 'armory' || object.kind === 'missions' || object.kind === 'mission') {
+      onConsole(object.kind === 'loadout' || object.kind === 'armory' ? 'loadout' : 'missions');
       return;
     }
     if (object.kind === 'training') {
       show(
         '訓練模式',
-        `虛擬訓練可練習射擊、近戰與蚱蜢移動。實體長條射擊場位於 7F 正面翼，可由基地走廊與電梯到達。\n本機虛擬訓練最佳：${getTrainingRecord()} 分`,
+        `${isHub ? '虛擬訓練可練習射擊、近戰與蚱蜢移動；實體射擊訓練場位於中央走廊左側（RNG-01）。' : '虛擬訓練可練習射擊、近戰與蚱蜢移動。實體長條射擊場位於 7F 正面翼，可由基地走廊與電梯到達。'}\n本機虛擬訓練最佳：${getTrainingRecord()} 分`,
         [
           [
             '開始靜態靶訓練',
@@ -731,7 +864,15 @@ export function createHQController({
               onTraining();
             },
           ],
-          ['標記實體射擊訓練場', () => mark(rangeDestination())],
+          [
+            '標記實體射擊訓練場',
+            () =>
+              mark(
+                isHub
+                  ? hubFacilityDestination(HQ_HUB_FACILITIES.find((f) => f.id === 'shooting-range'))
+                  : rangeDestination(),
+              ),
+          ],
           [
             '裝備與保存',
             () => {
@@ -752,7 +893,7 @@ export function createHQController({
             onConsole('loadout');
           },
         ],
-        ['基地平面導覽', directory],
+        ['設施導覽', directory],
       ];
       if (onResetRange)
         actions.unshift([
@@ -763,7 +904,7 @@ export function createHQController({
             close();
           },
         ]);
-      show('大型射擊訓練場', rangeText(), actions);
+      show('實體射擊訓練場', rangeText(), actions);
       return;
     }
     if (object.kind === 'issues' || object.kind === 'visualReport') {
@@ -782,14 +923,15 @@ export function createHQController({
       show(object.name, getInventory() + '\n物流箱與遠征艇目前用於整備與設施探索；遠征任務尚未開放。');
       return;
     }
-    if (object.kind === 'food' || object.kind === 'vending') {
+    if (object.kind === 'food' || object.kind === 'vending' || object.kind === 'drink') {
+      const isFood = object.kind === 'food';
       show(
         object.name,
-        `${object.kind === 'food' ? '今日菜單：咖哩飯、拉麵、沙拉' : '飲品：礦泉水、茶、咖啡'}。\n本次領取：餐點 ${food}、飲品 ${drinks}`,
-        (object.kind === 'food' ? ['咖哩飯', '拉麵', '沙拉'] : ['礦泉水', '茶', '咖啡']).map((item) => [
+        `${isFood ? '今日菜單：咖哩飯、拉麵、沙拉' : '飲品：礦泉水、茶、咖啡'}。\n本次領取：餐點 ${food}、飲品 ${drinks}`,
+        (isFood ? ['咖哩飯', '拉麵', '沙拉'] : ['礦泉水', '茶', '咖啡']).map((item) => [
           item,
           () => {
-            if (object.kind === 'food') food++;
+            if (isFood) food++;
             else drinks++;
             notify(`已領取${item}`);
             close();
@@ -813,8 +955,8 @@ export function createHQController({
     if (object.kind === 'radar') {
       show(
         object.name,
-        `目前位置 X ${motor.position.x.toFixed(0)} / Z ${motor.position.z.toFixed(0)}，高度 ${motor.position.y.toFixed(1)} m。\nBORDER 基地位於三門市中央；南側為河流，城市外緣由山丘包圍。`,
-        [['開啟基地樓層導覽', directory]],
+        `目前位置 X ${motor.position.x.toFixed(0)} / Z ${motor.position.z.toFixed(0)}。\nBORDER 基地位於三門市中央；南側為河流，城市外緣由山丘包圍。`,
+        [['開啟設施導覽', directory]],
       );
       return;
     }
@@ -838,11 +980,18 @@ export function createHQController({
     if (object.kind === 'evacuation') {
       show(
         object.name,
-        '先依指示找到最近的南／東／北／西服務核心，走樓梯下降至 1F，再沿環形主走廊前往南側正面大廳離開。四處核心均設有樓層標示與電梯。',
+        isHub
+          ? '沿中央走廊向南回到入口大廳，即可從南側傳送門返回三門市。'
+          : '先依指示找到最近的南／東／北／西服務核心，走樓梯下降至 1F，再沿環形主走廊前往南側正面大廳離開。四處核心均設有樓層標示與電梯。',
         [
           [
-            '標記安全出口',
-            () => mark({ x: 0, y: 0, z: 247.5, name: '正面安全出口', floor: '1F', wing: 'front' }),
+            '標記返回出口',
+            () =>
+              mark(
+                isHub
+                  ? { x: 0, y: 0, z: 8, name: '返回三門市出口', floor: '中樞層' }
+                  : { x: 0, y: 0, z: 247.5, name: '正面安全出口', floor: '1F', wing: 'front' },
+              ),
           ],
         ],
       );
@@ -851,8 +1000,8 @@ export function createHQController({
     if (object.kind === 'guide') {
       show(
         object.name,
-        `WASD 移動 · Shift 衝刺 · Space 跳躍 · C 蹲下 · V 視角 · ${getKey()} 互動 · Z 切換射擊側 · Q 蚱蜢 · E 生成觸發器 · 右鍵分割 · 左鍵發射。\n四側設施翼由環形走廊相連，7F 正面翼為大型射擊訓練場。`,
-        [['開啟基地平面導覽', directory]],
+        `WASD 移動 · Shift 衝刺 · Space 跳躍 · C 蹲下 · V 視角 · ${getKey()} 互動 · Z 切換射擊側 · Q 蚱蜢 · E 生成觸發器 · 右鍵分割 · 左鍵發射。\n${isHub ? '各處室直接連通中央走廊，靠近滑動門自動開啟；入口大廳南側可返回三門市。' : '四側設施翼由環形走廊相連，7F 正面翼為大型射擊訓練場。'}`,
+        [['開啟設施導覽', directory]],
       );
       return;
     }
@@ -864,16 +1013,28 @@ export function createHQController({
     nextHud = 0.1;
     const inside =
       active &&
-      (Layout.isHQInterior?.(motor.position.x, motor.position.y, motor.position.z) ??
-        (Math.abs(motor.position.x) < 624 && motor.position.z > -550 && motor.position.z < 250));
+      (isHub
+        ? isHubInterior(motor.position.x, motor.position.y, motor.position.z)
+        : (Layout.isHQInterior?.(motor.position.x, motor.position.y, motor.position.z) ??
+          (Math.abs(motor.position.x) < 624 && motor.position.z > -550 && motor.position.z < 250)));
     document.body.classList.toggle('hq-inside', inside);
     breadcrumb.hidden = !inside;
     if (inside) {
-      const floor = floorAt(motor.position.y),
-        wing = wingIdAt(motor.position);
-      const facility = facilityAt(motor.position),
-        currentLift = movingLift();
-      breadcrumb.textContent = `BORDER / ${floor.id}　${facility ? `${facility.code} ${facility.name}` : wing === 'courtyard' ? '中央中庭' : wingName(wing)}${currentLift?.system.snapshot.moving ? '　｜ ' + (currentLift.record.name ?? '電梯') + ' 運行中' : ''}`;
+      if (isHub) {
+        const facility = hubFacilityAt(motor.position);
+        const zoneLabel = facility
+          ? `${facility.code} ${facility.name}`
+          : motor.position.z >= HQ_HUB_LOBBY.zMin
+            ? '入口大廳'
+            : '中央走廊';
+        breadcrumb.textContent = `BORDER 基地中樞 / ${zoneLabel}`;
+      } else {
+        const floor = floorAt(motor.position.y),
+          wing = wingIdAt(motor.position);
+        const facility = facilityAt(motor.position),
+          currentLift = movingLift();
+        breadcrumb.textContent = `BORDER / ${floor.id}　${facility ? `${facility.code} ${facility.name}` : wing === 'courtyard' ? '中央中庭' : wingName(wing)}${currentLift?.system.snapshot.moving ? '　｜ ' + (currentLift.record.name ?? '電梯') + ' 運行中' : ''}`;
+      }
     }
     tools.hidden = !inside || panel.open;
     const nearbyIssue = issueLog.records
@@ -892,7 +1053,7 @@ export function createHQController({
       issueHud.textContent = `△ ${HQ_ISSUE_STATUSES[nearbyIssue.status]} · ${nearbyIssue.note || nearbyIssue.title}`;
     waypointHud.hidden = !active || !waypoint || panel.open;
     if (!waypointHud.hidden) {
-      const step = routeStep(motor.position, waypoint),
+      const step = isHub ? hubRouteStep(motor.position, waypoint) : routeStep(motor.position, waypoint),
         dx = step.point.x - motor.position.x,
         dz = step.point.z - motor.position.z,
         distance = Math.hypot(dx, dz);
@@ -902,23 +1063,24 @@ export function createHQController({
       const arrow = Math.abs(delta) < 0.35 ? '↑' : delta > 0 ? '→' : '←';
       waypointHud.replaceChildren(
         create('span', '', `${arrow} ${step.label} · ${distance.toFixed(0)} m`),
-        create('small', '', `${waypoint.floor ?? floorAt(waypoint.y).id}　${waypoint.name}`),
+        create('small', '', `${isHub ? '中樞層' : waypoint.floor ?? floorAt(waypoint.y).id}　${waypoint.name}`),
       );
-      if (!step.vertical && Math.hypot(waypoint.x - motor.position.x, waypoint.z - motor.position.z) < 3) {
+      if (!step.vertical && Math.hypot(waypoint.x - motor.position.x, waypoint.z - motor.position.z) < 3.5) {
         notify(`已抵達 ${waypoint.name}`);
         waypoint = null;
       }
     }
     const range = Layout.HQ_RANGE;
-    const inRange =
-      inside &&
-      range &&
-      wingIdAt(motor.position) === 'front' &&
-      motor.position.y >= range.y - 0.1 &&
-      motor.position.y < range.top &&
-      motor.position.x > range.minU - 3 &&
-      motor.position.x < range.maxU + 3 &&
-      Math.abs(motor.position.z - Layout.wingFrame('front', range.y).z) < HQ.wingDepth / 2;
+    const inRange = isHub
+      ? inside && !!getRangeStatus()?.active
+      : inside &&
+        range &&
+        wingIdAt(motor.position) === 'front' &&
+        motor.position.y >= range.y - 0.1 &&
+        motor.position.y < range.top &&
+        motor.position.x > range.minU - 3 &&
+        motor.position.x < range.maxU + 3 &&
+        Math.abs(motor.position.z - Layout.wingFrame('front', range.y).z) < HQ.wingDepth / 2;
     rangeHud.hidden = !inRange || panel.open;
     if (inRange) rangeHud.textContent = rangeText();
   }
@@ -965,7 +1127,7 @@ export function createHQController({
       interior.updateVisibility(motor.position, active);
       if (active) {
         for (const entry of liftSystems) entry.system.update(dt, motor);
-        doorSystem.update(dt, motor.position, (coreId) => liftFor(coreId).system.snapshot);
+        doorSystem.update(dt, motor.position, (coreId) => liftFor(coreId)?.system.snapshot ?? null);
       }
       if (seated) motor.velocity.x = motor.velocity.y = motor.velocity.z = 0;
       target =
@@ -1001,14 +1163,14 @@ export function createHQController({
         seated: seated?.name ?? null,
         pose,
         panel: panel.open,
-        lift: lift.snapshot,
+        lift: lift?.snapshot ?? null,
         lifts: liftSystems.map(({ record, system }) => ({
           id: record.id ?? 'main',
           name: record.name,
           ...system.snapshot,
         })),
         visualIssues: issueLog.records,
-        facility: facilityAt(motor.position)?.id ?? null,
+        facility: (isHub ? hubFacilityAt(motor.position) : facilityAt(motor.position))?.id ?? null,
         waypoint: waypoint ? { ...waypoint } : null,
         ...interior.diagnostics,
       };

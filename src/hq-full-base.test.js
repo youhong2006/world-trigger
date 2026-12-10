@@ -399,16 +399,17 @@ test('streamed districts retain nearby collision and retire distant geometry wit
 });
 
 test('physical shooting range uses persistent real targets, saves a cleared score, and resets without a virtual scene', () => {
-  const f = fixture(),
-    saved = new Map(),
+  const saved = new Map(),
     storage = { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) };
-  const range = createHQRange({ scene: f.scene, collision: f.collision, storage });
-  const booth = wingPoint('front', HQ_RANGE.y, -300, HQ_RANGE.boothV);
+  const scene = new THREE.Scene(),
+    collision = createCollisionIndex({ groundHeight: () => 0 });
+  const range = createHQRange({ scene, collision, storage });
+  const booth = { x: -16, y: 0, z: -138 };
   range.update(1, booth, true);
   assert.equal(range.active, true);
-  assert.equal(range.root.parent, f.scene);
-  assert.ok(range.targets.length > 50);
-  assert.ok(range.targets.every((t) => t.position.y > HQ_RANGE.y && t.position.y < HQ_RANGE.top));
+  assert.equal(range.root.parent, scene);
+  assert.equal(range.targets.length, 12);
+  assert.ok(range.targets.every((t) => t.position.y > 0 && t.position.y < 10));
   for (const t of range.targets) {
     range.recordShot();
     range.hit(t.id, t.maxHealth);
@@ -424,23 +425,21 @@ test('physical shooting range uses persistent real targets, saves a cleared scor
   assert.equal(range.snapshot.shots, 0);
   assert.equal(range.snapshot.finished, false);
   assert.ok(range.targets.every((t) => t.health === t.maxHealth));
-  range.update(0, { ...booth, y: HQ.roof }, true);
+  range.update(0, { x: 0, y: 0, z: 0 }, true);
   assert.equal(range.active, false);
 });
 
 test('Asteroid rounds physically travel from a live firing booth to its target through the actual range colliders', () => {
-  const f = fixture(),
-    range = createHQRange({ scene: f.scene, collision: f.collision });
-  const target = range.targets.reduce((a, b) =>
-    Math.abs(a.position.x + 300) < Math.abs(b.position.x + 300) ? a : b,
-  );
-  const booth = wingPoint('front', HQ_RANGE.y, target.position.x, HQ_RANGE.boothV);
-  f.place(booth);
+  const scene = new THREE.Scene(),
+    collision = createCollisionIndex({ groundHeight: () => 0 });
+  const range = createHQRange({ scene, collision });
+  const target = range.targets[0];
+  const booth = { x: -16, y: 0, z: target.position.z };
   range.update(0, booth, true);
   const combat = createCombatCore({ recovery: 0 }),
     gun = createShootingSystem({
       combat,
-      traceWorld: createWorldTrace(f.collision, groundHeight),
+      traceWorld: createWorldTrace(collision, () => 0),
       getTargets: () => range.targets,
       onHit: (id, damage) => range.hit(id, damage),
     });
@@ -459,7 +458,7 @@ test('Asteroid rounds physically travel from a live firing booth to its target t
   assert.equal(
     target.health,
     0,
-    'the firing lane must remain unobstructed by booths, observation slabs or terrain',
+    'the firing lane must remain unobstructed by booths or range walls',
   );
   assert.ok(range.snapshot.hits > 0);
   assert.equal(combat.snapshot.remaining, 99);
