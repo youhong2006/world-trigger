@@ -1053,6 +1053,8 @@ function transferHeadquarters(entering) {
   pitch = arrival.pitch;
   target = null;
   safeSpawn = { point: { ...arrival.position }, yaw, pitch };
+  camera.far = hqWorld.active ? 1200 : 30000;
+  camera.updateProjectionMatrix();
   document.body.classList.toggle('border-world', hqWorld.active);
   playerView.reset();
   playerView.update(0, viewState());
@@ -1347,6 +1349,11 @@ hqController = createHQController({
     hqTraining.start(viewState());
   },
   onFloorChange: (floorId) => switchHeadquartersFloor(floorId),
+  onSit(seatYaw) {
+    yaw = seatYaw;
+    pitch = -0.04;
+    renderRequested = true;
+  },
   getMedical: () =>
     Object.entries(body.snapshot.parts)
       .map(

@@ -21,6 +21,15 @@ export const HQ_ELEVATOR_FLOORS = Object.freeze([
     fog: ['#213040', 110, 260],
   }),
   Object.freeze({
+    id: '3F',
+    code: 'SPC-3F',
+    name: '觀戰廳＆實況解說室＋訓練室',
+    subtitle: 'B 級排名戰劇院觀戰席 · 實況解說包廂 · 標準／戰鬥訓練室',
+    accent: '#59a6ff',
+    bg: '#0b1422',
+    fog: ['#0f1b2d', 95, 250],
+  }),
+  Object.freeze({
     id: '5F',
     code: 'OPS-5F',
     name: '交誼食堂＆部隊作戰室',
@@ -30,6 +39,15 @@ export const HQ_ELEVATOR_FLOORS = Object.freeze([
     fog: ['#1c303e', 85, 210],
   }),
   Object.freeze({
+    id: '6F',
+    code: 'MED-6F',
+    name: '醫務病房＆A 級豪華作戰室',
+    subtitle: '本部住院病房 · A 級部隊作戰室（和室／茶水間）· 蘋果綠交誼區',
+    accent: '#7cd96e',
+    bg: '#1c2b26',
+    fog: ['#233630', 95, 240],
+  }),
+  Object.freeze({
     id: '7F',
     code: 'RNG-7F',
     name: '大型實體射擊訓練場',
@@ -37,6 +55,33 @@ export const HQ_ELEVATOR_FLOORS = Object.freeze([
     accent: '#6b7bc7',
     bg: '#cedad0',
     fog: ['#d1ddd3', 150, 340],
+  }),
+  Object.freeze({
+    id: '8F',
+    code: 'AUD-8F',
+    name: '入隊典禮大講堂＆記者會見場',
+    subtitle: '蜂蜜木質大講堂＆五角隊旗舞台 · 廣報部木百葉記者會見場',
+    accent: '#e0a958',
+    bg: '#23201b',
+    fog: ['#2c2822', 105, 260],
+  }),
+  Object.freeze({
+    id: '12F',
+    code: 'RND-12F',
+    name: '觸發器開發室＆近界民訊問室',
+    subtitle: '觸發器研發檢驗台＆黃綠隔間 · 近界民高背訊問室＆單面鏡觀察室',
+    accent: '#b9e84a',
+    bg: '#152028',
+    fog: ['#1a2730', 90, 230],
+  }),
+  Object.freeze({
+    id: '15F',
+    code: 'SEL-15F',
+    name: '遠征選拔閉鎖試驗艙＆監控廳',
+    subtitle: '閉鎖環境試驗艙（五人工作廳／膠囊床／廚房／水回）· A 級 11 畫面監控大廳',
+    accent: '#6be3c5',
+    bg: '#141e26',
+    fog: ['#192630', 90, 240],
   }),
   Object.freeze({
     id: '20F',
@@ -57,6 +102,15 @@ export const HQ_ELEVATOR_FLOORS = Object.freeze([
     fog: ['#071620', 80, 210],
   }),
   Object.freeze({
+    id: 'RF',
+    code: 'ROOF-RF',
+    name: '總部頂樓迎擊觀景平台',
+    subtitle: '裝甲混凝土天台 · 銀灰護欄＆狙擊掩體 · 三門市高空全景',
+    accent: '#7cd6ff',
+    bg: '#7fbce6',
+    fog: ['#a8d6f0', 140, 420],
+  }),
+  Object.freeze({
     id: 'B2',
     code: 'HGR-B2',
     name: '地下遠征艇格納庫',
@@ -64,6 +118,15 @@ export const HQ_ELEVATOR_FLOORS = Object.freeze([
     accent: '#e6d672',
     bg: '#191b16',
     fog: ['#1f221b', 120, 300],
+  }),
+  Object.freeze({
+    id: 'B3',
+    code: 'MTR-B3',
+    name: '母觸發器安置室＆三離子制御室',
+    subtitle: '最高機密地下最深層 · 母觸發器核心柱 · 門誘導雷達與黃綠發光柱',
+    accent: '#c4f24b',
+    bg: '#08111c',
+    fog: ['#0c1726', 85, 230],
   }),
 ]);
 
@@ -434,9 +497,10 @@ export function createFloorContext({
       const sz = z + dirZ * dist;
       const w = alongZ ? width : stepD + 0.04;
       const d = alongZ ? stepD + 0.04 : width;
-      const slabH = Math.max(0.28, topY - y0);
-      box(sx, topY - slabH, sz, w, slabH, d, color, { solid: true, roughness: 0.72, metalness: 0.2 });
-      box(sx, topY - 0.03, sz, w, 0.035, d, treadColor, { roughness: 0.65, metalness: 0.25 });
+      const slabH = Math.max(0.24, topY - y0 - 0.032);
+      box(sx, topY - 0.032 - slabH, sz, w, slabH, d, color, { roughness: 0.72, metalness: 0.2 });
+      box(sx, topY - 0.032, sz, w + 0.012, 0.032, d + 0.012, treadColor, { roughness: 0.65, metalness: 0.25 });
+      collision.add({ x: sx, y: y0, z: sz, w, h: Math.max(0.28, topY - y0), d });
     }
     // Side stringer rails / visual balusters
     if (rails) {
@@ -498,17 +562,23 @@ export function createFloorContext({
     return record;
   }
 
+  // Chair group has backrest at local -Z and faces local +Z -> world (+sin(yaw), 0, +cos(yaw)).
+  // Player avatar faces (-sin(heading), 0, -cos(heading)), so seated heading is yaw + Math.PI.
   function seat(x, y, z, yaw, { name = '座椅', color = '#2f4556', backColor = '#20313f', width = 1.6, depth = 0.78, exitOffset = { x: 0, z: 1.25 } } = {}) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     g.rotation.y = yaw;
     root.add(g);
+    const plinth = new THREE.Mesh(cube, mat(backColor, { roughness: 0.62, metalness: 0.25 }));
+    plinth.position.set(0, 0.08, 0);
+    plinth.scale.set(Math.max(0.28, width - 0.1), 0.16, Math.max(0.28, depth - 0.1));
+    g.add(plinth);
     const cushion = new THREE.Mesh(cube, mat(color, { roughness: 0.78 }));
-    cushion.position.set(0, 0.24, 0);
-    cushion.scale.set(width, 0.48, depth);
+    cushion.position.set(0, 0.32, 0);
+    cushion.scale.set(width, 0.32, depth);
     g.add(cushion);
     const back = new THREE.Mesh(cube, mat(backColor, { roughness: 0.75 }));
-    back.position.set(0, 0.68, -depth / 2 + 0.09);
+    back.position.set(0, 0.72, -depth / 2 + 0.08);
     back.scale.set(width, 0.48, 0.16);
     g.add(back);
     const solid = collision.add({
@@ -523,14 +593,15 @@ export function createFloorContext({
       cos = Math.cos(yaw);
     const ex = x + exitOffset.x * cos + exitOffset.z * sin;
     const ez = z - exitOffset.x * sin + exitOffset.z * cos;
+    const seatHeading = Math.atan2(Math.sin(yaw + Math.PI), Math.cos(yaw + Math.PI));
     const record = {
       x,
       y: y + 0.55,
       z,
       name,
       type: 'seat',
-      yaw,
-      seat: { x, y, z },
+      yaw: seatHeading,
+      seat: { x: x + sin * 0.08, y, z: z + cos * 0.08 },
       exits: [{ x: ex, y, z: ez }],
       solids: [solid],
     };
@@ -601,8 +672,9 @@ export function createFloorContext({
     const wBox = isAlongZ ? cabW : cabD;
     const dBox = isAlongZ ? cabD : cabW;
 
-    // Floor & glowing backlit ceiling of cab
-    box(cx, y - 0.25, cz, wBox, 0.25, dBox, '#1c2b38', { solid: true, roughness: 0.65, metalness: 0.35 });
+    // Floor & glowing backlit ceiling of cab (slightly raised 4mm metallic deck to avoid coplanar floor Z-fighting)
+    box(cx - dirX * 0.08, y - 0.25, cz - dirZ * 0.08, isAlongZ ? cabW : cabD - 0.16, 0.254, isAlongZ ? cabD - 0.16 : cabW, '#1c2b38', { roughness: 0.65, metalness: 0.35 });
+    collision.add({ x: cx, y: y - 0.25, z: cz, w: wBox, h: 0.25, d: dBox });
     box(cx, y + cabH, cz, wBox, 0.3, dBox, '#162533', { solid: true });
     box(cx, y + cabH - 0.04, cz, wBox - 0.9, 0.04, dBox - 0.9, '#c8f5fc', { basic: true });
 
@@ -622,12 +694,12 @@ export function createFloorContext({
       box(sx - perpX * 0.22 * side, y + 0.95, sz - perpZ * 0.22 * side, isAlongZ ? 0.06 : cabD - 0.8, 0.06, isAlongZ ? cabD - 0.8 : 0.06, '#a8c6d4', { metalness: 0.7, roughness: 0.3 });
     }
 
-    // Outer metallic elevator frame flanking the doorway (door opening = 3.0 m wide)
+    // Outer metallic elevator frame flanking the doorway (ends cleanly at y = 3.0 beneath the header lintel)
     for (const side of [-1, 1]) {
       const fx = x + perpX * 1.95 * side;
       const fz = z + perpZ * 1.95 * side;
-      box(fx, y, fz, isAlongZ ? 0.8 : 0.45, cabH + 0.6, isAlongZ ? 0.45 : 0.8, '#192d3d', { solid: true, metalness: 0.45 });
-      box(fx + dirX * 0.24, y + 0.2, fz + dirZ * 0.24, isAlongZ ? 0.12 : 0.06, cabH - 0.3, isAlongZ ? 0.06 : 0.12, meta.accent, { basic: true });
+      box(fx, y, fz, isAlongZ ? 0.8 : 0.45, 3.0, isAlongZ ? 0.45 : 0.8, '#192d3d', { solid: true, metalness: 0.45 });
+      box(fx + dirX * 0.25, y + 0.16, fz + dirZ * 0.25, isAlongZ ? 0.12 : 0.05, 2.68, isAlongZ ? 0.05 : 0.12, meta.accent, { basic: true });
     }
     // Header lintel & illuminated floor readout above elevator door
     box(x, y + 3.0, z, isAlongZ ? cabW + 0.6 : 0.5, 1.1, isAlongZ ? 0.5 : cabW + 0.6, '#152736', { solid: true });
@@ -700,7 +772,42 @@ export function createFloorContext({
     };
   }
 
+  function batchStaticCubes() {
+    const doorMeshes = new Set();
+    for (const d of doors) {
+      for (const m of d.meshes ?? []) doorMeshes.add(m);
+    }
+    const groups = new Map();
+    for (const child of root.children) {
+      if (
+        !child.isMesh ||
+        child.geometry !== cube ||
+        child.children.length > 0 ||
+        doorMeshes.has(child) ||
+        Array.isArray(child.material)
+      )
+        continue;
+      const list = groups.get(child.material);
+      if (list) list.push(child);
+      else groups.set(child.material, [child]);
+    }
+    for (const [material, list] of groups) {
+      if (list.length < 2) continue;
+      const inst = new THREE.InstancedMesh(cube, material, list.length);
+      inst.frustumCulled = false;
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        m.updateMatrix();
+        inst.setMatrixAt(i, m.matrix);
+        root.remove(m);
+      }
+      inst.instanceMatrix.needsUpdate = true;
+      root.add(inst);
+    }
+  }
+
   function finalize({ spawn, mapBounds, extras = {} }) {
+    batchStaticCubes();
     return {
       id: meta.id,
       meta,

@@ -101,36 +101,55 @@ function makeFloorDirectoryTexture() {
     ctx.strokeRect(14, 14, w - 28, h - 28);
 
     ctx.fillStyle = '#153146';
-    ctx.fillRect(20, 20, w - 40, 88);
+    ctx.fillRect(20, 20, w - 40, 84);
     ctx.fillStyle = '#dffbff';
-    ctx.font = '700 40px sans-serif';
+    ctx.font = '700 36px sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('BORDER HEADQUARTERS  ·  樓層總覽', 48, 64);
+    ctx.fillText('BORDER HEADQUARTERS  ·  全 14 層電梯總覽', 44, 62);
 
-    const rows = [
+    const leftCol = [
+      [' RF', '頂樓迎擊觀景平台', '#7cd6ff'],
       ['57F', '司令本部（中央指揮室）', '#4ae6ee'],
       ['20F', '幹部會議室＆立體投影廳', '#4dc9e6'],
+      ['15F', '遠征選拔閉鎖試驗艙＆監控廳', '#6be3c5'],
+      ['12F', '觸發器開發室＆近界民訊問室', '#b9e84a'],
+      [' 8F', '入隊典禮大講堂＆記者會見場', '#e0a958'],
       [' 7F', '大型實體射擊訓練場', '#8697e8'],
+    ];
+    const rightCol = [
+      [' 6F', '醫務病房＆A 級豪華作戰室', '#7cd96e'],
       [' 5F', '交誼食堂＆部隊作戰室', '#6bc4a2'],
+      [' 3F', '觀戰廳＆實況解說室＋訓練室', '#59a6ff'],
       [' 2F', 'C 級個人排名戰大廳（SIM-01）', '#e36474'],
-      [' 1F', '總部入口大廳 · 接待＆醫務（目前樓層）', '#55e9ed'],
+      [' 1F', '總部入口大廳（目前樓層）', '#55e9ed'],
       [' B2', '地下遠征艇格納庫', '#e6d672'],
+      [' B3', '母觸發器安置室＆三離子制御室', '#c4f24b'],
     ];
 
-    rows.forEach(([floor, label, accent], idx) => {
-      const y = 148 + idx * 66;
-      const isCurrent = floor.trim() === '1F';
-      ctx.fillStyle = isCurrent ? 'rgba(85, 233, 237, 0.16)' : idx % 2 === 0 ? '#112636' : '#0e2130';
-      ctx.fillRect(36, y - 24, w - 72, 52);
-      ctx.fillStyle = accent;
-      ctx.fillRect(36, y - 24, 10, 52);
-      ctx.font = '700 32px monospace';
-      ctx.fillText(floor, 64, y + 2);
-      ctx.fillStyle = isCurrent ? '#ffffff' : '#cfe6f2';
-      ctx.font = '600 28px sans-serif';
-      ctx.fillText(label, 180, y + 2);
-    });
+    const colW = 468;
+    const drawColumn = (rows, x0) => {
+      rows.forEach(([floor, label, accent], idx) => {
+        const y = 148 + idx * 68;
+        const isCurrent = floor.trim() === '1F';
+        ctx.fillStyle = isCurrent
+          ? 'rgba(85, 233, 237, 0.2)'
+          : idx % 2 === 0
+            ? '#112636'
+            : '#0e2130';
+        ctx.fillRect(x0, y - 26, colW, 54);
+        ctx.fillStyle = accent;
+        ctx.fillRect(x0, y - 26, 8, 54);
+        ctx.font = '700 24px monospace';
+        ctx.fillText(floor, x0 + 18, y + 2);
+        ctx.fillStyle = isCurrent ? '#ffffff' : '#cfe6f2';
+        ctx.font = '600 21px sans-serif';
+        ctx.fillText(label, x0 + 82, y + 2, colW - 94);
+      });
+    };
+
+    drawColumn(leftCol, 34);
+    drawColumn(rightCol, 522);
   });
 }
 
@@ -442,7 +461,7 @@ export function buildLobbyFloor() {
     kind: 'directory',
     color: '#1b3144',
     accent: '#55e9ed',
-    text: 'BORDER 總部 1F 入口大廳。可搭乘正北方主電梯前往 2F 個人排名戰大廳、5F 交誼食堂＆作戰室、7F 大型射擊訓練場、20F 幹部會議室、57F 司令本部與 B2 地下遠征艇格納庫。',
+    text: 'BORDER 總部 1F 入口大廳。可搭乘正北方主電梯直達全 14 層設施：1F 大廳、2F C 級排名戰、3F B 級觀戰＆訓練室、5F 食堂＆作戰室、6F 醫務病房＆A 級作戰室、7F 大型射擊場、8F 入隊講堂＆記者會場、12F 開發室＆訊問室、15F 遠征閉鎖試驗艙＆監控廳、20F 幹部會議室、57F 司令本部、RF 頂樓、B2 格納庫、B3 母觸發器安置室。',
   });
   ctx.consoleDesk(-9.0, 0, -4.6, Math.PI / 2, {
     name: '入隊與設施指引終端',
@@ -508,7 +527,7 @@ export function buildLobbyFloor() {
     kind: 'elevator',
     color: '#1b3144',
     accent: '#55e9ed',
-    text: '開啟 BORDER 總部垂直電梯樓層選單，直達各任務與訓練樓層。',
+    text: '開啟 BORDER 總部垂直電梯樓層選單，直達全 14 層任務與訓練處室。',
   });
 
   // East Waiting Lounge (mirror of West Lounge)
@@ -537,6 +556,15 @@ export function buildLobbyFloor() {
   ctx.box(18.6, 0.8, -20.66, 3.8, 0.1, 0.12, '#ffd98a', { basic: true });
   ctx.box(18.6, 1.5, -20.66, 3.8, 0.1, 0.12, '#ffd98a', { basic: true });
   ctx.sign(18.6, 3.1, -20.65, 4.2, 0.78, 0, 'BORDER MART · 1F', '隊員補給便利商店', '#ffd98a', '#132433');
+  ctx.objects.push({
+    x: 18.6,
+    y: 1.3,
+    z: -20.1,
+    name: 'BORDER MART 1F 隊員補給超商（點心／飲品）',
+    type: 'terminal',
+    kind: 'vending',
+    text: '1F 旋轉方塊標誌便利商店：販售隊員常備飲品與點心。',
+  });
   const cubeSign = new THREE.Mesh(
     new THREE.BoxGeometry(0.65, 0.65, 0.65),
     ctx.mat('#62eef2', { roughness: 0.25, metalness: 0.4, emissive: '#38c8d4', emissiveIntensity: 0.6 }),

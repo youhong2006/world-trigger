@@ -76,6 +76,7 @@ export function createHQController({
   onConsole,
   onTraining,
   onFloorChange,
+  onSit,
   getMedical,
   getInventory,
   getTrainingRecord = () => 0,
@@ -210,6 +211,7 @@ export function createHQController({
     pose = object.type === 'bed' ? 'rest' : 'sit';
     motor.teleport({ ...object.seat }, object.yaw ?? 0);
     motor.velocity.x = motor.velocity.y = motor.velocity.z = 0;
+    onSit?.(object.yaw ?? 0);
     notify(`${object.type === 'bed' ? '休息中' : '已坐下'} · ${getKey()} 站起`);
   }
   function mark(destination) {

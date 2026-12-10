@@ -1,11 +1,18 @@
 import { HQ_ELEVATOR_FLOORS } from './hq-floor-kit.js';
 import { buildLobbyFloor } from './hq-floor-lobby.js';
 import { buildRankFloor } from './hq-floor-rank.js';
+import { buildSpectatorFloor } from './hq-floor-spectator.js';
 import { buildOpsFloor } from './hq-floor-ops.js';
+import { buildMedicalFloor } from './hq-floor-medical.js';
 import { buildRangeFloor } from './hq-floor-range.js';
+import { buildAuditoriumFloor } from './hq-floor-auditorium.js';
+import { buildRndFloor } from './hq-floor-rnd.js';
+import { buildSelectionFloor } from './hq-floor-selection.js';
 import { buildBriefingFloor } from './hq-floor-briefing.js';
 import { buildCommandFloor } from './hq-floor-command.js';
+import { buildRoofFloor } from './hq-floor-roof.js';
 import { buildHangarFloor } from './hq-floor-hangar.js';
+import { buildVaultFloor } from './hq-floor-vault.js';
 import { createHQRange } from './hq-range.js';
 
 export const HQ_WORLD_ENTRY = Object.freeze({ x: 0, y: 0, z: 2 });
@@ -25,11 +32,18 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
   const floorList = [
     buildLobbyFloor(),
     buildRankFloor(),
+    buildSpectatorFloor(),
     buildOpsFloor(),
+    buildMedicalFloor(),
     buildRangeFloor(),
+    buildAuditoriumFloor(),
+    buildRndFloor(),
+    buildSelectionFloor(),
     buildBriefingFloor(),
     buildCommandFloor(),
+    buildRoofFloor(),
     buildHangarFloor(),
+    buildVaultFloor(),
   ];
   const floors = new Map(floorList.map((f) => [f.id, f]));
   const lobbyFloor = floors.get('1F');

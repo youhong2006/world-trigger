@@ -182,28 +182,28 @@ function buildAuditoriumNSBank(ctx, { zDir }) {
       ctx.box(cx, topY - 0.03, zNear + zDir * 0.04, w, 0.04, 0.08, '#558099', { roughness: 0.4, metalness: 0.45 });
 
       // Continuous sleek blue-gray briefing desk ledge along the pit-facing edge of the tier
-      const ledgeZ = zNear + zDir * 0.26;
-      ctx.box(cx, topY, ledgeZ, w - 0.16, 0.72, 0.36, '#2d485c', { solid: true, roughness: 0.55, metalness: 0.32 });
-      ctx.box(cx, topY + 0.72, ledgeZ, w - 0.1, 0.06, 0.44, '#446880', { roughness: 0.42, metalness: 0.42 });
+      const ledgeZ = zNear + zDir * 0.19;
+      ctx.box(cx, topY, ledgeZ, w - 0.16, 0.72, 0.24, '#2d485c', { solid: true, roughness: 0.55, metalness: 0.32 });
+      ctx.box(cx, topY + 0.72, ledgeZ, w - 0.1, 0.06, 0.32, '#446880', { roughness: 0.42, metalness: 0.42 });
 
       if (seg.benches) {
         // 3 wide blue-gray auditorium benches across the center section
-        const seatZ = zNear + zDir * 1.32;
+        const seatZ = zNear + zDir * 1.62;
         for (const bx of [-30.2, -26.0, -21.8]) {
           ctx.seat(bx, topY, seatZ, seatYaw, {
             name: `${zDir < 0 ? '北側' : '南側'}第 ${t + 1} 階講堂席`,
             color: '#38566b',
             backColor: '#253c4d',
             width: 3.4,
-            depth: 0.72,
-            exitOffset: { x: 0, z: 0.68 },
+            depth: 0.62,
+            exitOffset: { x: 0, z: 0.8 },
           });
         }
       } else {
         // Side-wing compact blue-gray auditorium bench
-        const seatZ = zNear + zDir * 1.32;
-        ctx.box(cx, topY, seatZ, w - 0.36, 0.46, 0.68, '#38566b', { solid: true, roughness: 0.74 });
-        ctx.box(cx, topY + 0.46, seatZ + zDir * 0.28, w - 0.36, 0.46, 0.16, '#253c4d', { roughness: 0.72 });
+        const seatZ = zNear + zDir * 1.56;
+        ctx.box(cx, topY, seatZ, w - 0.36, 0.46, 0.62, '#38566b', { solid: true, roughness: 0.74 });
+        ctx.box(cx, topY + 0.46, seatZ + zDir * 0.26, w - 0.36, 0.46, 0.16, '#253c4d', { roughness: 0.72 });
       }
     }
   }
@@ -245,17 +245,17 @@ function buildAuditoriumEastBank(ctx) {
       ctx.box(xNear + 0.04, topY - 0.03, cz, 0.08, 0.04, bankD, '#558099', { roughness: 0.4, metalness: 0.45 });
 
       // West-facing briefing ledge
-      ctx.box(xNear + 0.24, topY, cz, 0.34, 0.72, bankD - 0.16, '#2d485c', { solid: true, roughness: 0.55, metalness: 0.32 });
-      ctx.box(xNear + 0.24, topY + 0.72, cz, 0.42, 0.06, bankD - 0.1, '#446880', { roughness: 0.42, metalness: 0.42 });
+      ctx.box(xNear + 0.16, topY, cz, 0.22, 0.72, bankD - 0.16, '#2d485c', { solid: true, roughness: 0.55, metalness: 0.32 });
+      ctx.box(xNear + 0.16, topY + 0.72, cz, 0.28, 0.06, bankD - 0.1, '#446880', { roughness: 0.42, metalness: 0.42 });
 
       // Blue-gray auditorium bench facing west (-X, yaw = -Math.PI / 2)
-      ctx.seat(xNear + 1.18, topY, cz, -Math.PI / 2, {
+      ctx.seat(xNear + 1.48, topY, cz, -Math.PI / 2, {
         name: `東側第 ${t + 1} 階講堂席`,
         color: '#38566b',
         backColor: '#253c4d',
         width: 4.5,
-        depth: 0.68,
-        exitOffset: { x: 0, z: 0.62 },
+        depth: 0.58,
+        exitOffset: { x: 0, z: 0.72 },
       });
     }
   }

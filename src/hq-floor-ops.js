@@ -907,14 +907,14 @@ export function buildOpsFloor() {
     [-28.4, 2],
   ]) {
     // Brushed metallic bed frame + legs
-    box(cx, 0.24, -10.75, 2.08, 0.12, 3.4, '#889aa6', { solid: true, metalness: 0.62, roughness: 0.34 });
+    const frameRes = box(cx, 0.24, -10.75, 2.08, 0.12, 3.4, '#889aa6', { solid: true, metalness: 0.62, roughness: 0.34 });
     for (const lx of [-0.94, 0.94]) {
       for (const lz of [-1.54, 1.54]) {
         box(cx + lx, 0, -10.75 + lz, 0.1, 0.26, 0.1, '#6f818d', { metalness: 0.65, roughness: 0.35 });
       }
     }
     // Thick dark navy-blue padded Bailout cushion (#1d2d4a)
-    box(cx, 0.36, -10.75, 1.96, 0.26, 3.26, '#1d2d4a', { solid: true, roughness: 0.82, metalness: 0.06 });
+    const padRes = box(cx, 0.36, -10.75, 1.96, 0.26, 3.26, '#1d2d4a', { solid: true, roughness: 0.82, metalness: 0.06 });
     // Quilted recovery mat segment grooves
     for (const sz of [-11.55, -10.75, -9.95]) {
       box(cx, 0.615, sz, 1.94, 0.02, 0.04, '#132036');
@@ -924,7 +924,18 @@ export function buildOpsFloor() {
     // Foot-end subtle cyan status indicator bar
     box(cx, 0.28, -9.03, 1.4, 0.04, 0.04, '#4ff0ff', { basic: true });
     // Keep cot label clean in scene hierarchy via subtle wall marker
-    box(cx, 1.85, -13.92, 0.9, 0.06, 0.05, idx === 1 ? '#4ff0ff' : '#4ff0ff', { basic: true });
+    box(cx, 1.85, -13.92, 0.9, 0.06, 0.05, '#4ff0ff', { basic: true });
+    ctx.objects.push({
+      x: cx,
+      y: 0.65,
+      z: -10.75,
+      name: `緊急脫離回收墊 #${idx}（Bailout Mat）`,
+      type: 'bed',
+      yaw: Math.PI,
+      seat: { x: cx, y: 0, z: -10.75 },
+      exits: [{ x: cx, y: 0, z: -8.25 }],
+      solids: [frameRes.collider, padRes.collider].filter(Boolean),
+    });
   }
 
   // Overhead Bailout duct vent panel & glowing cyan status strip
