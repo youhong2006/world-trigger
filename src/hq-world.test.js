@@ -111,3 +111,22 @@ test('the independent basement remains grounded and walkable without the city su
   assert.ok(Math.abs(motor.position.y + 12) < 0.02);
   assert.equal(motor.grounded, true);
 });
+
+test('exiting headquarters while facing south preserves forward avatar orientation', () => {
+  const { world, motor, city } = fixture();
+  const avatarAnchor = new THREE.Group();
+  city.add(avatarAnchor);
+  world.enter({ motor, objects: [avatarAnchor] });
+  // Turn around toward the south exit portal before walking out.
+  avatarAnchor.rotation.set(0, Math.PI, 0);
+  avatarAnchor.updateMatrixWorld(true);
+  const exit = world.exit({ motor });
+  assert.equal(exit.yaw, Math.PI);
+  assert.equal(avatarAnchor.rotation.x, 0);
+  assert.equal(avatarAnchor.rotation.z, 0);
+  avatarAnchor.rotation.y = motor.state.heading;
+  avatarAnchor.updateMatrixWorld(true);
+  const facing = new THREE.Vector3(0, 0, -1).applyQuaternion(avatarAnchor.quaternion);
+  assert.ok(facing.z > 0.99, `expected avatar to face +Z (south), got ${facing.toArray()}`);
+});
+

@@ -124,7 +124,7 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
       )
         continue;
       moved.push({ object, parent: object.parent });
-      scene.attach(object);
+      scene.add(object);
     }
     active = true;
     interior.updateVisibility(HQ_WORLD_ENTRY, true);
@@ -139,8 +139,8 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
     interior.updateVisibility(motor.position, false);
     for (const { object, parent } of moved) {
       // A simulation must restore dynamic objects before leaving this world;
-      // attach also safely recovers them if a caller has already reparented one.
-      parent.attach(object);
+      // add safely reparents them without decomposing Euler rotations.
+      parent.add(object);
     }
     moved = [];
     active = false;

@@ -278,7 +278,7 @@ export function createPlayerAvatar(scene) {
     lastState = state;
     const parts=state.body?.parts??{};severMask.set(Number(!!parts.leftArm?.destroyed),Number(!!parts.rightArm?.destroyed),Number(!!parts.leftLeg?.destroyed),Number(!!parts.rightLeg?.destroyed));
     clock += Math.min(Math.max(dt, 0), .25);
-    anchor.position.copy(state.position);anchor.rotation.y = state.heading ?? 0;
+    anchor.position.copy(state.position);anchor.rotation.set(0, state.heading ?? 0, 0);
     crouch = THREE.MathUtils.damp(crouch, state.crouched ? 1 : 0, 12, dt);
     chargeBlend=THREE.MathUtils.damp(chargeBlend,state.charging||state.aiming?1:0,16,dt);
     seatBlend=THREE.MathUtils.damp(seatBlend,state.hqPose?1:0,16,Math.min(dt,.25));
