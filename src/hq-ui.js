@@ -75,12 +75,14 @@ export function createHQController({
   onClose,
   onConsole,
   onTraining,
+  onFloorChange,
   getMedical,
   getInventory,
   getTrainingRecord = () => 0,
   getRangeStatus = () => null,
   onResetRange,
 }) {
+  const isElevatorFloors = interior.diagnostics?.mode === 'elevator-floors';
   const prompt = create('div');
   prompt.id = 'hq-prompt';
   prompt.hidden = true;
@@ -100,9 +102,9 @@ export function createHQController({
   rangeHud.hidden = true;
   const tools = create('div', 'hq-field-tools');
   tools.hidden = true;
-  const guideButton = create('button', '', '設施導覽');
+  const guideButton = create('button', '', isElevatorFloors ? '電梯選層 / 導覽' : '設施導覽');
   guideButton.type = 'button';
-  guideButton.onclick = directory;
+  guideButton.onclick = () => (isElevatorFloors ? elevatorFloorPanel() : directory());
   const reportButton = create('button', '', '畫面問題紀錄');
   reportButton.type = 'button';
   reportButton.onclick = issuePanel;
@@ -116,7 +118,12 @@ export function createHQController({
   } catch {}
   const issueLog = createHQIssueLog(storage);
   const isHub = interior.diagnostics?.mode === 'corridor-hub';
-  const doorSystem = createDoorSystem(interior.doors);
+  const floorDoorSystems = isElevatorFloors
+    ? new Map(interior.floorList.map((f) => [f.id, createDoorSystem(f.doors)]))
+    : null;
+  const singleDoorSystem = isElevatorFloors ? null : createDoorSystem(interior.doors);
+  const activeDoorSystem = () =>
+    isElevatorFloors ? floorDoorSystems.get(interior.floorId) : singleDoorSystem;
   const rawLifts = Array.isArray(interior.lifts) ? interior.lifts : interior.lift ? [interior.lift] : [];
   const liftSystems = rawLifts.map((record) => ({
     record,
@@ -420,7 +427,128 @@ export function createHQController({
       });
     }
   }
+  function drawElevatorFloorMap(svg) {
+    svg.replaceChildren();
+    const ns = 'http://www.w3.org/2000/svg';
+    const add = (tag, attrs, text) => {
+      const el = document.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      if (text !== undefined) el.textContent = text;
+      svg.append(el);
+      return el;
+    };
+    const floor = interior.current;
+    const b = floor?.mapBounds ?? { xMin: -40, xMax: 40, zMin: -40, zMax: 40 };
+    const spanX = Math.max(10, b.xMax - b.xMin);
+    const spanZ = Math.max(10, b.zMax - b.zMin);
+    const scale = Math.min(540 / spanX, 340 / spanZ);
+    const cxWorld = (b.xMin + b.xMax) / 2;
+    const czWorld = (b.zMin + b.zMax) / 2;
+    const project = (x, z) => [310 + (x - cxWorld) * scale, 200 + (z - czWorld) * scale];
+    for (const z of floor?.mapZones ?? []) {
+      const [x1, y1] = project(z.xMin, z.zMin);
+      const [x2, y2] = project(z.xMax, z.zMax);
+      add('rect', {
+        x: x1,
+        y: y1,
+        width: Math.max(2, x2 - x1),
+        height: Math.max(2, y2 - y1),
+        fill: z.color ?? '#2a4a5e',
+        opacity: 0.78,
+        stroke: '#9be7f2',
+        'stroke-width': 1,
+      });
+      if (z.label && x2 - x1 > 30 && y2 - y1 > 16) {
+        add(
+          'text',
+          {
+            x: (x1 + x2) / 2,
+            y: (y1 + y2) / 2 + 4,
+            fill: '#e8fbff',
+            'text-anchor': 'middle',
+            'font-size': 11,
+            'font-weight': '600',
+          },
+          z.label,
+        );
+      }
+    }
+    const [px, py] = project(motor.position.x, motor.position.z);
+    add('circle', { cx: px, cy: py, r: 5.5, fill: '#ffd38c', stroke: '#102432', 'stroke-width': 2 });
+  }
+  function elevatorFloorPanel() {
+    if (!isElevatorFloors) {
+      directory();
+      return;
+    }
+    const currentId = interior.floorId;
+    const currentFloor = interior.current;
+    const content = show(
+      `BORDER 主電梯 · 目前位於 ${currentId}（${currentFloor.meta.name}）`,
+      '各處室分布於獨立樓層以完整保留動畫原比例。點選目標樓層立即搭乘電梯前往，並同步切換至該樓層空間。',
+      [],
+      true,
+    );
+    const grid = create('div', 'hq-elevator-grid');
+    for (const meta of interior.floorMetas) {
+      const btn = create('button', `hq-elevator-card${meta.id === currentId ? ' current' : ''}`);
+      btn.type = 'button';
+      btn.dataset.floor = meta.id;
+      const badge = create('div', 'hq-elevator-floor-badge', meta.id);
+      badge.style.borderColor = meta.accent;
+      badge.style.color = meta.accent;
+      const info = create('div');
+      info.append(
+        create('strong', '', `${meta.name}${meta.id === currentId ? '（目前所在）' : ''}`),
+        create('span', '', meta.subtitle),
+      );
+      btn.append(badge, info);
+      btn.onclick = () => {
+        close();
+        if (meta.id !== currentId && onFloorChange) onFloorChange(meta.id);
+        else notify(`已在 ${meta.id} · ${meta.name}`);
+      };
+      grid.append(btn);
+    }
+    content.append(grid);
+    const quick = create('div', 'hq-actions');
+    const simBtn = create('button', '', '啟動 SIM-01 藍色網格虛擬訓練場');
+    simBtn.type = 'button';
+    simBtn.onclick = () => {
+      close();
+      onTraining();
+    };
+    quick.append(simBtn);
+    if (currentId !== '1F') {
+      const lobbyBtn = create('button', '', '返回 1F 總部大廳（三門市出口）');
+      lobbyBtn.type = 'button';
+      lobbyBtn.onclick = () => {
+        close();
+        onFloorChange?.('1F');
+      };
+      quick.append(lobbyBtn);
+    }
+    content.append(quick);
+    const mapFrame = create('div', 'hq-map-frame');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('hq-floor-map');
+    svg.setAttribute('viewBox', '0 0 620 400');
+    svg.setAttribute('aria-label', `${currentId} 平面圖`);
+    svg.setAttribute('role', 'img');
+    drawElevatorFloorMap(svg);
+    const legend = create('div', 'hq-map-legend');
+    legend.append(
+      create('span', 'special', `${currentId} ${currentFloor.meta.name} 區域分布`),
+      create('span', 'player', '目前位置'),
+    );
+    mapFrame.append(svg, legend);
+    content.append(mapFrame);
+  }
   function directory() {
+    if (isElevatorFloors) {
+      elevatorFloorPanel();
+      return;
+    }
     if (isHub) {
       const content = show(
         'BORDER 設施中樞導覽',
@@ -828,12 +956,16 @@ export function createHQController({
   }
   function use(object) {
     if (object.type === 'door') {
-      if (!doorSystem.activate(object.door))
+      if (!activeDoorSystem()?.activate(object.door))
         notify(object.door.kind === 'lift' ? '電梯尚未到站，請使用呼叫面板' : '門禁管制');
       return;
     }
     if (object.type === 'seat' || object.type === 'bed') {
       sit(object);
+      return;
+    }
+    if (object.kind === 'elevator') {
+      elevatorFloorPanel();
       return;
     }
     if (object.kind === 'liftCall') {
@@ -855,24 +987,32 @@ export function createHQController({
     if (object.kind === 'training') {
       show(
         '訓練模式',
-        `${isHub ? '虛擬訓練可練習射擊、近戰與蚱蜢移動；實體射擊訓練場位於中央走廊左側（RNG-01）。' : '虛擬訓練可練習射擊、近戰與蚱蜢移動。實體長條射擊場位於 7F 正面翼，可由基地走廊與電梯到達。'}\n本機虛擬訓練最佳：${getTrainingRecord()} 分`,
+        `${isElevatorFloors ? '虛擬訓練（SIM-01）可練習射擊、近戰與蚱蜢移動；實體狙擊／射擊訓練場位於 7F，可搭電梯直達。' : isHub ? '虛擬訓練可練習射擊、近戰與蚱蜢移動；實體射擊訓練場位於中央走廊左側（RNG-01）。' : '虛擬訓練可練習射擊、近戰與蚱蜢移動。實體長條射擊場位於 7F 正面翼，可由基地走廊與電梯到達。'}\n本機虛擬訓練最佳：${getTrainingRecord()} 分`,
         [
           [
-            '開始靜態靶訓練',
+            '開始 SIM-01 虛擬訓練',
             () => {
               close();
               onTraining();
             },
           ],
-          [
-            '標記實體射擊訓練場',
-            () =>
-              mark(
-                isHub
-                  ? hubFacilityDestination(HQ_HUB_FACILITIES.find((f) => f.id === 'shooting-range'))
-                  : rangeDestination(),
-              ),
-          ],
+          isElevatorFloors
+            ? [
+                '搭電梯前往 7F 實體射擊訓練場',
+                () => {
+                  close();
+                  onFloorChange?.('7F');
+                },
+              ]
+            : [
+                '標記實體射擊訓練場',
+                () =>
+                  mark(
+                    isHub
+                      ? hubFacilityDestination(HQ_HUB_FACILITIES.find((f) => f.id === 'shooting-range'))
+                      : rangeDestination(),
+                  ),
+              ],
           [
             '裝備與保存',
             () => {
@@ -893,18 +1033,18 @@ export function createHQController({
             onConsole('loadout');
           },
         ],
-        ['設施導覽', directory],
+        [isElevatorFloors ? '電梯選層 / 導覽' : '設施導覽', directory],
       ];
       if (onResetRange)
         actions.unshift([
           '重置實體靶標',
           () => {
             onResetRange();
-            notify('實體射擊場靶標已重置');
+            notify('7F 實體射擊場靶標已重置');
             close();
           },
         ]);
-      show('實體射擊訓練場', rangeText(), actions);
+      show('7F 大型實體射擊訓練場', rangeText(), actions);
       return;
     }
     if (object.kind === 'issues' || object.kind === 'visualReport') {
@@ -920,15 +1060,15 @@ export function createHQController({
       return;
     }
     if (object.kind === 'inventory') {
-      show(object.name, getInventory() + '\n物流箱與遠征艇目前用於整備與設施探索；遠征任務尚未開放。');
+      show(object.name, getInventory() + '\nB2 地下格納庫目前停放大型遠征艇模型，可走上白色階梯近距離檢視；遠征出航任務尚未開放。');
       return;
     }
     if (object.kind === 'food' || object.kind === 'vending' || object.kind === 'drink') {
       const isFood = object.kind === 'food';
       show(
         object.name,
-        `${isFood ? '今日菜單：咖哩飯、拉麵、沙拉' : '飲品：礦泉水、茶、咖啡'}。\n本次領取：餐點 ${food}、飲品 ${drinks}`,
-        (isFood ? ['咖哩飯', '拉麵', '沙拉'] : ['礦泉水', '茶', '咖啡']).map((item) => [
+        `${isFood ? '今日菜單（BBF 原作菜單）：A級套餐（烤麻糬烏龍麵＋可樂餅）、A級定食（生魚片蓋飯＋麻婆豆腐）、A級隨興炒飯' : '飲品：礦泉水、綠茶、罐裝咖啡'}。\n本次領取：餐點 ${food}、飲品 ${drinks}`,
+        (isFood ? ['A級套餐', 'A級定食', 'A級隨興炒飯'] : ['礦泉水', '綠茶', '罐裝咖啡']).map((item) => [
           item,
           () => {
             if (isFood) food++;
@@ -956,7 +1096,7 @@ export function createHQController({
       show(
         object.name,
         `目前位置 X ${motor.position.x.toFixed(0)} / Z ${motor.position.z.toFixed(0)}。\nBORDER 基地位於三門市中央；南側為河流，城市外緣由山丘包圍。`,
-        [['開啟設施導覽', directory]],
+        [[isElevatorFloors ? '開啟電梯選層 / 導覽' : '開啟設施導覽', directory]],
       );
       return;
     }
@@ -974,25 +1114,35 @@ export function createHQController({
         return;
       }
       group.visible = !group.visible;
-      notify(group.visible ? '戰術投影已開啟' : '戰術投影已收起');
+      notify(group.visible ? '立體投影已開啟' : '立體投影已收起');
       return;
     }
     if (object.kind === 'evacuation') {
       show(
         object.name,
-        isHub
-          ? '沿中央走廊向南回到入口大廳，即可從南側傳送門返回三門市。'
-          : '先依指示找到最近的南／東／北／西服務核心，走樓梯下降至 1F，再沿環形主走廊前往南側正面大廳離開。四處核心均設有樓層標示與電梯。',
+        isElevatorFloors
+          ? '搭乘主電梯回到 1F 總部入口大廳，從南側傳送門即可返回三門市。'
+          : isHub
+            ? '沿中央走廊向南回到入口大廳，即可從南側傳送門返回三門市。'
+            : '先依指示找到最近的南／東／北／西服務核心，走樓梯下降至 1F，再沿環形主走廊前往南側正面大廳離開。四處核心均設有樓層標示與電梯。',
         [
-          [
-            '標記返回出口',
-            () =>
-              mark(
-                isHub
-                  ? { x: 0, y: 0, z: 8, name: '返回三門市出口', floor: '中樞層' }
-                  : { x: 0, y: 0, z: 247.5, name: '正面安全出口', floor: '1F', wing: 'front' },
-              ),
-          ],
+          isElevatorFloors
+            ? [
+                '搭電梯回 1F 出口',
+                () => {
+                  close();
+                  onFloorChange?.('1F');
+                },
+              ]
+            : [
+                '標記返回出口',
+                () =>
+                  mark(
+                    isHub
+                      ? { x: 0, y: 0, z: 8, name: '返回三門市出口', floor: '中樞層' }
+                      : { x: 0, y: 0, z: 247.5, name: '正面安全出口', floor: '1F', wing: 'front' },
+                  ),
+              ],
         ],
       );
       return;
@@ -1000,8 +1150,8 @@ export function createHQController({
     if (object.kind === 'guide') {
       show(
         object.name,
-        `WASD 移動 · Shift 衝刺 · Space 跳躍 · C 蹲下 · V 視角 · ${getKey()} 互動 · Z 切換射擊側 · Q 蚱蜢 · E 生成觸發器 · 右鍵分割 · 左鍵發射。\n${isHub ? '各處室直接連通中央走廊，靠近滑動門自動開啟；入口大廳南側可返回三門市。' : '四側設施翼由環形走廊相連，7F 正面翼為大型射擊訓練場。'}`,
-        [['開啟設施導覽', directory]],
+        `WASD 移動 · Shift 衝刺 · Space 跳躍 · C 蹲下 · V 視角 · ${getKey()} 互動 · Z 切換射擊側 · Q 蚱蜢 · E 生成觸發器 · 右鍵分割 · 左鍵發射。\n${isElevatorFloors ? '各樓層處室皆透過主電梯直達並保留動畫原比例；1F 大廳南側傳送門可返回三門市。' : isHub ? '各處室直接連通中央走廊，靠近滑動門自動開啟；入口大廳南側可返回三門市。' : '四側設施翼由環形走廊相連，7F 正面翼為大型射擊訓練場。'}`,
+        [[isElevatorFloors ? '開啟電梯選層' : '開啟設施導覽', directory]],
       );
       return;
     }
@@ -1013,14 +1163,19 @@ export function createHQController({
     nextHud = 0.1;
     const inside =
       active &&
-      (isHub
-        ? isHubInterior(motor.position.x, motor.position.y, motor.position.z)
-        : (Layout.isHQInterior?.(motor.position.x, motor.position.y, motor.position.z) ??
-          (Math.abs(motor.position.x) < 624 && motor.position.z > -550 && motor.position.z < 250)));
+      (isElevatorFloors
+        ? true
+        : isHub
+          ? isHubInterior(motor.position.x, motor.position.y, motor.position.z)
+          : (Layout.isHQInterior?.(motor.position.x, motor.position.y, motor.position.z) ??
+            (Math.abs(motor.position.x) < 624 && motor.position.z > -550 && motor.position.z < 250)));
     document.body.classList.toggle('hq-inside', inside);
     breadcrumb.hidden = !inside;
     if (inside) {
-      if (isHub) {
+      if (isElevatorFloors) {
+        const cur = interior.current;
+        breadcrumb.textContent = `BORDER 總部 · ${cur.id}　${cur.meta.name}`;
+      } else if (isHub) {
         const facility = hubFacilityAt(motor.position);
         const zoneLabel = facility
           ? `${facility.code} ${facility.name}`
@@ -1051,7 +1206,7 @@ export function createHQController({
       Math.hypot(nearbyIssue.position.x - motor.position.x, nearbyIssue.position.z - motor.position.z) > 30;
     if (!issueHud.hidden)
       issueHud.textContent = `△ ${HQ_ISSUE_STATUSES[nearbyIssue.status]} · ${nearbyIssue.note || nearbyIssue.title}`;
-    waypointHud.hidden = !active || !waypoint || panel.open;
+    waypointHud.hidden = !active || !waypoint || panel.open || isElevatorFloors;
     if (!waypointHud.hidden) {
       const step = isHub ? hubRouteStep(motor.position, waypoint) : routeStep(motor.position, waypoint),
         dx = step.point.x - motor.position.x,
@@ -1071,7 +1226,7 @@ export function createHQController({
       }
     }
     const range = Layout.HQ_RANGE;
-    const inRange = isHub
+    const inRange = isElevatorFloors || isHub
       ? inside && !!getRangeStatus()?.active
       : inside &&
         range &&
@@ -1127,7 +1282,7 @@ export function createHQController({
       interior.updateVisibility(motor.position, active);
       if (active) {
         for (const entry of liftSystems) entry.system.update(dt, motor);
-        doorSystem.update(dt, motor.position, (coreId) => liftFor(coreId)?.system.snapshot ?? null);
+        activeDoorSystem()?.update(dt, motor.position, (coreId) => liftFor(coreId)?.system.snapshot ?? null);
       }
       if (seated) motor.velocity.x = motor.velocity.y = motor.velocity.z = 0;
       target =
@@ -1170,7 +1325,9 @@ export function createHQController({
           ...system.snapshot,
         })),
         visualIssues: issueLog.records,
-        facility: (isHub ? hubFacilityAt(motor.position) : facilityAt(motor.position))?.id ?? null,
+        facility: isElevatorFloors
+          ? interior.floorId
+          : (isHub ? hubFacilityAt(motor.position) : facilityAt(motor.position))?.id ?? null,
         waypoint: waypoint ? { ...waypoint } : null,
         ...interior.diagnostics,
       };

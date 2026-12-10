@@ -33,7 +33,6 @@ import { createHQWorld } from './hq-world.js';
 import { createHQPortals } from './hq-portals.js';
 import { createHQController } from './hq-ui.js';
 import { createHQTraining } from './hq-training.js';
-import { HQ_HUB_FACILITIES, HQ_HUB_CORRIDOR, HQ_HUB_LOBBY, hubFacilityAt } from './hq-hub.js';
 import { createHeadquarters } from './headquarters.js';
 import { createCity } from './city.js';
 import { createSky, terrainRGB } from './landscape.js';
@@ -190,7 +189,7 @@ const hqInterior = hqWorld.interior;
 const hqRange = hqWorld.range;
 hqPortals = createHQPortals({
   cityScene: scene,
-  interiorScene: hqWorld.scene,
+  interiorScene: hqWorld.lobbyScene,
   onEnter: () => transferHeadquarters(true),
   onExit: () => transferHeadquarters(false),
 });
@@ -1060,15 +1059,56 @@ function transferHeadquarters(entering) {
   avatar.update(0, motor.state);
   avatar.setVisible(playerView.avatarVisible);
   hqController?.update(0.1, hqWorld.active, false);
-  hqRange.update(0, motor.position, hqWorld.active);
+  hqRange.update(0, motor.position, hqWorld.active && hqWorld.floorId === '7F');
   portalPrompt.hidden = true;
   renderRequested = true;
   syncPlayerHud(true);
   drawMap();
-  notify(entering ? '已進入 BORDER 基地世界；正面傳送門可返回三門市' : '已返回三門市');
+  notify(
+    entering
+      ? '已進入 BORDER 總部 1F 大廳；前方主電梯可前往各處室樓層，後方傳送門可返回三門市'
+      : '已返回三門市',
+  );
+  return true;
+}
+function switchHeadquartersFloor(floorId) {
+  if (
+    !exploring ||
+    !hqWorld.active ||
+    hqTraining?.active ||
+    battle.phase !== 'idle' ||
+    range.snapshot.phase !== 'idle'
+  )
+    return false;
+  hqController?.reset();
+  clearInput();
+  shooting.reset();
+  grasshopper.reset();
+  melee.reset();
+  effects.hide();
+  gunEffects.hideWeapons();
+  battleEffects.hide();
+  const arrival = hqWorld.goToFloor(floorId, { motor });
+  if (!arrival) return false;
+  yaw = arrival.yaw;
+  pitch = arrival.pitch;
+  target = null;
+  safeSpawn = { point: { ...arrival.position }, yaw, pitch };
+  playerView.reset();
+  playerView.update(0, viewState());
+  avatar.update(0, motor.state);
+  avatar.setVisible(playerView.avatarVisible);
+  hqController?.update(0.1, true, false);
+  hqRange.update(0, motor.position, hqWorld.floorId === '7F');
+  portalPrompt.hidden = true;
+  renderRequested = true;
+  syncPlayerHud(true);
+  drawMap();
+  notify(`已搭乘電梯抵達 ${arrival.meta.id} · ${arrival.meta.name}`);
   return true;
 }
 function updateHeadquartersPortal(dt) {
+  const onPortalFloor = !hqWorld.active || hqWorld.floorId === '1F';
   const enabled =
     exploring &&
     !paused &&
@@ -1076,6 +1116,7 @@ function updateHeadquartersPortal(dt) {
     !hqController?.isOpen &&
     !hqController?.seated &&
     !hqTraining?.active &&
+    onPortalFloor &&
     battle.phase === 'idle' &&
     range.snapshot.phase === 'idle';
   const nearby = hqPortals.update(dt, motor.position, hqWorld.active ? 'hq' : 'city', enabled);
@@ -1262,8 +1303,9 @@ document.querySelector('#finish-challenge').onclick = () => {
   document.querySelector('#challenge-result').hidden = true;
 };
 hqTraining = createHQTraining({
-  scene: hqWorld.scene,
-  worldObjects: hqWorld.scene.children.filter((o) => !o.isLight),
+  scene: hqWorld.lobbyScene,
+  getReturnScene: () => hqWorld.scene,
+  worldObjects: () => hqWorld.worldObjects,
   motor,
   storage,
   notify,
@@ -1280,7 +1322,7 @@ hqTraining = createHQTraining({
 });
 hqController = createHQController({
   interior: hqInterior,
-  collision: hqWorld.index,
+  collision: hqWorld.collisionProxy,
   motor,
   getView: () => ({ ...viewState(), eyeHeight: motor.eyeHeight }),
   getKey: () => keyLabel(settings.bindings.interact),
@@ -1304,6 +1346,7 @@ hqController = createHQController({
     grasshopper.reset();
     hqTraining.start(viewState());
   },
+  onFloorChange: (floorId) => switchHeadquartersFloor(floorId),
   getMedical: () =>
     Object.entries(body.snapshot.parts)
       .map(
@@ -1446,6 +1489,7 @@ function dispatchAction(action) {
       battle.phase === 'idle' &&
       range.snapshot.phase === 'idle' &&
       !hqController?.seated &&
+      (!hqWorld.active || hqWorld.floorId === '1F') &&
       hqPortals.interact(motor.position, hqWorld.active ? 'hq' : 'city')
     ) {
     } else if (hqWorld.active) hqController?.interact();
@@ -1712,9 +1756,19 @@ mapCtx.fillText('BORDER', baseX - 15, baseZ - 3);
 function drawMap() {
   if (hqWorld.active || hqTraining?.active) {
     const simulation = !!hqTraining?.active;
-    const project = simulation
-      ? (x, z) => [180 + x * 1.8, 130 + z * 1.25]
-      : (x, z) => [212 + x * 0.92, 238 + z * 0.92];
+    const floor = hqWorld.currentFloor;
+    let project;
+    if (simulation) {
+      project = (x, z) => [180 + x * 1.8, 130 + z * 1.25];
+    } else {
+      const b = floor?.mapBounds ?? { xMin: -40, xMax: 40, zMin: -40, zMax: 40 };
+      const spanX = Math.max(1, b.xMax - b.xMin);
+      const spanZ = Math.max(1, b.zMax - b.zMin);
+      const scale = Math.min(332 / spanX, 212 / spanZ);
+      const ox = 180 - ((b.xMin + b.xMax) / 2) * scale;
+      const oy = 144 - ((b.zMin + b.zMax) / 2) * scale;
+      project = (x, z) => [ox + x * scale, oy + z * scale];
+    }
     ctx.fillStyle = '#0c2335';
     ctx.fillRect(0, 0, 360, 260);
     if (simulation) {
@@ -1735,31 +1789,30 @@ function drawMap() {
       ctx.fillStyle = '#afebfa';
       ctx.font = '13px sans-serif';
       ctx.fillText('SIM-01  模擬訓練空間', 14, 22);
-    } else {
-      const rect = (xMin, xMax, zMin, zMax, fill, stroke = null) => {
-        const [x1, y1] = project(xMin, zMin);
-        const [x2, y2] = project(xMax, zMax);
-        ctx.fillStyle = fill;
-        ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
-        if (stroke) {
-          ctx.strokeStyle = stroke;
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    } else if (floor) {
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const z of floor.mapZones ?? []) {
+        const [x1, y1] = project(z.xMin, z.zMin);
+        const [x2, y2] = project(z.xMax, z.zMax);
+        const w = Math.max(2, x2 - x1);
+        const h = Math.max(2, y2 - y1);
+        ctx.fillStyle = z.color ?? '#2b4a5e';
+        ctx.fillRect(x1, y1, w, h);
+        ctx.strokeStyle = '#9ce7f0';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x1, y1, w, h);
+        if (w >= 34 && h >= 14) {
+          ctx.fillStyle = '#f2fbff';
+          ctx.fillText(z.name.slice(0, 8), (x1 + x2) / 2, (y1 + y2) / 2);
         }
-      };
-      rect(HQ_HUB_LOBBY.xMin, HQ_HUB_LOBBY.xMax, HQ_HUB_LOBBY.zMin, HQ_HUB_LOBBY.zMax, '#2b4a5e', '#6ad8e6');
-      rect(HQ_HUB_CORRIDOR.xMin, HQ_HUB_CORRIDOR.xMax, HQ_HUB_CORRIDOR.zMin, HQ_HUB_CORRIDOR.zMax, '#233f52', '#58b8c9');
-      ctx.font = '9px sans-serif';
-      for (const f of HQ_HUB_FACILITIES) {
-        const b = f.bounds;
-        rect(b.xMin, b.xMax, b.zMin, b.zMax, f.color, '#c8f0f6');
-        const [cx, cy] = project((b.xMin + b.xMax) / 2, (b.zMin + b.zMax) / 2);
-        ctx.fillStyle = '#081b26';
-        ctx.fillText(f.code, cx - 15, cy + 3);
       }
+      ctx.textAlign = 'start';
+      ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#baf3f7';
       ctx.font = '12px sans-serif';
-      ctx.fillText('BORDER 基地設施中樞', 12, 20);
+      ctx.fillText(`BORDER ${floor.id} · ${floor.meta.name}`, 12, 20);
     }
     const [px, pz] = project(motor.position.x, motor.position.z);
     ctx.fillStyle = '#ffdc9a';
@@ -1771,15 +1824,14 @@ function drawMap() {
     ctx.moveTo(px, pz);
     ctx.lineTo(px - Math.sin(yaw) * 12, pz - Math.cos(yaw) * 12);
     ctx.stroke();
-    const currentFacility = !simulation ? hubFacilityAt(motor.position) : null;
     document.querySelector('#location').textContent = simulation
       ? 'SIM-01 模擬空間'
-      : currentFacility
-        ? `BORDER · ${currentFacility.code} ${currentFacility.name}`
-        : 'BORDER 設施中樞';
+      : floor
+        ? `BORDER ${floor.id} · ${floor.meta.name}`
+        : 'BORDER 總部';
     document.querySelector('#coordinates').textContent =
       `X ${Math.round(motor.position.x)} / Z ${Math.round(motor.position.z)}`;
-    mc.setAttribute('aria-label', simulation ? '模擬訓練場地圖' : 'BORDER 設施中樞平面圖');
+    mc.setAttribute('aria-label', simulation ? '模擬訓練場地圖' : `BORDER ${floor?.id ?? ''} 樓層平面圖`);
     return;
   }
   mc.setAttribute('aria-label', '目前位置與城市地圖');
@@ -1876,7 +1928,11 @@ renderer.setAnimationLoop((now) => {
       if (endedChallenge()) break;
       hqController?.update(dt, hqWorld.active, !!hqTraining?.active);
       hqTraining?.update(dt);
-      hqRange.update(dt, motor.position, hqWorld.active && !hqTraining?.active && battle.phase === 'idle');
+      hqRange.update(
+        dt,
+        motor.position,
+        hqWorld.active && hqWorld.floorId === '7F' && !hqTraining?.active && battle.phase === 'idle',
+      );
       combat.update(dt);
       range.update(dt);
       melee.update(dt, { blade: !!bladeSide(), shield: activeTrigger('shield'), grounded: motor.grounded });
@@ -1907,6 +1963,7 @@ renderer.setAnimationLoop((now) => {
       input.jumpPressed = false;
       remaining -= dt;
     }
+    if (hqWorld.active && !hqTraining?.active) hqWorld.update(elapsed, now * 0.001);
     jumpQueued = false;
     const point = motor.position;
     if (

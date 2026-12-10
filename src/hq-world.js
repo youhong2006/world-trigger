@@ -1,95 +1,225 @@
-import * as THREE from 'three';
-import { createCollisionIndex } from './city-layout.js';
-import { createHQHub, HQ_HUB_ENTRY } from './hq-hub.js';
+import { HQ_ELEVATOR_FLOORS } from './hq-floor-kit.js';
+import { buildLobbyFloor } from './hq-floor-lobby.js';
+import { buildRankFloor } from './hq-floor-rank.js';
+import { buildOpsFloor } from './hq-floor-ops.js';
+import { buildRangeFloor } from './hq-floor-range.js';
+import { buildBriefingFloor } from './hq-floor-briefing.js';
+import { buildCommandFloor } from './hq-floor-command.js';
+import { buildHangarFloor } from './hq-floor-hangar.js';
 import { createHQRange } from './hq-range.js';
 
-export const HQ_WORLD_ENTRY = Object.freeze({ ...HQ_HUB_ENTRY });
+export const HQ_WORLD_ENTRY = Object.freeze({ x: 0, y: 0, z: 2 });
 export const HQ_CITY_RETURN = Object.freeze({ x: 0, y: 0, z: 282 });
 
-// Flat floor datum for the pocket-dimension corridor hub.
+// Default flat datum when queried outside a specific floor instance.
 export function headquartersGroundHeight() {
   return 0;
 }
 
-/** A clean, independent pocket-dimension corridor hub. No giant exterior shell is built here. */
+/**
+ * Multi-floor pocket-dimension BORDER Headquarters.
+ * Each elevator floor owns its own dedicated 3D scene, lighting, fog, and collision index
+ * so every facility preserves its authentic anime proportions with zero overlap.
+ */
 export function createHQWorld({ storage, notify = () => {} } = {}) {
-  const scene = new THREE.Scene();
-  scene.name = 'BORDER pocket-dimension headquarters hub';
-  scene.background = new THREE.Color('#0c1e2e');
-  scene.fog = new THREE.Fog('#102538', 180, 420);
-  const index = createCollisionIndex({ groundHeight: headquartersGroundHeight });
+  const floorList = [
+    buildLobbyFloor(),
+    buildRankFloor(),
+    buildOpsFloor(),
+    buildRangeFloor(),
+    buildBriefingFloor(),
+    buildCommandFloor(),
+    buildHangarFloor(),
+  ];
+  const floors = new Map(floorList.map((f) => [f.id, f]));
+  const lobbyFloor = floors.get('1F');
+  const rangeFloor = floors.get('7F');
 
-  const ambient = new THREE.HemisphereLight('#dff3ff', '#3b5163', 1.85);
-  const key = new THREE.DirectionalLight('#f4fbff', 1.35);
-  key.position.set(60, 120, 80);
-  key.castShadow = false;
-  const fill = new THREE.DirectionalLight('#9ed9f5', 0.7);
-  fill.position.set(-80, 90, -140);
-  fill.castShadow = false;
-  scene.add(ambient, key, fill);
-
-  const interior = createHQHub({ scene, collision: index });
-  const range = createHQRange({ scene, collision: index, storage, notify });
+  const range = createHQRange({
+    scene: rangeFloor.scene,
+    collision: rangeFloor.collision,
+    storage,
+    notify,
+  });
   range.update(0, HQ_WORLD_ENTRY, false);
-  const worldObjects = Object.freeze(scene.children.filter((object) => !object.isLight));
-  const ownObjects = new Set(scene.children);
+
+  const ownObjectsByFloor = new Map(
+    floorList.map((f) => [f.id, new Set(f.scene.children)]),
+  );
+
   let active = false,
+    currentFloorId = '1F',
     anchor = null,
     returnPoint = { ...HQ_CITY_RETURN },
     returnView = { yaw: Math.PI, pitch: 0 };
   let moved = [];
+
+  const currentFloor = () => floors.get(currentFloorId) ?? lobbyFloor;
+
+  // Dynamic proxy exposing the currently active floor's collision index to long-lived callers.
+  const collisionProxy = {
+    canOccupy: (...args) => currentFloor().collision.canOccupy(...args),
+    surfaceHeightAt: (...args) => currentFloor().collision.surfaceHeightAt(...args),
+    segmentFraction: (...args) => currentFloor().collision.segmentFraction(...args),
+    add: (...args) => currentFloor().collision.add(...args),
+  };
+
+  // Dynamic interior adapter consumed by createHQController.
+  const interior = {
+    floors,
+    floorList,
+    floorMetas: HQ_ELEVATOR_FLOORS,
+    lifts: [],
+    liftDoors: [],
+    updateVisibility() {},
+    get floorId() {
+      return currentFloorId;
+    },
+    get current() {
+      return currentFloor();
+    },
+    get root() {
+      return currentFloor().root;
+    },
+    get doors() {
+      return currentFloor().doors;
+    },
+    get objects() {
+      return currentFloor().objects;
+    },
+    get projections() {
+      return currentFloor().projections;
+    },
+    get mapZones() {
+      return currentFloor().mapZones;
+    },
+    get mapBounds() {
+      return currentFloor().mapBounds;
+    },
+    get facilities() {
+      return HQ_ELEVATOR_FLOORS;
+    },
+    get diagnostics() {
+      const f = currentFloor();
+      return {
+        mode: 'elevator-floors',
+        floorId: f.id,
+        floorName: f.meta.name,
+        floorCount: floorList.length,
+        doors: f.doors.length,
+        objects: f.objects.length,
+      };
+    },
+  };
+
+  function openFloorElevatorDoor(floor) {
+    const elevDoor = floor.doors.find((d) => d.name === '電梯雙扇門') ?? floor.doors[0];
+    if (elevDoor) {
+      elevDoor.hold = 2.6;
+      elevDoor.progress = 1;
+    }
+  }
 
   function enter({ motor, view = {}, objects = [], returnPoint: point, returnView: facing } = {}) {
     if (active || !motor) return false;
     anchor = { position: { ...motor.position }, yaw: view.yaw ?? 0, pitch: view.pitch ?? 0 };
     returnPoint = { ...(point ?? HQ_CITY_RETURN) };
     returnView = { yaw: facing?.yaw ?? Math.PI, pitch: facing?.pitch ?? 0 };
+    currentFloorId = '1F';
+    const targetScene = lobbyFloor.scene;
+    const ownSet = ownObjectsByFloor.get('1F');
     moved = [];
     for (const object of new Set(objects)) {
       if (
         !object?.isObject3D ||
         object.isLight ||
-        ownObjects.has(object) ||
+        ownSet.has(object) ||
         !object.parent ||
-        object.parent === scene
+        object.parent === targetScene
       )
         continue;
       moved.push({ object, parent: object.parent });
-      scene.add(object);
+      targetScene.add(object);
     }
     active = true;
-    interior.updateVisibility(HQ_WORLD_ENTRY, true);
     motor.teleport({ ...HQ_WORLD_ENTRY }, 0);
-    range.update(0, motor.position, true);
-    return { position: { ...HQ_WORLD_ENTRY }, yaw: 0, pitch: 0 };
+    range.update(0, motor.position, false);
+    return { position: { ...HQ_WORLD_ENTRY }, yaw: 0, pitch: 0, floorId: '1F', meta: lobbyFloor.meta };
+  }
+
+  function goToFloor(floorId, { motor, useOutside = false } = {}) {
+    if (!active || !motor) return false;
+    const target = floors.get(floorId);
+    if (!target) return false;
+    if (floorId !== currentFloorId) {
+      for (const { object } of moved) {
+        // Use .add() so Three.js never decomposes Euler rotations across floor transfers.
+        target.scene.add(object);
+      }
+      currentFloorId = floorId;
+    }
+    const dest = useOutside
+      ? (target.elevatorOutside ?? target.spawn)
+      : (target.elevatorSpawn ?? target.spawn);
+    openFloorElevatorDoor(target);
+    motor.teleport({ x: dest.x, y: dest.y, z: dest.z }, dest.yaw ?? 0);
+    range.update(0, motor.position, currentFloorId === '7F');
+    return {
+      position: { x: dest.x, y: dest.y, z: dest.z },
+      yaw: dest.yaw ?? 0,
+      pitch: 0,
+      floorId: target.id,
+      meta: target.meta,
+    };
   }
 
   function exit({ motor } = {}) {
     if (!active || !motor) return false;
     range.update(0, motor.position, false);
-    interior.updateVisibility(motor.position, false);
     for (const { object, parent } of moved) {
-      // A simulation must restore dynamic objects before leaving this world;
-      // add safely reparents them without decomposing Euler rotations.
       parent.add(object);
     }
     moved = [];
     active = false;
+    currentFloorId = '1F';
     motor.teleport({ ...returnPoint }, returnView.yaw);
     return { position: { ...returnPoint }, ...returnView };
   }
 
+  function update(dt, elapsed = 0) {
+    if (!active) return;
+    currentFloor().update(dt, elapsed);
+  }
+
   return {
-    scene,
-    index,
+    floors,
+    floorList,
+    lobbyScene: lobbyFloor.scene,
     interior,
     range,
     shell: null,
     headquarters: null,
-    worldObjects,
-    groundHeight: headquartersGroundHeight,
+    collisionProxy,
     enter,
+    goToFloor,
     exit,
+    update,
+    groundHeight: (x, z) => currentFloor().groundHeight(x, z),
+    get scene() {
+      return currentFloor().scene;
+    },
+    get index() {
+      return currentFloor().collision;
+    },
+    get currentFloor() {
+      return currentFloor();
+    },
+    get floorId() {
+      return currentFloorId;
+    },
+    get worldObjects() {
+      return Array.from(ownObjectsByFloor.get(currentFloorId) ?? []).filter((o) => !o.isLight);
+    },
     get active() {
       return active;
     },
@@ -100,6 +230,9 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
       return {
         active,
         world: active ? 'border' : 'city',
+        floorId: currentFloorId,
+        floorName: currentFloor().meta.name,
+        floors: HQ_ELEVATOR_FLOORS.map((f) => f.id),
         entry: { ...HQ_WORLD_ENTRY },
         returnPoint: { ...returnPoint },
         transferredObjects: moved.length,

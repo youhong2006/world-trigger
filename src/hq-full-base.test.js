@@ -404,7 +404,7 @@ test('physical shooting range uses persistent real targets, saves a cleared scor
   const scene = new THREE.Scene(),
     collision = createCollisionIndex({ groundHeight: () => 0 });
   const range = createHQRange({ scene, collision, storage });
-  const booth = { x: -16, y: 0, z: -138 };
+  const booth = { x: -13.5, y: 0, z: -9 };
   range.update(1, booth, true);
   assert.equal(range.active, true);
   assert.equal(range.root.parent, scene);
@@ -425,7 +425,7 @@ test('physical shooting range uses persistent real targets, saves a cleared scor
   assert.equal(range.snapshot.shots, 0);
   assert.equal(range.snapshot.finished, false);
   assert.ok(range.targets.every((t) => t.health === t.maxHealth));
-  range.update(0, { x: 0, y: 0, z: 0 }, true);
+  range.update(0, { x: 0, y: 0, z: 40 }, true);
   assert.equal(range.active, false);
 });
 
@@ -434,7 +434,7 @@ test('Asteroid rounds physically travel from a live firing booth to its target t
     collision = createCollisionIndex({ groundHeight: () => 0 });
   const range = createHQRange({ scene, collision });
   const target = range.targets[0];
-  const booth = { x: -16, y: 0, z: target.position.z };
+  const booth = { x: target.position.x, y: 0, z: -9 };
   range.update(0, booth, true);
   const combat = createCombatCore({ recovery: 0 }),
     gun = createShootingSystem({
