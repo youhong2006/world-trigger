@@ -31,6 +31,15 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Sync Unity WebGL build if present
+        run: |
+          if [ -f unity/WebGLBuild/index.html ]; then
+            mkdir -p dist/unity
+            cp -R unity/WebGLBuild/. dist/unity/
+            echo "Synced Unity 6 WebGL build to /world-trigger/unity/"
+          else
+            echo "No unity/WebGLBuild/index.html found yet; deploying Three.js site only."
+          fi
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

@@ -1,0 +1,8196 @@
+{
+  "version": "1.0.9",
+  "coordinateSystem": "unity-left-handed",
+  "cityGroundReturn": {
+    "x": 0,
+    "y": 0,
+    "z": 282
+  },
+  "cityRoofReturn": {
+    "x": 0,
+    "y": 350,
+    "z": 147
+  },
+  "hq1FEntry": {
+    "x": 0,
+    "y": 0,
+    "z": 2
+  },
+  "cityMainGatePortal": {
+    "x": 0,
+    "y": 0,
+    "z": 258
+  },
+  "cityRoofPortal": {
+    "x": 0,
+    "y": 350,
+    "z": 138
+  },
+  "hq1FExitPortal": {
+    "x": 0,
+    "y": 0,
+    "z": 10
+  },
+  "hqRFRoofPortal": {
+    "x": -13.5,
+    "y": 0,
+    "z": 22.5
+  },
+  "battleSpawn": {
+    "x": 25,
+    "y": 0,
+    "z": 375
+  },
+  "rangeSpawn": {
+    "x": 0,
+    "y": 0,
+    "z": 365
+  },
+  "battleArenaCenter": {
+    "x": 0,
+    "y": 0,
+    "z": 420
+  },
+  "battleArenaRadius": 270,
+  "destinations": [
+    {
+      "name": "住宅街",
+      "subtitle": "街道與屋頂機動",
+      "spawn": {
+        "x": 1070,
+        "y": 0.17,
+        "z": 1080
+      },
+      "yawDeg": 90,
+      "previewPosition": {
+        "x": 950,
+        "y": 42,
+        "z": 1198.997
+      },
+      "previewLook": {
+        "x": 1070,
+        "y": 7,
+        "z": 1088.997
+      }
+    },
+    {
+      "name": "BORDER 本部",
+      "subtitle": "可進入基地・全 14 層與 350m 頂樓",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 282
+      },
+      "yawDeg": 180,
+      "previewPosition": {
+        "x": -1180,
+        "y": 560,
+        "z": 880
+      },
+      "previewLook": {
+        "x": 0,
+        "y": 175,
+        "z": -150
+      }
+    },
+    {
+      "name": "河川敷",
+      "subtitle": "開闊地帶練習",
+      "spawn": {
+        "x": 0,
+        "y": 0.21,
+        "z": 1145
+      },
+      "yawDeg": 0,
+      "previewPosition": {
+        "x": -320,
+        "y": 230,
+        "z": 1680
+      },
+      "previewLook": {
+        "x": 0,
+        "y": 0,
+        "z": 1250
+      }
+    },
+    {
+      "name": "山丘公園",
+      "subtitle": "高低差與視野",
+      "spawn": {
+        "x": 2200,
+        "y": 45.421,
+        "z": 120
+      },
+      "yawDeg": 287.7,
+      "previewPosition": {
+        "x": 2520,
+        "y": 380,
+        "z": 650
+      },
+      "previewLook": {
+        "x": 2000,
+        "y": 30,
+        "z": 120
+      }
+    }
+  ],
+  "floors": [
+    {
+      "id": "1F",
+      "name": "總部入口大廳",
+      "subtitle": "返回三門市出口 · 導覽與醫務",
+      "glbResourcePath": "Assets/Models/HQ/Floor_1F.glb",
+      "sceneName": "HQ_1F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 2
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": -25.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": -21.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -24,
+      "mapXMax": 24,
+      "mapZMin": -30,
+      "mapZMax": 14,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": -28.2,
+          "zMax": -22,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -7,
+          "xMax": 7,
+          "zMin": 7,
+          "zMax": 12.4,
+          "label": "返回三門市門廊",
+          "color": "#48c8d8"
+        },
+        {
+          "xMin": -6,
+          "xMax": 6,
+          "zMin": -20,
+          "zMax": 7,
+          "label": "中央迎賓通道",
+          "color": "#2a4d63"
+        },
+        {
+          "xMin": -11,
+          "xMax": 11,
+          "zMin": -24,
+          "zMax": -19,
+          "label": "主電梯大廳",
+          "color": "#3b7f96"
+        },
+        {
+          "xMin": 7,
+          "xMax": 22,
+          "zMin": -20,
+          "zMax": 9,
+          "label": "西側接待＆導覽區",
+          "color": "#2b465c"
+        },
+        {
+          "xMin": -22,
+          "xMax": -7,
+          "zMin": -20,
+          "zMax": 9,
+          "label": "東側醫務＆休憩區",
+          "color": "#2a524d"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "1F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": -24
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": -24
+          }
+        },
+        {
+          "id": "1F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": 2.06,
+            "y": 1.35,
+            "z": -25.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 2.06,
+            "y": 1.35,
+            "z": -25.5
+          }
+        },
+        {
+          "id": "1F_obj_2",
+          "name": "BORDER 主電梯控制（目前 1F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": 2,
+            "y": 1.35,
+            "z": -23.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 2,
+            "y": 1.35,
+            "z": -23.68
+          }
+        },
+        {
+          "id": "1F_obj_3",
+          "name": "總部樓層導覽終端",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "BORDER 總部 1F 入口大廳。可搭乘正北方主電梯直達全 14 層設施：1F 大廳、2F C 級排名戰、3F B 級觀戰＆訓練室、5F 食堂＆作戰室、6F 醫務病房＆A 級作戰室、7F 大型射擊場、8F 入隊講堂＆記者會場、12F 開發室＆訊問室、15F 遠征閉鎖試驗艙＆監控廳、20F 幹部會議室、57F 司令本部、RF 頂樓、B2 格納庫、B3 母觸發器安置室。",
+          "position": {
+            "x": 9,
+            "y": 1.1,
+            "z": -10.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9,
+            "y": 1.1,
+            "z": -10.8
+          }
+        },
+        {
+          "id": "1F_obj_4",
+          "name": "入隊與設施指引終端",
+          "type": "terminal",
+          "kind": "guide",
+          "text": "歡迎來到 BORDER 本部。中央走廊正北為三道主電梯井；正南光幕可隨時返回三門市區。西側為綜合接待與樓層資訊區，東側設有醫務站、快速電梯呼叫終端與 1F 隊員休憩廳。",
+          "position": {
+            "x": 9,
+            "y": 1.1,
+            "z": -4.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9,
+            "y": 1.1,
+            "z": -4.6
+          }
+        },
+        {
+          "id": "1F_obj_5",
+          "name": "西側迎賓休憩長椅 A",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 15.32,
+            "y": 0,
+            "z": 2.6
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": 14.15,
+            "y": 0,
+            "z": 2.6
+          }
+        },
+        {
+          "id": "1F_obj_6",
+          "name": "西側迎賓休憩長椅 B",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 15.32,
+            "y": 0,
+            "z": 6.2
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": 14.15,
+            "y": 0,
+            "z": 6.2
+          }
+        },
+        {
+          "id": "1F_obj_7",
+          "name": "總部醫務與三離子檢修終端",
+          "type": "terminal",
+          "kind": "medical",
+          "text": "BORDER 1F 醫務站：可執行三離子體狀態檢查與緊急恢復作業。若剛完成模擬戰或出擊任務，建議在此整備後再返回市區。",
+          "position": {
+            "x": -9,
+            "y": 1.1,
+            "z": -10.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9,
+            "y": 1.1,
+            "z": -10.8
+          }
+        },
+        {
+          "id": "1F_obj_8",
+          "name": "主電梯快速調度終端",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "開啟 BORDER 總部垂直電梯樓層選單，直達全 14 層任務與訓練處室。",
+          "position": {
+            "x": -9,
+            "y": 1.1,
+            "z": -4.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9,
+            "y": 1.1,
+            "z": -4.6
+          }
+        },
+        {
+          "id": "1F_obj_9",
+          "name": "東側迎賓休憩長椅 A",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -15.32,
+            "y": 0,
+            "z": 2.6
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -14.15,
+            "y": 0,
+            "z": 2.6
+          }
+        },
+        {
+          "id": "1F_obj_10",
+          "name": "東側迎賓休憩長椅 B",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -15.32,
+            "y": 0,
+            "z": 6.2
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -14.15,
+            "y": 0,
+            "z": 6.2
+          }
+        },
+        {
+          "id": "1F_obj_11",
+          "name": "BORDER MART 1F 隊員補給超商（點心／飲品）",
+          "type": "terminal",
+          "kind": "vending",
+          "text": "1F 旋轉方塊標誌便利商店：販售隊員常備飲品與點心。",
+          "position": {
+            "x": -18.6,
+            "y": 1.3,
+            "z": -20.1
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -18.6,
+            "y": 1.3,
+            "z": -20.1
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -24
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "2F",
+      "name": "C 級個人排名戰大廳",
+      "subtitle": "三層挑空看板 · 轉播區 · SIM-01 虛擬訓練",
+      "glbResourcePath": "Assets/Models/HQ/Floor_2F.glb",
+      "sceneName": "HQ_2F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 21.8
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 21.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 17.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -34,
+      "mapXMax": 34,
+      "mapZMin": -28,
+      "mapZMax": 26,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 18,
+          "zMax": 24.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -10,
+          "xMax": 10,
+          "zMin": 11,
+          "zMax": 20,
+          "label": "南側電梯到達區",
+          "color": "#3a788f"
+        },
+        {
+          "xMin": -25,
+          "xMax": 25,
+          "zMin": -11,
+          "zMax": 11,
+          "label": "中央排名戰挑空中庭",
+          "color": "#4f6d82"
+        },
+        {
+          "xMin": -7.5,
+          "xMax": 7.5,
+          "zMin": -10.8,
+          "zMax": -5.2,
+          "label": "中央看板＆轉播塔",
+          "color": "#b54a58"
+        },
+        {
+          "xMin": -10,
+          "xMax": 10,
+          "zMin": -20,
+          "zMax": -10.8,
+          "label": "北側實況轉播觀戰區",
+          "color": "#2f4556"
+        },
+        {
+          "xMin": 26,
+          "xMax": 32,
+          "zMin": -20,
+          "zMax": 20,
+          "label": "西側三層個人戰隔間",
+          "color": "#344c61"
+        },
+        {
+          "xMin": -32,
+          "xMax": -26,
+          "zMin": -20,
+          "zMax": 20,
+          "label": "東側三層個人戰隔間",
+          "color": "#344c61"
+        },
+        {
+          "xMin": -32,
+          "xMax": 32,
+          "zMin": -26,
+          "zMax": -20,
+          "label": "北側三層個人戰隔間",
+          "color": "#344c61"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "2F_obj_0",
+          "name": "轉播觀戰皮沙發 1-1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 3.6,
+            "y": 0,
+            "z": -13.32
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 3.6,
+            "y": 0,
+            "z": -12.18
+          }
+        },
+        {
+          "id": "2F_obj_1",
+          "name": "轉播觀戰皮沙發 1-2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -13.32
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 0,
+            "y": 0,
+            "z": -12.18
+          }
+        },
+        {
+          "id": "2F_obj_2",
+          "name": "轉播觀戰皮沙發 1-3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": -13.32
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -3.6,
+            "y": 0,
+            "z": -12.18
+          }
+        },
+        {
+          "id": "2F_obj_3",
+          "name": "轉播觀戰皮沙發 2-1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 3.6,
+            "y": 0,
+            "z": -15.92
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 3.6,
+            "y": 0,
+            "z": -14.78
+          }
+        },
+        {
+          "id": "2F_obj_4",
+          "name": "轉播觀戰皮沙發 2-2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -15.92
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 0,
+            "y": 0,
+            "z": -14.78
+          }
+        },
+        {
+          "id": "2F_obj_5",
+          "name": "轉播觀戰皮沙發 2-3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": -15.92
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -3.6,
+            "y": 0,
+            "z": -14.78
+          }
+        },
+        {
+          "id": "2F_obj_6",
+          "name": "轉播觀戰皮沙發 3-1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 3.6,
+            "y": 0,
+            "z": -18.52
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 3.6,
+            "y": 0,
+            "z": -17.38
+          }
+        },
+        {
+          "id": "2F_obj_7",
+          "name": "轉播觀戰皮沙發 3-2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -18.52
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 0,
+            "y": 0,
+            "z": -17.38
+          }
+        },
+        {
+          "id": "2F_obj_8",
+          "name": "轉播觀戰皮沙發 3-3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -3.6,
+            "y": 0,
+            "z": -18.52
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -3.6,
+            "y": 0,
+            "z": -17.38
+          }
+        },
+        {
+          "id": "2F_obj_9",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 20
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 20
+          }
+        },
+        {
+          "id": "2F_obj_10",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 21.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 21.5
+          }
+        },
+        {
+          "id": "2F_obj_11",
+          "name": "BORDER 主電梯控制（目前 2F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 19.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 19.68
+          }
+        },
+        {
+          "id": "2F_obj_12",
+          "name": "SIM-01 個人排名模擬訓練終端（西側隔間）",
+          "type": "terminal",
+          "kind": "training",
+          "text": "啟動 SIM-01 個人排名戰虛擬訓練空間，進入天藍色網格戰場進行模擬對戰與武器實測。",
+          "position": {
+            "x": 27.2,
+            "y": 1.1,
+            "z": -6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 27.2,
+            "y": 1.1,
+            "z": -6
+          }
+        },
+        {
+          "id": "2F_obj_13",
+          "name": "SIM-01 個人排名模擬訓練終端（東側隔間）",
+          "type": "terminal",
+          "kind": "training",
+          "text": "啟動 SIM-01 個人排名戰虛擬訓練空間，選擇單人排名模擬關卡進行實戰演練。",
+          "position": {
+            "x": -27.2,
+            "y": 1.1,
+            "z": -6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -27.2,
+            "y": 1.1,
+            "z": -6
+          }
+        },
+        {
+          "id": "2F_obj_14",
+          "name": "裝備配裝終端（個人排名戰專用）",
+          "type": "terminal",
+          "kind": "loadout",
+          "text": "檢視與切換主副手觸發器配置，在進入個人排名模擬戰前完成配裝調整。",
+          "position": {
+            "x": 6.4,
+            "y": 1.1,
+            "z": 14.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 6.4,
+            "y": 1.1,
+            "z": 14.2
+          }
+        },
+        {
+          "id": "2F_obj_15",
+          "name": "個人排名戰大廳導覽終端",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "2F C 級個人排名戰大廳：正前方為 101–350 號三區紅黑狀態看板，看板背面設有實況轉播大螢幕與皮質觀戰席；左右雙側折返鋼梯可直上 2 樓與 3 樓訓練隔間廊道。",
+          "position": {
+            "x": -6.4,
+            "y": 1.1,
+            "z": 14.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -6.4,
+            "y": 1.1,
+            "z": 14.2
+          }
+        },
+        {
+          "id": "2F_obj_16",
+          "name": "西側中庭待機長椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 18.42,
+            "y": 0,
+            "z": 10
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": 17.25,
+            "y": 0,
+            "z": 10
+          }
+        },
+        {
+          "id": "2F_obj_17",
+          "name": "東側中庭待機長椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -18.42,
+            "y": 0,
+            "z": 10
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -17.25,
+            "y": 0,
+            "z": 10
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 20
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "3F",
+      "name": "觀戰廳＆實況解說室＋訓練室",
+      "subtitle": "B 級排名戰劇院觀戰席 · 實況解說包廂 · 標準／戰鬥訓練室",
+      "glbResourcePath": "Assets/Models/HQ/Floor_3F.glb",
+      "sceneName": "HQ_3F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 25.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -46,
+      "mapXMax": 46,
+      "mapZMin": -27,
+      "mapZMax": 32,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 22,
+          "zMax": 28.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -16,
+          "xMax": 16,
+          "zMin": 12,
+          "zMax": 24,
+          "label": "3F 中央大廳",
+          "color": "#233c59"
+        },
+        {
+          "xMin": -16,
+          "xMax": 16,
+          "zMin": -25,
+          "zMax": 12,
+          "label": "B 級排名戰觀戰廳",
+          "color": "#1d375c"
+        },
+        {
+          "xMin": 3.2,
+          "xMax": 12.2,
+          "zMin": -15.2,
+          "zMax": -10.4,
+          "label": "實況解說席",
+          "color": "#2f568c"
+        },
+        {
+          "xMin": -13,
+          "xMax": -3.8,
+          "zMin": -15.8,
+          "zMax": -10.2,
+          "label": "操作員轉播包廂",
+          "color": "#4a2b5c"
+        },
+        {
+          "xMin": 16,
+          "xMax": 44,
+          "zMin": 4,
+          "zMax": 30,
+          "label": "標準室內訓練室",
+          "color": "#607a78"
+        },
+        {
+          "xMin": -44,
+          "xMax": -16,
+          "zMin": 4,
+          "zMax": 30,
+          "label": "戰鬥訓練室",
+          "color": "#1c4230"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "3F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          }
+        },
+        {
+          "id": "3F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          }
+        },
+        {
+          "id": "3F_obj_2",
+          "name": "BORDER 主電梯控制（目前 3F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          }
+        },
+        {
+          "id": "3F_obj_3",
+          "name": "標準室內訓練室自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 16,
+            "y": 1.5,
+            "z": 18
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 16,
+            "y": 1.5,
+            "z": 18
+          }
+        },
+        {
+          "id": "3F_obj_4",
+          "name": "戰鬥訓練室自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -16,
+            "y": 1.5,
+            "z": 18
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -16,
+            "y": 1.5,
+            "z": 18
+          }
+        },
+        {
+          "id": "3F_obj_5",
+          "name": "B 級觀戰席（西區第 1 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 5.45,
+            "y": 0.42,
+            "z": -4.26
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5.45,
+            "y": 0.42,
+            "z": -4.94
+          }
+        },
+        {
+          "id": "3F_obj_6",
+          "name": "B 級觀戰席（西區第 1 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.95,
+            "y": 0.42,
+            "z": -4.26
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9.95,
+            "y": 0.42,
+            "z": -4.94
+          }
+        },
+        {
+          "id": "3F_obj_7",
+          "name": "B 級觀戰席（東區第 1 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -5.45,
+            "y": 0.42,
+            "z": -4.26
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -5.45,
+            "y": 0.42,
+            "z": -4.94
+          }
+        },
+        {
+          "id": "3F_obj_8",
+          "name": "B 級觀戰席（東區第 1 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -9.95,
+            "y": 0.42,
+            "z": -4.26
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9.95,
+            "y": 0.42,
+            "z": -4.94
+          }
+        },
+        {
+          "id": "3F_obj_9",
+          "name": "B 級觀戰席（西區第 2 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 5.45,
+            "y": 0.84,
+            "z": -2.06
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5.45,
+            "y": 0.84,
+            "z": -2.74
+          }
+        },
+        {
+          "id": "3F_obj_10",
+          "name": "B 級觀戰席（西區第 2 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.95,
+            "y": 0.84,
+            "z": -2.06
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9.95,
+            "y": 0.84,
+            "z": -2.74
+          }
+        },
+        {
+          "id": "3F_obj_11",
+          "name": "B 級觀戰席（東區第 2 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -5.45,
+            "y": 0.84,
+            "z": -2.06
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -5.45,
+            "y": 0.84,
+            "z": -2.74
+          }
+        },
+        {
+          "id": "3F_obj_12",
+          "name": "B 級觀戰席（東區第 2 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -9.95,
+            "y": 0.84,
+            "z": -2.06
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9.95,
+            "y": 0.84,
+            "z": -2.74
+          }
+        },
+        {
+          "id": "3F_obj_13",
+          "name": "B 級觀戰席（西區第 3 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 5.45,
+            "y": 1.26,
+            "z": 0.14
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5.45,
+            "y": 1.26,
+            "z": -0.54
+          }
+        },
+        {
+          "id": "3F_obj_14",
+          "name": "B 級觀戰席（西區第 3 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.95,
+            "y": 1.26,
+            "z": 0.14
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9.95,
+            "y": 1.26,
+            "z": -0.54
+          }
+        },
+        {
+          "id": "3F_obj_15",
+          "name": "B 級觀戰席（東區第 3 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -5.45,
+            "y": 1.26,
+            "z": 0.14
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -5.45,
+            "y": 1.26,
+            "z": -0.54
+          }
+        },
+        {
+          "id": "3F_obj_16",
+          "name": "B 級觀戰席（東區第 3 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -9.95,
+            "y": 1.26,
+            "z": 0.14
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9.95,
+            "y": 1.26,
+            "z": -0.54
+          }
+        },
+        {
+          "id": "3F_obj_17",
+          "name": "B 級觀戰席（西區第 4 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 5.45,
+            "y": 1.68,
+            "z": 2.34
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5.45,
+            "y": 1.68,
+            "z": 1.66
+          }
+        },
+        {
+          "id": "3F_obj_18",
+          "name": "B 級觀戰席（西區第 4 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.95,
+            "y": 1.68,
+            "z": 2.34
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9.95,
+            "y": 1.68,
+            "z": 1.66
+          }
+        },
+        {
+          "id": "3F_obj_19",
+          "name": "B 級觀戰席（東區第 4 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -5.45,
+            "y": 1.68,
+            "z": 2.34
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -5.45,
+            "y": 1.68,
+            "z": 1.66
+          }
+        },
+        {
+          "id": "3F_obj_20",
+          "name": "B 級觀戰席（東區第 4 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -9.95,
+            "y": 1.68,
+            "z": 2.34
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9.95,
+            "y": 1.68,
+            "z": 1.66
+          }
+        },
+        {
+          "id": "3F_obj_21",
+          "name": "B 級觀戰席（西區第 5 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 5.45,
+            "y": 2.1,
+            "z": 4.54
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5.45,
+            "y": 2.1,
+            "z": 3.86
+          }
+        },
+        {
+          "id": "3F_obj_22",
+          "name": "B 級觀戰席（西區第 5 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.95,
+            "y": 2.1,
+            "z": 4.54
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9.95,
+            "y": 2.1,
+            "z": 3.86
+          }
+        },
+        {
+          "id": "3F_obj_23",
+          "name": "B 級觀戰席（東區第 5 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -5.45,
+            "y": 2.1,
+            "z": 4.54
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -5.45,
+            "y": 2.1,
+            "z": 3.86
+          }
+        },
+        {
+          "id": "3F_obj_24",
+          "name": "B 級觀戰席（東區第 5 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -9.95,
+            "y": 2.1,
+            "z": 4.54
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9.95,
+            "y": 2.1,
+            "z": 3.86
+          }
+        },
+        {
+          "id": "3F_obj_25",
+          "name": "B 級觀戰席（西區第 6 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 5.45,
+            "y": 2.52,
+            "z": 6.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5.45,
+            "y": 2.52,
+            "z": 6.06
+          }
+        },
+        {
+          "id": "3F_obj_26",
+          "name": "B 級觀戰席（西區第 6 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.95,
+            "y": 2.52,
+            "z": 6.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9.95,
+            "y": 2.52,
+            "z": 6.06
+          }
+        },
+        {
+          "id": "3F_obj_27",
+          "name": "B 級觀戰席（東區第 6 排 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -5.45,
+            "y": 2.52,
+            "z": 6.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -5.45,
+            "y": 2.52,
+            "z": 6.06
+          }
+        },
+        {
+          "id": "3F_obj_28",
+          "name": "B 級觀戰席（東區第 6 排 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -9.95,
+            "y": 2.52,
+            "z": 6.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9.95,
+            "y": 2.52,
+            "z": 6.06
+          }
+        },
+        {
+          "id": "3F_obj_29",
+          "name": "實況司儀席（武富櫻子）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.8,
+            "y": 0.38,
+            "z": -12.73
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9.8,
+            "y": 0.38,
+            "z": -11.55
+          }
+        },
+        {
+          "id": "3F_obj_30",
+          "name": "實況解說席（太刀川慶）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.7,
+            "y": 0.38,
+            "z": -12.73
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.7,
+            "y": 0.38,
+            "z": -11.55
+          }
+        },
+        {
+          "id": "3F_obj_31",
+          "name": "實況解說席（嵐山准）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 5.6,
+            "y": 0.38,
+            "z": -12.73
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5.6,
+            "y": 0.38,
+            "z": -11.55
+          }
+        },
+        {
+          "id": "3F_obj_32",
+          "name": "轉播操作員座席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7.3,
+            "y": 0,
+            "z": -12.88
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.3,
+            "y": 0,
+            "z": -11.7
+          }
+        },
+        {
+          "id": "3F_obj_33",
+          "name": "排名戰實況轉播控制台",
+          "type": "terminal",
+          "kind": "info",
+          "text": "B 級排名戰實況轉播系統運作中：主視角無人機、戰術等角地圖、四隊三離子殘量與即時解說音軌同步輸出。",
+          "position": {
+            "x": -10.75,
+            "y": 1.1,
+            "z": -12.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -10.75,
+            "y": 1.1,
+            "z": -12.6
+          }
+        },
+        {
+          "id": "3F_obj_34",
+          "name": "SIM-01 標準模擬戰訓練終端",
+          "type": "terminal",
+          "kind": "training",
+          "text": "啟動標準室內訓練室模擬戰系統（支援單挑對練與基礎觸發器操作演練）。",
+          "position": {
+            "x": 20.2,
+            "y": 1.1,
+            "z": 12.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 20.2,
+            "y": 1.1,
+            "z": 12.2
+          }
+        },
+        {
+          "id": "3F_obj_35",
+          "name": "高強度戰鬥訓練模擬終端",
+          "type": "terminal",
+          "kind": "training",
+          "text": "啟動戰鬥訓練室高強度近戰與對近界民實戰模擬程序。",
+          "position": {
+            "x": -20.2,
+            "y": 1.1,
+            "z": 12.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.2,
+            "y": 1.1,
+            "z": 12.2
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 24
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 16,
+            "y": 0,
+            "z": 18
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": -16,
+            "y": 0,
+            "z": 18
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "5F",
+      "name": "交誼食堂＆部隊作戰室",
+      "subtitle": "隊員食堂 · 部隊作戰室 · 緊急脫離墊＆配裝",
+      "glbResourcePath": "Assets/Models/HQ/Floor_5F.glb",
+      "sceneName": "HQ_5F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 13.8
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 13.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 9.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -39,
+      "mapXMax": 37,
+      "mapZMin": -16,
+      "mapZMax": 18,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 10,
+          "zMax": 16.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -7,
+          "xMax": 7,
+          "zMin": -14,
+          "zMax": 12,
+          "label": "中央模組走廊",
+          "color": "#39576b"
+        },
+        {
+          "xMin": -37,
+          "xMax": -7,
+          "zMin": -14,
+          "zMax": 10,
+          "label": "交誼廳＆中央食堂",
+          "color": "#6e4e35"
+        },
+        {
+          "xMin": 7,
+          "xMax": 35,
+          "zMin": -14,
+          "zMax": 10,
+          "label": "標準部隊作戰室",
+          "color": "#3b5e54"
+        },
+        {
+          "xMin": 25.5,
+          "xMax": 35,
+          "zMin": 1.5,
+          "zMax": 10,
+          "label": "操作員隔間",
+          "color": "#2b5263"
+        },
+        {
+          "xMin": 25.5,
+          "xMax": 35,
+          "zMin": -14,
+          "zMax": -6,
+          "label": "緊急脫離回收區",
+          "color": "#25395c"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "5F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 12
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 12
+          }
+        },
+        {
+          "id": "5F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 13.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 13.5
+          }
+        },
+        {
+          "id": "5F_obj_2",
+          "name": "BORDER 主電梯控制（目前 5F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 11.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 11.68
+          }
+        },
+        {
+          "id": "5F_obj_3",
+          "name": "隊員交誼食堂自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7,
+            "y": 1.5,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7,
+            "y": 1.5,
+            "z": -2
+          }
+        },
+        {
+          "id": "5F_obj_4",
+          "name": "標準部隊作戰室自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7,
+            "y": 1.5,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7,
+            "y": 1.5,
+            "z": -2
+          }
+        },
+        {
+          "id": "5F_obj_5",
+          "name": "食堂餐椅（第 1 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -13.5,
+            "y": 0,
+            "z": -8.1
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -13.5,
+            "y": 0,
+            "z": -9.13
+          }
+        },
+        {
+          "id": "5F_obj_6",
+          "name": "食堂餐椅（第 1 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -13.5,
+            "y": 0,
+            "z": -5.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -13.5,
+            "y": 0,
+            "z": -4.47
+          }
+        },
+        {
+          "id": "5F_obj_7",
+          "name": "食堂餐椅（第 1 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -12.2,
+            "y": 0,
+            "z": -6.8
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -11.17,
+            "y": 0,
+            "z": -6.8
+          }
+        },
+        {
+          "id": "5F_obj_8",
+          "name": "食堂餐椅（第 1 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -14.8,
+            "y": 0,
+            "z": -6.8
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -15.83,
+            "y": 0,
+            "z": -6.8
+          }
+        },
+        {
+          "id": "5F_obj_9",
+          "name": "食堂餐椅（第 2 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.5,
+            "y": 0,
+            "z": -8.1
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -20.5,
+            "y": 0,
+            "z": -9.13
+          }
+        },
+        {
+          "id": "5F_obj_10",
+          "name": "食堂餐椅（第 2 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.5,
+            "y": 0,
+            "z": -5.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.5,
+            "y": 0,
+            "z": -4.47
+          }
+        },
+        {
+          "id": "5F_obj_11",
+          "name": "食堂餐椅（第 2 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -19.2,
+            "y": 0,
+            "z": -6.8
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -18.17,
+            "y": 0,
+            "z": -6.8
+          }
+        },
+        {
+          "id": "5F_obj_12",
+          "name": "食堂餐椅（第 2 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -21.8,
+            "y": 0,
+            "z": -6.8
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -22.83,
+            "y": 0,
+            "z": -6.8
+          }
+        },
+        {
+          "id": "5F_obj_13",
+          "name": "食堂餐椅（第 3 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -27.5,
+            "y": 0,
+            "z": -8.1
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -27.5,
+            "y": 0,
+            "z": -9.13
+          }
+        },
+        {
+          "id": "5F_obj_14",
+          "name": "食堂餐椅（第 3 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -27.5,
+            "y": 0,
+            "z": -5.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -27.5,
+            "y": 0,
+            "z": -4.47
+          }
+        },
+        {
+          "id": "5F_obj_15",
+          "name": "食堂餐椅（第 3 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -26.2,
+            "y": 0,
+            "z": -6.8
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -25.17,
+            "y": 0,
+            "z": -6.8
+          }
+        },
+        {
+          "id": "5F_obj_16",
+          "name": "食堂餐椅（第 3 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -28.8,
+            "y": 0,
+            "z": -6.8
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -29.83,
+            "y": 0,
+            "z": -6.8
+          }
+        },
+        {
+          "id": "5F_obj_17",
+          "name": "食堂餐椅（第 4 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -13.5,
+            "y": 0,
+            "z": 1.1
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -13.5,
+            "y": 0,
+            "z": 0.07
+          }
+        },
+        {
+          "id": "5F_obj_18",
+          "name": "食堂餐椅（第 4 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -13.5,
+            "y": 0,
+            "z": 3.7
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -13.5,
+            "y": 0,
+            "z": 4.73
+          }
+        },
+        {
+          "id": "5F_obj_19",
+          "name": "食堂餐椅（第 4 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -12.2,
+            "y": 0,
+            "z": 2.4
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -11.17,
+            "y": 0,
+            "z": 2.4
+          }
+        },
+        {
+          "id": "5F_obj_20",
+          "name": "食堂餐椅（第 4 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -14.8,
+            "y": 0,
+            "z": 2.4
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -15.83,
+            "y": 0,
+            "z": 2.4
+          }
+        },
+        {
+          "id": "5F_obj_21",
+          "name": "食堂餐椅（第 5 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.5,
+            "y": 0,
+            "z": 1.1
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -20.5,
+            "y": 0,
+            "z": 0.07
+          }
+        },
+        {
+          "id": "5F_obj_22",
+          "name": "食堂餐椅（第 5 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.5,
+            "y": 0,
+            "z": 3.7
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.5,
+            "y": 0,
+            "z": 4.73
+          }
+        },
+        {
+          "id": "5F_obj_23",
+          "name": "食堂餐椅（第 5 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -19.2,
+            "y": 0,
+            "z": 2.4
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -18.17,
+            "y": 0,
+            "z": 2.4
+          }
+        },
+        {
+          "id": "5F_obj_24",
+          "name": "食堂餐椅（第 5 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -21.8,
+            "y": 0,
+            "z": 2.4
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -22.83,
+            "y": 0,
+            "z": 2.4
+          }
+        },
+        {
+          "id": "5F_obj_25",
+          "name": "食堂餐椅（第 6 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -27.5,
+            "y": 0,
+            "z": 1.1
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -27.5,
+            "y": 0,
+            "z": 0.07
+          }
+        },
+        {
+          "id": "5F_obj_26",
+          "name": "食堂餐椅（第 6 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -27.5,
+            "y": 0,
+            "z": 3.7
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -27.5,
+            "y": 0,
+            "z": 4.73
+          }
+        },
+        {
+          "id": "5F_obj_27",
+          "name": "食堂餐椅（第 6 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -26.2,
+            "y": 0,
+            "z": 2.4
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -25.17,
+            "y": 0,
+            "z": 2.4
+          }
+        },
+        {
+          "id": "5F_obj_28",
+          "name": "食堂餐椅（第 6 桌）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -28.8,
+            "y": 0,
+            "z": 2.4
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -29.83,
+            "y": 0,
+            "z": 2.4
+          }
+        },
+        {
+          "id": "5F_obj_29",
+          "name": "食堂供餐台（BORDER 中央食堂）",
+          "type": "terminal",
+          "kind": "food",
+          "text": "招牌推薦：A級套餐（烤麻糬烏龍麵＋可樂餅）、A級定食（生魚片蓋飯＋麻婆豆腐）、A級隨興炒飯。",
+          "position": {
+            "x": -32.15,
+            "y": 1.1,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -32.15,
+            "y": 1.1,
+            "z": -2
+          }
+        },
+        {
+          "id": "5F_obj_30",
+          "name": "自動販賣機（飲品與點心補給）",
+          "type": "terminal",
+          "kind": "vending",
+          "text": "BORDER 隊員交誼廳自動販賣機：提供冷熱飲品與能量點心補給。",
+          "position": {
+            "x": -34.6,
+            "y": 1.2,
+            "z": 8.3
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -34.6,
+            "y": 1.2,
+            "z": 8.3
+          }
+        },
+        {
+          "id": "5F_obj_31",
+          "name": "作戰會議椅 #1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 18.5,
+            "y": 0,
+            "z": -4.17
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 18.5,
+            "y": 0,
+            "z": -5.2
+          }
+        },
+        {
+          "id": "5F_obj_32",
+          "name": "作戰會議椅 #2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 16.5,
+            "y": 0,
+            "z": -4.17
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 16.5,
+            "y": 0,
+            "z": -5.2
+          }
+        },
+        {
+          "id": "5F_obj_33",
+          "name": "作戰會議椅 #3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 18.5,
+            "y": 0,
+            "z": 1.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 18.5,
+            "y": 0,
+            "z": 2.2
+          }
+        },
+        {
+          "id": "5F_obj_34",
+          "name": "作戰會議椅 #4",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 16.5,
+            "y": 0,
+            "z": 1.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 16.5,
+            "y": 0,
+            "z": 2.2
+          }
+        },
+        {
+          "id": "5F_obj_35",
+          "name": "作戰會議椅 #5",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 20.17,
+            "y": 0,
+            "z": -2.5
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": 21.2,
+            "y": 0,
+            "z": -2.5
+          }
+        },
+        {
+          "id": "5F_obj_36",
+          "name": "作戰會議椅 #6",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 20.17,
+            "y": 0,
+            "z": -0.5
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": 21.2,
+            "y": 0,
+            "z": -0.5
+          }
+        },
+        {
+          "id": "5F_obj_37",
+          "name": "作戰會議椅 #7",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 14.83,
+            "y": 0,
+            "z": -2.5
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 13.8,
+            "y": 0,
+            "z": -2.5
+          }
+        },
+        {
+          "id": "5F_obj_38",
+          "name": "作戰會議椅 #8",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 14.83,
+            "y": 0,
+            "z": -0.5
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 13.8,
+            "y": 0,
+            "z": -0.5
+          }
+        },
+        {
+          "id": "5F_obj_39",
+          "name": "操作員旋轉椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 31.6,
+            "y": 0,
+            "z": 7.03
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 31.6,
+            "y": 0,
+            "z": 5.95
+          }
+        },
+        {
+          "id": "5F_obj_40",
+          "name": "緊急脫離回收墊 #1（Bailout Mat）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 32.4,
+            "y": 0,
+            "z": -10.75
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 32.4,
+            "y": 0,
+            "z": -8.25
+          }
+        },
+        {
+          "id": "5F_obj_41",
+          "name": "緊急脫離回收墊 #2（Bailout Mat）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 28.4,
+            "y": 0,
+            "z": -10.75
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 28.4,
+            "y": 0,
+            "z": -8.25
+          }
+        },
+        {
+          "id": "5F_obj_42",
+          "name": "隊員裝備櫃／自由配裝終端",
+          "type": "terminal",
+          "kind": "loadout",
+          "text": "開啟隊員裝備櫃與觸發器自由配裝系統，調整主副手配置。",
+          "position": {
+            "x": 11.2,
+            "y": 1.1,
+            "z": -11.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 11.2,
+            "y": 1.1,
+            "z": -11.6
+          }
+        },
+        {
+          "id": "5F_obj_43",
+          "name": "醫務與戰鬥體狀態終端",
+          "type": "terminal",
+          "kind": "medical",
+          "text": "檢視緊急脫離回收狀態、三離子體完整度與醫療支援紀錄。",
+          "position": {
+            "x": 24.2,
+            "y": 1.1,
+            "z": -11.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 24.2,
+            "y": 1.1,
+            "z": -11.6
+          }
+        },
+        {
+          "id": "5F_obj_44",
+          "name": "單人作戰任務終端",
+          "type": "terminal",
+          "kind": "missions",
+          "text": "檢視並接取部隊作戰室派發的單人防衛作戰任務。",
+          "position": {
+            "x": 17.5,
+            "y": 1.1,
+            "z": 8.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 17.5,
+            "y": 1.1,
+            "z": 8.2
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 12
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": -7,
+            "y": 0,
+            "z": -2
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 7,
+            "y": 0,
+            "z": -2
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "6F",
+      "name": "醫務病房＆A 級豪華作戰室",
+      "subtitle": "本部住院病房 · A 級部隊作戰室（和室／茶水間）· 蘋果綠交誼區",
+      "glbResourcePath": "Assets/Models/HQ/Floor_6F.glb",
+      "sceneName": "HQ_6F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 19.6
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 23.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 19.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -41,
+      "mapXMax": 39,
+      "mapZMin": -18,
+      "mapZMax": 28,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 20,
+          "zMax": 26.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -9,
+          "xMax": 9,
+          "zMin": -14,
+          "zMax": 22,
+          "label": "蘋果綠隊員交誼卡座區",
+          "color": "#559648"
+        },
+        {
+          "xMin": 9,
+          "xMax": 37,
+          "zMin": -14,
+          "zMax": 14,
+          "label": "大型醫務室＆本部住院病房",
+          "color": "#6e9480"
+        },
+        {
+          "xMin": -27,
+          "xMax": -9,
+          "zMin": -16,
+          "zMax": 16,
+          "label": "A 級部隊豪華作戰室",
+          "color": "#35665e"
+        },
+        {
+          "xMin": -39,
+          "xMax": -27,
+          "zMin": -16,
+          "zMax": 0,
+          "label": "A 級 4.5 疊獨立和室",
+          "color": "#7e8f58"
+        },
+        {
+          "xMin": -39,
+          "xMax": -27,
+          "zMin": 0,
+          "zMax": 16,
+          "label": "A 級茶水間＆專屬廚房",
+          "color": "#4e7d6e"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "6F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 22
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 22
+          }
+        },
+        {
+          "id": "6F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 23.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 23.5
+          }
+        },
+        {
+          "id": "6F_obj_2",
+          "name": "BORDER 主電梯控制（目前 6F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 21.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 21.68
+          }
+        },
+        {
+          "id": "6F_obj_3",
+          "name": "本部住院病房＆醫務室滑門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9,
+            "y": 1.5,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 9,
+            "y": 1.5,
+            "z": -2
+          }
+        },
+        {
+          "id": "6F_obj_4",
+          "name": "A 級部隊豪華作戰室自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -9,
+            "y": 1.5,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9,
+            "y": 1.5,
+            "z": -2
+          }
+        },
+        {
+          "id": "6F_obj_5",
+          "name": "蘋果綠皮質交誼卡座（西一區北側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 6.2,
+            "y": 0,
+            "z": 6.5
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 4.05,
+            "y": 0,
+            "z": 6.42
+          }
+        },
+        {
+          "id": "6F_obj_6",
+          "name": "蘋果綠皮質交誼卡座（西一區南側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 6.2,
+            "y": 0,
+            "z": 9.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.05,
+            "y": 0,
+            "z": 9.58
+          }
+        },
+        {
+          "id": "6F_obj_7",
+          "name": "蘋果綠皮質交誼卡座（東一區北側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -6.2,
+            "y": 0,
+            "z": 6.5
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -4.05,
+            "y": 0,
+            "z": 6.42
+          }
+        },
+        {
+          "id": "6F_obj_8",
+          "name": "蘋果綠皮質交誼卡座（東一區南側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -6.2,
+            "y": 0,
+            "z": 9.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.05,
+            "y": 0,
+            "z": 9.58
+          }
+        },
+        {
+          "id": "6F_obj_9",
+          "name": "蘋果綠皮質交誼卡座（西二區北側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 6.2,
+            "y": 0,
+            "z": -10.7
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 4.05,
+            "y": 0,
+            "z": -10.78
+          }
+        },
+        {
+          "id": "6F_obj_10",
+          "name": "蘋果綠皮質交誼卡座（西二區南側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 6.2,
+            "y": 0,
+            "z": -7.7
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.05,
+            "y": 0,
+            "z": -7.62
+          }
+        },
+        {
+          "id": "6F_obj_11",
+          "name": "蘋果綠皮質交誼卡座（東二區北側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -6.2,
+            "y": 0,
+            "z": -10.7
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -4.05,
+            "y": 0,
+            "z": -10.78
+          }
+        },
+        {
+          "id": "6F_obj_12",
+          "name": "蘋果綠皮質交誼卡座（東二區南側卡座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -6.2,
+            "y": 0,
+            "z": -7.7
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.05,
+            "y": 0,
+            "z": -7.62
+          }
+        },
+        {
+          "id": "6F_obj_13",
+          "name": "交誼區自動販賣機（飲品補給）",
+          "type": "terminal",
+          "kind": "vending",
+          "text": "6F 蘋果綠交誼區自動販賣機：提供礦泉水、綠茶與罐裝咖啡。",
+          "position": {
+            "x": -7.2,
+            "y": 1.2,
+            "z": 15
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.2,
+            "y": 1.2,
+            "z": 15
+          }
+        },
+        {
+          "id": "6F_obj_14",
+          "name": "6F 樓層導覽終端（醫務病房／A 級作戰室）",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "6F 配置：西側為大型醫務室與本部住院病房，東側為 A 級部隊豪華作戰室（含 4.5 疊和室與茶水間），中央為蘋果綠交誼卡座區。",
+          "position": {
+            "x": 7.6,
+            "y": 1.1,
+            "z": 15
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.6,
+            "y": 1.1,
+            "z": 15
+          }
+        },
+        {
+          "id": "6F_obj_15",
+          "name": "住院病床（1號病床）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 22.2,
+            "y": 0,
+            "z": -10.8
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 20.65,
+            "y": 0,
+            "z": -10.8
+          }
+        },
+        {
+          "id": "6F_obj_16",
+          "name": "探病摺疊椅（1號病床）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 20.72,
+            "y": 0,
+            "z": -9.85
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 19.69,
+            "y": 0,
+            "z": -9.85
+          }
+        },
+        {
+          "id": "6F_obj_17",
+          "name": "住院病床（2號病床）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.6,
+            "y": 0,
+            "z": -10.8
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 29.05,
+            "y": 0,
+            "z": -10.8
+          }
+        },
+        {
+          "id": "6F_obj_18",
+          "name": "住院病床（3號病床）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 22.2,
+            "y": 0,
+            "z": 10.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 20.65,
+            "y": 0,
+            "z": 10.8
+          }
+        },
+        {
+          "id": "6F_obj_19",
+          "name": "探病摺疊椅（3號病床）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 20.72,
+            "y": 0,
+            "z": 9.85
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 19.69,
+            "y": 0,
+            "z": 9.85
+          }
+        },
+        {
+          "id": "6F_obj_20",
+          "name": "住院病床（4號病床）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.6,
+            "y": 0,
+            "z": 10.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 29.05,
+            "y": 0,
+            "z": 10.8
+          }
+        },
+        {
+          "id": "6F_obj_21",
+          "name": "本部醫務診斷＆三離子修復終端",
+          "type": "terminal",
+          "kind": "medical",
+          "text": "檢視隊員三離子體完整度、住院觀察紀錄與醫療恢復支援狀態。",
+          "position": {
+            "x": 12.8,
+            "y": 1.1,
+            "z": 10.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 12.8,
+            "y": 1.1,
+            "z": 10.8
+          }
+        },
+        {
+          "id": "6F_obj_22",
+          "name": "護理站病歷＆三離子監測終端",
+          "type": "terminal",
+          "kind": "medical",
+          "text": "即時監控本部 1–4 號住院病床之心率與三離子回復曲線。",
+          "position": {
+            "x": 33.1,
+            "y": 1.1,
+            "z": 0
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 33.1,
+            "y": 1.1,
+            "z": 0
+          }
+        },
+        {
+          "id": "6F_obj_23",
+          "name": "風間隊式長沙發（作戰會議席）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -18.2,
+            "y": 0,
+            "z": 0.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -18.2,
+            "y": 0,
+            "z": 1.45
+          }
+        },
+        {
+          "id": "6F_obj_24",
+          "name": "A 級作戰會議椅 #1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -16.5,
+            "y": 0,
+            "z": -3.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -16.5,
+            "y": 0,
+            "z": -4.82
+          }
+        },
+        {
+          "id": "6F_obj_25",
+          "name": "A 級作戰會議椅 #2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -18.2,
+            "y": 0,
+            "z": -3.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -18.2,
+            "y": 0,
+            "z": -4.82
+          }
+        },
+        {
+          "id": "6F_obj_26",
+          "name": "A 級作戰會議椅 #3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -19.9,
+            "y": 0,
+            "z": -3.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -19.9,
+            "y": 0,
+            "z": -4.82
+          }
+        },
+        {
+          "id": "6F_obj_27",
+          "name": "A 級操作員多螢幕工作椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -12.4,
+            "y": 0,
+            "z": 9.68
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -13.45,
+            "y": 0,
+            "z": 9.6
+          }
+        },
+        {
+          "id": "6F_obj_28",
+          "name": "A 級作戰室觸發器配裝終端",
+          "type": "terminal",
+          "kind": "loadout",
+          "text": "檢視並調整 A 級部隊規格主副手觸發器配置。",
+          "position": {
+            "x": -12,
+            "y": 1.1,
+            "z": -11.4
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -12,
+            "y": 1.1,
+            "z": -11.4
+          }
+        },
+        {
+          "id": "6F_obj_29",
+          "name": "A 級作戰室緊急脫離回收墊（Bailout Mat）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -21.8,
+            "y": 0,
+            "z": 13
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -21.8,
+            "y": 0,
+            "z": 11.4
+          }
+        },
+        {
+          "id": "6F_obj_30",
+          "name": "和室座椅子 #1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.8,
+            "y": 0,
+            "z": -9.49
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -32.8,
+            "y": 0,
+            "z": -10.45
+          }
+        },
+        {
+          "id": "6F_obj_31",
+          "name": "和室座椅子 #2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.8,
+            "y": 0,
+            "z": -6.11
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -32.8,
+            "y": 0,
+            "z": -5.15
+          }
+        },
+        {
+          "id": "6F_obj_32",
+          "name": "和室座椅子 #3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -31.11,
+            "y": 0,
+            "z": -7.8
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -30.15,
+            "y": 0,
+            "z": -7.8
+          }
+        },
+        {
+          "id": "6F_obj_33",
+          "name": "和室座椅子 #4（三輪隊 5 人僅 4 椅彩蛋）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -34.49,
+            "y": 0,
+            "z": -7.8
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -35.45,
+            "y": 0,
+            "z": -7.8
+          }
+        },
+        {
+          "id": "6F_obj_34",
+          "name": "太刀川隊・國近柚宇的遊戲主機＆CRT 電視區",
+          "type": "terminal",
+          "kind": "info",
+          "text": "【A 級第 1 位・太刀川隊作戰室彩蛋】\n操作員國近柚宇在 4.5 疊和室擺滿了各世代遊戲主機與卡帶，太刀川、出水與唯我常在作戰空檔窩在此徹夜對戰。",
+          "position": {
+            "x": -36.2,
+            "y": 1.05,
+            "z": -14.1
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -36.2,
+            "y": 1.05,
+            "z": -14.1
+          }
+        },
+        {
+          "id": "6F_obj_35",
+          "name": "風間隊常備鮮奶冷藏庫（飲品領取）",
+          "type": "terminal",
+          "kind": "drink",
+          "text": "【A 級第 3 位・風間隊彩蛋】冷藏庫內滿滿一排冰鎮鮮奶，為風間蒼也隊長最喜愛的常備飲品。",
+          "position": {
+            "x": -35.8,
+            "y": 1.25,
+            "z": 14
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -35.8,
+            "y": 1.25,
+            "z": 14
+          }
+        },
+        {
+          "id": "6F_obj_36",
+          "name": "A 級茶水間＆加古特製炒飯調理台",
+          "type": "terminal",
+          "kind": "food",
+          "text": "A 級作戰室專屬廚房與茶水間：備有加古隊特製炒飯、風間隊常備冷藏鮮奶與熱茶點心。",
+          "position": {
+            "x": -31.2,
+            "y": 1.1,
+            "z": 14.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -31.2,
+            "y": 1.1,
+            "z": 14.2
+          }
+        },
+        {
+          "id": "6F_obj_37",
+          "name": "茶水間吧檯椅 #1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.2,
+            "y": 0,
+            "z": 4.43
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -32.2,
+            "y": 0,
+            "z": 3.4
+          }
+        },
+        {
+          "id": "6F_obj_38",
+          "name": "茶水間吧檯椅 #2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.2,
+            "y": 0,
+            "z": 7.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -32.2,
+            "y": 0,
+            "z": 8.2
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 22
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 9,
+            "y": 0,
+            "z": -2
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": -9,
+            "y": 0,
+            "z": -2
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "7F",
+      "name": "大型實體射擊訓練場",
+      "subtitle": "白色幾何丘陵靶場 · 12 座下沉射擊位",
+      "glbResourcePath": "Assets/Models/HQ/Floor_7F.glb",
+      "sceneName": "HQ_7F",
+      "spawn": {
+        "x": 0,
+        "y": 1.6,
+        "z": 17.8
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 1.6,
+        "z": 17.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 1.6,
+        "z": 13.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -70,
+      "mapXMax": 70,
+      "mapZMin": -144,
+      "mapZMax": 22,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 14,
+          "zMax": 20.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -68,
+          "xMax": 68,
+          "zMin": 3,
+          "zMax": 16,
+          "label": "高架銀灰觀景廊道",
+          "color": "#7c8b99"
+        },
+        {
+          "xMin": -68,
+          "xMax": 68,
+          "zMin": -6,
+          "zMax": 3,
+          "label": "射擊準備甲板＆終端區",
+          "color": "#5b6c82"
+        },
+        {
+          "xMin": -56,
+          "xMax": 56,
+          "zMin": -13.5,
+          "zMax": -6,
+          "label": "12 座下沉式射擊位",
+          "color": "#2e3a6e"
+        },
+        {
+          "xMin": -68,
+          "xMax": 68,
+          "zMin": -62,
+          "zMax": -14,
+          "label": "白色幾何丘陵靶場（近距 35m）",
+          "color": "#aebbb0"
+        },
+        {
+          "xMin": -68,
+          "xMax": 68,
+          "zMin": -98,
+          "zMax": -62,
+          "label": "白色幾何丘陵靶場（中距 70m）",
+          "color": "#9fb0a4"
+        },
+        {
+          "xMin": -68,
+          "xMax": 68,
+          "zMin": -142,
+          "zMax": -98,
+          "label": "白色幾何丘陵靶場（遠距 105m）",
+          "color": "#8ea396"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "7F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 3.1,
+            "z": 16
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 3.1,
+            "z": 16
+          }
+        },
+        {
+          "id": "7F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 2.95,
+            "z": 17.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 2.95,
+            "z": 17.5
+          }
+        },
+        {
+          "id": "7F_obj_2",
+          "name": "BORDER 主電梯控制（目前 7F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 2.95,
+            "z": 15.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 2.95,
+            "z": 15.68
+          }
+        },
+        {
+          "id": "7F_obj_3",
+          "name": "觀景廊道座椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 24,
+            "y": 1.6,
+            "z": 14.22
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 24,
+            "y": 1.6,
+            "z": 13
+          }
+        },
+        {
+          "id": "7F_obj_4",
+          "name": "觀景廊道座椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 16,
+            "y": 1.6,
+            "z": 14.22
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 16,
+            "y": 1.6,
+            "z": 13
+          }
+        },
+        {
+          "id": "7F_obj_5",
+          "name": "觀景廊道座椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -16,
+            "y": 1.6,
+            "z": 14.22
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -16,
+            "y": 1.6,
+            "z": 13
+          }
+        },
+        {
+          "id": "7F_obj_6",
+          "name": "觀景廊道座椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -24,
+            "y": 1.6,
+            "z": 14.22
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -24,
+            "y": 1.6,
+            "z": 13
+          }
+        },
+        {
+          "id": "7F_obj_7",
+          "name": "射擊靶位控制與計分終端",
+          "type": "terminal",
+          "kind": "range",
+          "text": "7F 大型實體射擊訓練場靶位控制系統：重置 12 組白色丘陵靶位並檢視紀錄。",
+          "position": {
+            "x": 14,
+            "y": 1.1,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 14,
+            "y": 1.1,
+            "z": -2
+          }
+        },
+        {
+          "id": "7F_obj_8",
+          "name": "裝備櫃／自由配裝終端",
+          "type": "terminal",
+          "kind": "loadout",
+          "text": "7F 訓練場裝備配裝終端：切換閃電、白鷺、朱鷺等狙擊與射擊觸發器配置。",
+          "position": {
+            "x": -14,
+            "y": 1.1,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -14,
+            "y": 1.1,
+            "z": -2
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 1.6,
+            "z": 16
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "8F",
+      "name": "入隊典禮大講堂＆記者會見場",
+      "subtitle": "蜂蜜木質大講堂＆五角隊旗舞台 · 廣報部木百葉記者會見場",
+      "glbResourcePath": "Assets/Models/HQ/Floor_8F.glb",
+      "sceneName": "HQ_8F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 25.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -41,
+      "mapXMax": 17,
+      "mapZMin": -30,
+      "mapZMax": 30,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 22,
+          "zMax": 28.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -15,
+          "xMax": 15,
+          "zMin": 14,
+          "zMax": 24,
+          "label": "典禮玄關大廳",
+          "color": "#5a6b75"
+        },
+        {
+          "xMin": -15,
+          "xMax": 15,
+          "zMin": -17,
+          "zMax": 14,
+          "label": "入隊典禮大講堂",
+          "color": "#a67b44"
+        },
+        {
+          "xMin": -15,
+          "xMax": 15,
+          "zMin": -28,
+          "zMax": -17,
+          "label": "典禮主舞台",
+          "color": "#7a2532"
+        },
+        {
+          "xMin": -39,
+          "xMax": -15,
+          "zMin": -5,
+          "zMax": 21,
+          "label": "廣報部記者會見場",
+          "color": "#6e4c35"
+        },
+        {
+          "xMin": -39,
+          "xMax": -15,
+          "zMin": -14,
+          "zMax": -5,
+          "label": "廣報部後台接待區",
+          "color": "#596b64"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "8F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          }
+        },
+        {
+          "id": "8F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          }
+        },
+        {
+          "id": "8F_obj_2",
+          "name": "BORDER 主電梯控制（目前 8F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          }
+        },
+        {
+          "id": "8F_obj_3",
+          "name": "新進隊員入隊報到終端（C級登錄處）",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【BORDER 入隊典禮報到櫃檯】\n歡迎來到 BORDER 總部 8F 入隊典禮大講堂！\n・新進 C 級訓練生請確認隊員編號、領取訓練用觸發器並依序由中央走道入座。\n・典禮流程：城戶司令致詞 → 忍田本部長訓示 → 三離子適性登錄與分發說明。",
+          "position": {
+            "x": 7.6,
+            "y": 1.1,
+            "z": 18.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.6,
+            "y": 1.1,
+            "z": 18.6
+          }
+        },
+        {
+          "id": "8F_obj_4",
+          "name": "廣報部記者會見場自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -15.16,
+            "y": 1.5,
+            "z": 16.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -15.16,
+            "y": 1.5,
+            "z": 16.5
+          }
+        },
+        {
+          "id": "8F_obj_5",
+          "name": "入隊典禮演講台（城戶司令＆忍田本部長致詞）",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【BORDER 入隊典禮主講台】\n城戶正宗司令訓示：\n「諸位自今日起正式成為防衛機關 BORDER 的一員。守護三門市的和平與市民性命，不允許任何猶豫與退縮——以絕對的實力面對來自近界的威脅。」\n\n忍田真史本部長致詞：\n「請牢記身邊的戰友與身上的觸發器。由 C 級訓練開始累積經驗，期待各位在各部隊發光發熱。」",
+          "position": {
+            "x": 0,
+            "y": 2.46,
+            "z": -20.55
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 2.46,
+            "z": -20.55
+          }
+        },
+        {
+          "id": "8F_obj_6",
+          "name": "入隊典禮觀眾席（第 1 排・西側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.4,
+            "y": 0,
+            "z": -7.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.4,
+            "y": 0,
+            "z": -8.15
+          }
+        },
+        {
+          "id": "8F_obj_7",
+          "name": "入隊典禮觀眾席（第 1 排・西側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 4.5,
+            "y": 0,
+            "z": -7.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.5,
+            "y": 0,
+            "z": -8.15
+          }
+        },
+        {
+          "id": "8F_obj_8",
+          "name": "入隊典禮觀眾席（第 1 排・東側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -4.5,
+            "y": 0,
+            "z": -7.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.5,
+            "y": 0,
+            "z": -8.15
+          }
+        },
+        {
+          "id": "8F_obj_9",
+          "name": "入隊典禮觀眾席（第 1 排・東側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7.4,
+            "y": 0,
+            "z": -7.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.4,
+            "y": 0,
+            "z": -8.15
+          }
+        },
+        {
+          "id": "8F_obj_10",
+          "name": "入隊典禮觀眾席（第 2 排・西側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.4,
+            "y": 0,
+            "z": -4.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.4,
+            "y": 0,
+            "z": -5.15
+          }
+        },
+        {
+          "id": "8F_obj_11",
+          "name": "入隊典禮觀眾席（第 2 排・西側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 4.5,
+            "y": 0,
+            "z": -4.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.5,
+            "y": 0,
+            "z": -5.15
+          }
+        },
+        {
+          "id": "8F_obj_12",
+          "name": "入隊典禮觀眾席（第 2 排・東側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -4.5,
+            "y": 0,
+            "z": -4.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.5,
+            "y": 0,
+            "z": -5.15
+          }
+        },
+        {
+          "id": "8F_obj_13",
+          "name": "入隊典禮觀眾席（第 2 排・東側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7.4,
+            "y": 0,
+            "z": -4.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.4,
+            "y": 0,
+            "z": -5.15
+          }
+        },
+        {
+          "id": "8F_obj_14",
+          "name": "入隊典禮觀眾席（第 3 排・西側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.4,
+            "y": 0,
+            "z": -1.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.4,
+            "y": 0,
+            "z": -2.15
+          }
+        },
+        {
+          "id": "8F_obj_15",
+          "name": "入隊典禮觀眾席（第 3 排・西側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 4.5,
+            "y": 0,
+            "z": -1.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.5,
+            "y": 0,
+            "z": -2.15
+          }
+        },
+        {
+          "id": "8F_obj_16",
+          "name": "入隊典禮觀眾席（第 3 排・東側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -4.5,
+            "y": 0,
+            "z": -1.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.5,
+            "y": 0,
+            "z": -2.15
+          }
+        },
+        {
+          "id": "8F_obj_17",
+          "name": "入隊典禮觀眾席（第 3 排・東側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7.4,
+            "y": 0,
+            "z": -1.08
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.4,
+            "y": 0,
+            "z": -2.15
+          }
+        },
+        {
+          "id": "8F_obj_18",
+          "name": "入隊典禮觀眾席（第 4 排・西側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.4,
+            "y": 0,
+            "z": 1.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.4,
+            "y": 0,
+            "z": 0.85
+          }
+        },
+        {
+          "id": "8F_obj_19",
+          "name": "入隊典禮觀眾席（第 4 排・西側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 4.5,
+            "y": 0,
+            "z": 1.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.5,
+            "y": 0,
+            "z": 0.85
+          }
+        },
+        {
+          "id": "8F_obj_20",
+          "name": "入隊典禮觀眾席（第 4 排・東側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -4.5,
+            "y": 0,
+            "z": 1.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.5,
+            "y": 0,
+            "z": 0.85
+          }
+        },
+        {
+          "id": "8F_obj_21",
+          "name": "入隊典禮觀眾席（第 4 排・東側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7.4,
+            "y": 0,
+            "z": 1.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.4,
+            "y": 0,
+            "z": 0.85
+          }
+        },
+        {
+          "id": "8F_obj_22",
+          "name": "入隊典禮觀眾席（第 5 排・西側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.4,
+            "y": 0,
+            "z": 4.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.4,
+            "y": 0,
+            "z": 3.85
+          }
+        },
+        {
+          "id": "8F_obj_23",
+          "name": "入隊典禮觀眾席（第 5 排・西側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 4.5,
+            "y": 0,
+            "z": 4.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.5,
+            "y": 0,
+            "z": 3.85
+          }
+        },
+        {
+          "id": "8F_obj_24",
+          "name": "入隊典禮觀眾席（第 5 排・東側 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -4.5,
+            "y": 0,
+            "z": 4.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.5,
+            "y": 0,
+            "z": 3.85
+          }
+        },
+        {
+          "id": "8F_obj_25",
+          "name": "入隊典禮觀眾席（第 5 排・東側 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7.4,
+            "y": 0,
+            "z": 4.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.4,
+            "y": 0,
+            "z": 3.85
+          }
+        },
+        {
+          "id": "8F_obj_26",
+          "name": "大講堂舞台燈光與典禮總控台",
+          "type": "terminal",
+          "kind": "guide",
+          "text": "控制 8F 入隊典禮大講堂主舞台聚光燈、深紅電動布幕、音響系統與樓層導覽。",
+          "position": {
+            "x": 10.2,
+            "y": 1.1,
+            "z": 10.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 10.2,
+            "y": 1.1,
+            "z": 10.6
+          }
+        },
+        {
+          "id": "8F_obj_27",
+          "name": "廣報部記者會見主講台（四麥克風發布席）",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【BORDER 廣報部緊急記者會見】\n根付榮藏 廣報對策室長開場：\n「感謝各位媒體代表蒞臨 BORDER 本部記者會見場。針對日前阿夫特克拉托爾大規模侵攻之市街防衛與市民避難狀況，以下由城戶司令與忍田本部長向社會大眾說明。」\n\n城戶正宗 司令答詢：\n「本次作戰已成功擊退敵軍主力並確保門誘導核心安全。關於三雲修隊員之表現與後續奪還遠征計畫，廣報部將依規定期發布正式公報。」",
+          "position": {
+            "x": -21.6,
+            "y": 1.36,
+            "z": 1.9
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -21.6,
+            "y": 1.36,
+            "z": 1.9
+          }
+        },
+        {
+          "id": "8F_obj_28",
+          "name": "記者會見上層部席（忍田 真史・BORDER 本部長）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -26,
+            "y": 0.16,
+            "z": -1.47
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -26,
+            "y": 0.16,
+            "z": -2.7
+          }
+        },
+        {
+          "id": "8F_obj_29",
+          "name": "記者會見上層部席（城戶 正宗・BORDER 司令）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -28.8,
+            "y": 0.16,
+            "z": -1.47
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -28.8,
+            "y": 0.16,
+            "z": -2.7
+          }
+        },
+        {
+          "id": "8F_obj_30",
+          "name": "記者會見上層部席（根付 榮藏・廣報對策室長）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -31.6,
+            "y": 0.16,
+            "z": -1.47
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -31.6,
+            "y": 0.16,
+            "z": -2.7
+          }
+        },
+        {
+          "id": "8F_obj_31",
+          "name": "媒體記者座席（第 1 排 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.4,
+            "y": 0,
+            "z": 5.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.4,
+            "y": 0,
+            "z": 4.95
+          }
+        },
+        {
+          "id": "8F_obj_32",
+          "name": "媒體記者座席（第 1 排 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -23.8,
+            "y": 0,
+            "z": 5.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -23.8,
+            "y": 0,
+            "z": 4.95
+          }
+        },
+        {
+          "id": "8F_obj_33",
+          "name": "媒體記者座席（第 1 排 #3）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -30.2,
+            "y": 0,
+            "z": 5.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -30.2,
+            "y": 0,
+            "z": 4.95
+          }
+        },
+        {
+          "id": "8F_obj_34",
+          "name": "媒體記者座席（第 1 排 #4）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -33.6,
+            "y": 0,
+            "z": 5.92
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -33.6,
+            "y": 0,
+            "z": 4.95
+          }
+        },
+        {
+          "id": "8F_obj_35",
+          "name": "媒體記者座席（第 2 排 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.4,
+            "y": 0,
+            "z": 8.52
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.4,
+            "y": 0,
+            "z": 7.55
+          }
+        },
+        {
+          "id": "8F_obj_36",
+          "name": "媒體記者座席（第 2 排 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -23.8,
+            "y": 0,
+            "z": 8.52
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -23.8,
+            "y": 0,
+            "z": 7.55
+          }
+        },
+        {
+          "id": "8F_obj_37",
+          "name": "媒體記者座席（第 2 排 #3）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -30.2,
+            "y": 0,
+            "z": 8.52
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -30.2,
+            "y": 0,
+            "z": 7.55
+          }
+        },
+        {
+          "id": "8F_obj_38",
+          "name": "媒體記者座席（第 2 排 #4）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -33.6,
+            "y": 0,
+            "z": 8.52
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -33.6,
+            "y": 0,
+            "z": 7.55
+          }
+        },
+        {
+          "id": "8F_obj_39",
+          "name": "媒體記者座席（第 3 排 #1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.4,
+            "y": 0,
+            "z": 11.12
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.4,
+            "y": 0,
+            "z": 10.15
+          }
+        },
+        {
+          "id": "8F_obj_40",
+          "name": "媒體記者座席（第 3 排 #2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -23.8,
+            "y": 0,
+            "z": 11.12
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -23.8,
+            "y": 0,
+            "z": 10.15
+          }
+        },
+        {
+          "id": "8F_obj_41",
+          "name": "媒體記者座席（第 3 排 #3）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -30.2,
+            "y": 0,
+            "z": 11.12
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -30.2,
+            "y": 0,
+            "z": 10.15
+          }
+        },
+        {
+          "id": "8F_obj_42",
+          "name": "媒體記者座席（第 3 排 #4）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -33.6,
+            "y": 0,
+            "z": 11.12
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -33.6,
+            "y": 0,
+            "z": 10.15
+          }
+        },
+        {
+          "id": "8F_obj_43",
+          "name": "廣報部後台茶水補給吧（記者與長官休憩飲品）",
+          "type": "terminal",
+          "kind": "drink",
+          "text": "提供礦泉水、熱綠茶與現沖罐裝咖啡供記者會見貴賓及廣報人員自由取用。",
+          "position": {
+            "x": -17.25,
+            "y": 1.1,
+            "z": -9.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -17.25,
+            "y": 1.1,
+            "z": -9.5
+          }
+        },
+        {
+          "id": "8F_obj_44",
+          "name": "廣報部新聞公報與機密卷宗終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【BORDER 廣報對策室・新聞卷宗系統】\n・檔案 #PR-042：大規模侵攻後記者會見標準答詢稿（城戶司令核定）\n・檔案 #PR-048：近界民襲擊公眾避難宣導簡報與媒體管控準則\n・檔案 #PR-055：入隊典禮媒體採訪通行證與攝影機位配置圖",
+          "position": {
+            "x": -31.6,
+            "y": 1.1,
+            "z": -11.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -31.6,
+            "y": 1.1,
+            "z": -11.6
+          }
+        },
+        {
+          "id": "8F_obj_45",
+          "name": "廣報部後台貴賓接待椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -22.6,
+            "y": 0,
+            "z": -7.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -22.6,
+            "y": 0,
+            "z": -8.65
+          }
+        },
+        {
+          "id": "8F_obj_46",
+          "name": "廣報部後台貴賓接待椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -25.4,
+            "y": 0,
+            "z": -7.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -25.4,
+            "y": 0,
+            "z": -8.65
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 24
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": -15.16,
+            "y": 0,
+            "z": 16.5
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "12F",
+      "name": "觸發器開發室＆近界民訊問室",
+      "subtitle": "觸發器研發檢驗台＆黃綠隔間 · 近界民高背訊問室＆單面鏡觀察室",
+      "glbResourcePath": "Assets/Models/HQ/Floor_12F.glb",
+      "sceneName": "HQ_12F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 19.6
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 23.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 19.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -43.5,
+      "mapXMax": 28.5,
+      "mapZMin": -20,
+      "mapZMax": 28,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 20,
+          "zMax": 26.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -7.5,
+          "xMax": 7.5,
+          "zMin": -18,
+          "zMax": 22,
+          "label": "12F 研發訊問走廊",
+          "color": "#2f4b5e"
+        },
+        {
+          "xMin": -41.5,
+          "xMax": -7.5,
+          "zMin": -17.5,
+          "zMax": 19.5,
+          "label": "觸發器研究開發室",
+          "color": "#4b7385"
+        },
+        {
+          "xMin": -41,
+          "xMax": -27.5,
+          "zMin": 4.5,
+          "zMax": 19,
+          "label": "黃綠背光研究隔間",
+          "color": "#7b9938"
+        },
+        {
+          "xMin": 7.5,
+          "xMax": 26.5,
+          "zMin": -15.5,
+          "zMax": 2.5,
+          "label": "近界民訊問室",
+          "color": "#5a665e"
+        },
+        {
+          "xMin": 7.5,
+          "xMax": 26.5,
+          "zMin": 2.5,
+          "zMax": 16.5,
+          "label": "單面鏡觀察記錄室",
+          "color": "#2c4452"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "12F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 22
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 22
+          }
+        },
+        {
+          "id": "12F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 23.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 23.5
+          }
+        },
+        {
+          "id": "12F_obj_2",
+          "name": "BORDER 主電梯控制（目前 12F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 21.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 21.68
+          }
+        },
+        {
+          "id": "12F_obj_3",
+          "name": "12F 研發訊問區導覽終端",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "查閱 12F 觸發器研究開發室、黃綠背光研究隔間與近界民訊問設施配置。",
+          "position": {
+            "x": 0,
+            "y": 1.52,
+            "z": -15.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.52,
+            "z": -15.6
+          }
+        },
+        {
+          "id": "12F_obj_4",
+          "name": "觸發器研究開發室自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7.5,
+            "y": 1.5,
+            "z": 1
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7.5,
+            "y": 1.5,
+            "z": 1
+          }
+        },
+        {
+          "id": "12F_obj_5",
+          "name": "近界民訊問室裝甲自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.5,
+            "y": 1.5,
+            "z": -6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.5,
+            "y": 1.5,
+            "z": -6
+          }
+        },
+        {
+          "id": "12F_obj_6",
+          "name": "單面鏡觀察記錄室自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7.5,
+            "y": 1.5,
+            "z": 9
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7.5,
+            "y": 1.5,
+            "z": 9
+          }
+        },
+        {
+          "id": "12F_obj_7",
+          "name": "艾涅多拉德／原型觸發器解析終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【12F 觸發器研究開發室 · 專案紀錄】\n1. 艾涅多拉德（Enedrad）拉德記憶核心：持續監測穩定度與阿夫特克拉特爾情報萃取進度。\n2. 原型觸發器傳導實驗：檢驗三離子輸出損耗、副觸發器並行切換延遲與新式護盾微調。\n3. 迷你雷普利卡遙測單體：解析遠征航道紀錄與近界各國軌道干擾參數。",
+          "position": {
+            "x": -16.2,
+            "y": 1.52,
+            "z": 4.4
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -16.2,
+            "y": 1.52,
+            "z": 4.4
+          }
+        },
+        {
+          "id": "12F_obj_8",
+          "name": "觸發器配裝校正台",
+          "type": "terminal",
+          "kind": "loadout",
+          "text": "連接 BORDER 研發部校正核心，即時調整主手與副手觸發器配置。",
+          "position": {
+            "x": -16.2,
+            "y": 1.52,
+            "z": -2.4
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -16.2,
+            "y": 1.52,
+            "z": -2.4
+          }
+        },
+        {
+          "id": "12F_obj_9",
+          "name": "黑觸發器研究解析終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【機密等級 A · 黑觸發器研究檔案】\n・風刃（Fujin）：高適性者多選型斬擊黑觸發器，已納入總部機動戰力常備管理。\n・遊真之黑觸發器：具多重印記合成機制，三離子輸出結構異於 BORDER 現行規格。\n・敵性黑觸發器對策：彙整奧爾加農、阿勒克托爾等近界高威脅構造反制數據。",
+          "position": {
+            "x": -36.2,
+            "y": 1.52,
+            "z": -12.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -36.2,
+            "y": 1.52,
+            "z": -12.6
+          }
+        },
+        {
+          "id": "12F_obj_10",
+          "name": "研發工程師席 #1-1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -12.9,
+            "y": 0,
+            "z": -8.93
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -12.9,
+            "y": 0,
+            "z": -7.75
+          }
+        },
+        {
+          "id": "12F_obj_11",
+          "name": "研發工程師席 #1-2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -15.5,
+            "y": 0,
+            "z": -8.93
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -15.5,
+            "y": 0,
+            "z": -7.75
+          }
+        },
+        {
+          "id": "12F_obj_12",
+          "name": "研發工程師席 #2-1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -21.9,
+            "y": 0,
+            "z": -8.93
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -21.9,
+            "y": 0,
+            "z": -7.75
+          }
+        },
+        {
+          "id": "12F_obj_13",
+          "name": "研發工程師席 #2-2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -24.5,
+            "y": 0,
+            "z": -8.93
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -24.5,
+            "y": 0,
+            "z": -7.75
+          }
+        },
+        {
+          "id": "12F_obj_14",
+          "name": "原型觸發器全息測試控台",
+          "type": "terminal",
+          "kind": "hologram",
+          "text": "切換原型觸發器三離子構造全息測試投影（支援核心共振模擬）。",
+          "position": {
+            "x": -30.4,
+            "y": 1.52,
+            "z": 11.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -30.4,
+            "y": 1.52,
+            "z": 11.2
+          }
+        },
+        {
+          "id": "12F_obj_15",
+          "name": "研究隔間診斷席 #1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -33.2,
+            "y": 0,
+            "z": 16.13
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -33.2,
+            "y": 0,
+            "z": 14.95
+          }
+        },
+        {
+          "id": "12F_obj_16",
+          "name": "研究隔間診斷席 #2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -35.2,
+            "y": 0,
+            "z": 16.13
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -35.2,
+            "y": 0,
+            "z": 14.95
+          }
+        },
+        {
+          "id": "12F_obj_17",
+          "name": "近界民高背訊問椅（修斯訊問席）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 19.19,
+            "y": 0,
+            "z": -6
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": 19.25,
+            "y": 0,
+            "z": -4.55
+          }
+        },
+        {
+          "id": "12F_obj_18",
+          "name": "訊問官座席 #1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 14.83,
+            "y": 0,
+            "z": -6.95
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 13.65,
+            "y": 0,
+            "z": -6.95
+          }
+        },
+        {
+          "id": "12F_obj_19",
+          "name": "訊問官座席 #2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 14.83,
+            "y": 0,
+            "z": -5.05
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 13.65,
+            "y": 0,
+            "z": -5.05
+          }
+        },
+        {
+          "id": "12F_obj_20",
+          "name": "近界民訊問檔案與供述紀錄終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【BORDER 保安局 · 近界民訊問紀錄 12-W1】\n・對象編號：N-04（阿夫特克拉特爾殘留近界民「修斯」）\n・訊問重點：阿夫特克拉特爾主力觸發器情報、遠征艦隊配置與近界民三離子結構。\n・安全協議：本室配備防彈裝甲壁板、三離子抑制栓與南側單面鏡即時錄音監控。",
+          "position": {
+            "x": 12.6,
+            "y": 1.52,
+            "z": -14.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 12.6,
+            "y": 1.52,
+            "z": -14.2
+          }
+        },
+        {
+          "id": "12F_obj_21",
+          "name": "單面鏡觀察記錄席 #1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 19.6,
+            "y": 0,
+            "z": 6.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 19.6,
+            "y": 0,
+            "z": 7.4
+          }
+        },
+        {
+          "id": "12F_obj_22",
+          "name": "單面鏡觀察記錄席 #2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 17,
+            "y": 0,
+            "z": 6.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 17,
+            "y": 0,
+            "z": 7.4
+          }
+        },
+        {
+          "id": "12F_obj_23",
+          "name": "單面鏡觀察記錄席 #3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 14.4,
+            "y": 0,
+            "z": 6.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 14.4,
+            "y": 0,
+            "z": 7.4
+          }
+        },
+        {
+          "id": "12F_obj_24",
+          "name": "觀察室錄音與聲紋監控紀錄終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【12-W2 單面鏡觀察記錄室 · 監控紀錄】\n・單面防彈隔音鏡：北側主訊問室無法透視本室，內部保持低照度冷光照明。\n・聲紋壓力分析：即時記錄訊問對話波形、心率變化與三離子波動異常點。\n・同步歸檔：所有錄音與影像檔案均加密上傳至 57F 司令本部保安資料庫。",
+          "position": {
+            "x": 12.2,
+            "y": 1.52,
+            "z": 15
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 12.2,
+            "y": 1.52,
+            "z": 15
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 22
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": -7.5,
+            "y": 0,
+            "z": 1
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 7.5,
+            "y": 0,
+            "z": -6
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 7.5,
+            "y": 0,
+            "z": 9
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "15F",
+      "name": "遠征選拔閉鎖試驗艙＆監控廳",
+      "subtitle": "閉鎖環境試驗艙（五人工作廳／膠囊床／廚房／水回）· A 級 11 畫面監控大廳",
+      "glbResourcePath": "Assets/Models/HQ/Floor_15F.glb",
+      "sceneName": "HQ_15F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 25.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -43,
+      "mapXMax": 58,
+      "mapZMin": -10,
+      "mapZMax": 30,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 22,
+          "zMax": 28.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -7,
+          "xMax": 7,
+          "zMin": 8,
+          "zMax": 24,
+          "label": "15F 電梯前廳",
+          "color": "#3b6478"
+        },
+        {
+          "xMin": 7,
+          "xMax": 16,
+          "zMin": 14.3,
+          "zMax": 17.7,
+          "label": "試驗艙入口走廊",
+          "color": "#4f7a7a"
+        },
+        {
+          "xMin": 16,
+          "xMax": 26,
+          "zMin": 7.5,
+          "zMax": 14.3,
+          "label": "試驗艙單人房",
+          "color": "#58827a"
+        },
+        {
+          "xMin": 16,
+          "xMax": 26,
+          "zMin": 17.7,
+          "zMax": 25,
+          "label": "試驗艙雙人房",
+          "color": "#58827a"
+        },
+        {
+          "xMin": 26,
+          "xMax": 37,
+          "zMin": 7.5,
+          "zMax": 25,
+          "label": "水回區（廁所／淋浴／更衣）",
+          "color": "#3e7a94"
+        },
+        {
+          "xMin": 37,
+          "xMax": 56,
+          "zMin": 5,
+          "zMax": 26,
+          "label": "主工作廳（仕事部屋＆膠囊床）",
+          "color": "#4f8f82"
+        },
+        {
+          "xMin": 42,
+          "xMax": 56,
+          "zMin": -8,
+          "zMax": 5,
+          "label": "試驗艙廚房",
+          "color": "#6e8c78"
+        },
+        {
+          "xMin": 37,
+          "xMax": 42,
+          "zMin": -8,
+          "zMax": 5,
+          "label": "食糧庫",
+          "color": "#7a7d5c"
+        },
+        {
+          "xMin": -41,
+          "xMax": -7,
+          "zMin": -4,
+          "zMax": 24,
+          "label": "A級審核官監控大廳",
+          "color": "#1e354d"
+        },
+        {
+          "xMin": -36,
+          "xMax": -12,
+          "zMin": 17.5,
+          "zMax": 23.5,
+          "label": "A級審核官討論沙發區",
+          "color": "#29455e"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "15F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          }
+        },
+        {
+          "id": "15F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          }
+        },
+        {
+          "id": "15F_obj_2",
+          "name": "BORDER 主電梯控制（目前 15F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          }
+        },
+        {
+          "id": "15F_obj_3",
+          "name": "閉鎖環境試驗艙 MODULE 07 氣密滑門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 7,
+            "y": 1.5,
+            "z": 16
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 7,
+            "y": 1.5,
+            "z": 16
+          }
+        },
+        {
+          "id": "15F_obj_4",
+          "name": "A級審核官監控大廳自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -7,
+            "y": 1.5,
+            "z": 16
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -7,
+            "y": 1.5,
+            "z": 16
+          }
+        },
+        {
+          "id": "15F_obj_5",
+          "name": "15F 遠征選拔試驗導覽終端",
+          "type": "terminal",
+          "kind": "info",
+          "text": "【遠征選拔試驗・第一階段（閉鎖環境試驗）】\n西側為模擬遠征艇居住空間之標準試驗艙（MODULE 07），內含入口封閉室、單人／雙人寢室、附殘水量儀表之水回區、無一般插座之五人主工作廳、內嵌膠囊床、掌紋三離子充能柱與廚房食糧庫；東側為 A 級隊員與上層部專用之 11 番隊同步監控審核大廳。",
+          "position": {
+            "x": 4.3,
+            "y": 1.1,
+            "z": 9.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 4.3,
+            "y": 1.1,
+            "z": 9.2
+          }
+        },
+        {
+          "id": "15F_obj_6",
+          "name": "BORDER 總部設施導覽",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "查閱 BORDER 總部全樓層電梯與處室位置。",
+          "position": {
+            "x": -4.3,
+            "y": 1.1,
+            "z": 9.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -4.3,
+            "y": 1.1,
+            "z": 9.2
+          }
+        },
+        {
+          "id": "15F_obj_7",
+          "name": "操作員專用夜間報告個室（21:00 解鎖）",
+          "type": "terminal",
+          "kind": "info",
+          "text": "目前為上鎖狀態（僅每日 21:00 針對操作員解鎖）。透過霧面玻璃可見內部配有三離子供電筆記型電腦，以及操作員專用的獨立衛浴與夜間回報空間。",
+          "position": {
+            "x": 11.5,
+            "y": 1.35,
+            "z": 17.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 11.5,
+            "y": 1.35,
+            "z": 17.2
+          }
+        },
+        {
+          "id": "15F_obj_8",
+          "name": "後勤機密檢修室（封閉）",
+          "type": "terminal",
+          "kind": "info",
+          "text": "閉鎖環境試驗艙外圍檢修與評審攝影維護通道，試驗期間全面封閉上鎖。",
+          "position": {
+            "x": 11.5,
+            "y": 1.35,
+            "z": 14.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 11.5,
+            "y": 1.35,
+            "z": 14.8
+          }
+        },
+        {
+          "id": "15F_obj_9",
+          "name": "單人房標準床鋪（休息）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 23.5,
+            "y": 0,
+            "z": 9.2
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": 23.5,
+            "y": 0,
+            "z": 10.75
+          }
+        },
+        {
+          "id": "15F_obj_10",
+          "name": "雙人房西側床鋪（休息）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 24.3,
+            "y": 0,
+            "z": 22.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 22.9,
+            "y": 0,
+            "z": 22.8
+          }
+        },
+        {
+          "id": "15F_obj_11",
+          "name": "雙人房東側床鋪（休息）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 17.7,
+            "y": 0,
+            "z": 22.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 19.1,
+            "y": 0,
+            "z": 22.8
+          }
+        },
+        {
+          "id": "15F_obj_12",
+          "name": "掌紋三離子充能面板＆設備三離子殘量條",
+          "type": "terminal",
+          "kind": "info",
+          "text": "【閉鎖環境試驗艙・三離子供給系統】\n目前設備三離子殘量：78.4%。全艙不設一般交流電源插座，5 台筆記型電腦、通訊終端立座、空調照明、水回與廚具皆需隊員以掌紋向此充能柱注入三離子（僅獨立供電電冰箱例外）。\n警告：殘量歸零將即刻觸發警報並切斷全艙電力與供水！",
+          "position": {
+            "x": 45.35,
+            "y": 1.35,
+            "z": 15.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 45.35,
+            "y": 1.35,
+            "z": 15.5
+          }
+        },
+        {
+          "id": "15F_obj_13",
+          "name": "個人作業席 #1（三離子筆電＆通訊充電座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 53.93,
+            "y": 0,
+            "z": 9.8
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 52.9,
+            "y": 0,
+            "z": 9.8
+          }
+        },
+        {
+          "id": "15F_obj_14",
+          "name": "個人作業席 #2（三離子筆電＆通訊充電座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 53.93,
+            "y": 0,
+            "z": 15.5
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 52.9,
+            "y": 0,
+            "z": 15.5
+          }
+        },
+        {
+          "id": "15F_obj_15",
+          "name": "個人作業席 #3（三離子筆電＆通訊充電座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 53.93,
+            "y": 0,
+            "z": 21.2
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 52.9,
+            "y": 0,
+            "z": 21.2
+          }
+        },
+        {
+          "id": "15F_obj_16",
+          "name": "個人作業席 #4（三離子筆電＆通訊充電座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 49.2,
+            "y": 0,
+            "z": 23.93
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 49.2,
+            "y": 0,
+            "z": 22.9
+          }
+        },
+        {
+          "id": "15F_obj_17",
+          "name": "個人作業席 #5（三離子筆電＆通訊充電座）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 43.4,
+            "y": 0,
+            "z": 23.93
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 43.4,
+            "y": 0,
+            "z": 22.9
+          }
+        },
+        {
+          "id": "15F_obj_18",
+          "name": "膠囊床（遠征艇艙鋪模擬·7日必睡1晚）",
+          "type": "bed",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 38,
+            "y": 0,
+            "z": 21.5
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 39.4,
+            "y": 0,
+            "z": 21.5
+          }
+        },
+        {
+          "id": "15F_obj_19",
+          "name": "試驗艙廚房＆食糧調理台（獨立供電冰箱／定量出料）",
+          "type": "terminal",
+          "kind": "food",
+          "text": "使用三離子廚具與麵粉／砂糖／鹽旋鈕定量出料機調理配給餐點；大型電冰箱採獨立電源以保存生鮮食材。",
+          "position": {
+            "x": 45.2,
+            "y": 1.1,
+            "z": -4.4
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 45.2,
+            "y": 1.1,
+            "z": -4.4
+          }
+        },
+        {
+          "id": "15F_obj_20",
+          "name": "A級審核席（太刀川隊・太刀川）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -14.367,
+            "y": 0,
+            "z": 3.77
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -14.367,
+            "y": 0,
+            "z": 4.8
+          }
+        },
+        {
+          "id": "15F_obj_21",
+          "name": "A級審核席（太刀川隊・出水）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -17.3,
+            "y": 0,
+            "z": 3.77
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -17.3,
+            "y": 0,
+            "z": 4.8
+          }
+        },
+        {
+          "id": "15F_obj_22",
+          "name": "A級審核席（風間隊・風間）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.233,
+            "y": 0,
+            "z": 3.77
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.233,
+            "y": 0,
+            "z": 4.8
+          }
+        },
+        {
+          "id": "15F_obj_23",
+          "name": "A級審核席（冬島隊・當真）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -27.767,
+            "y": 0,
+            "z": 3.77
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -27.767,
+            "y": 0,
+            "z": 4.8
+          }
+        },
+        {
+          "id": "15F_obj_24",
+          "name": "A級審核席（嵐山隊・嵐山）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -30.7,
+            "y": 0,
+            "z": 3.77
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -30.7,
+            "y": 0,
+            "z": 4.8
+          }
+        },
+        {
+          "id": "15F_obj_25",
+          "name": "A級審核席（嵐山隊・木虎）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -33.633,
+            "y": 0,
+            "z": 3.77
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -33.633,
+            "y": 0,
+            "z": 4.8
+          }
+        },
+        {
+          "id": "15F_obj_26",
+          "name": "A級審核席（三輪隊・三輪）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -14.367,
+            "y": 0.72,
+            "z": 8.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -14.367,
+            "y": 0.72,
+            "z": 9.5
+          }
+        },
+        {
+          "id": "15F_obj_27",
+          "name": "A級審核席（三輪隊・米屋）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -17.3,
+            "y": 0.72,
+            "z": 8.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -17.3,
+            "y": 0.72,
+            "z": 9.5
+          }
+        },
+        {
+          "id": "15F_obj_28",
+          "name": "A級審核席（加古隊・加古）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -20.233,
+            "y": 0.72,
+            "z": 8.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -20.233,
+            "y": 0.72,
+            "z": 9.5
+          }
+        },
+        {
+          "id": "15F_obj_29",
+          "name": "A級審核席（草壁隊・綠川）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -27.767,
+            "y": 0.72,
+            "z": 8.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -27.767,
+            "y": 0.72,
+            "z": 9.5
+          }
+        },
+        {
+          "id": "15F_obj_30",
+          "name": "A級審核席（草壁隊・佐伯）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -30.7,
+            "y": 0.72,
+            "z": 8.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -30.7,
+            "y": 0.72,
+            "z": 9.5
+          }
+        },
+        {
+          "id": "15F_obj_31",
+          "name": "A級審核席（片桐隊・片桐）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -33.633,
+            "y": 0.72,
+            "z": 8.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -33.633,
+            "y": 0.72,
+            "z": 9.5
+          }
+        },
+        {
+          "id": "15F_obj_32",
+          "name": "A級審核席（上層部・忍田本部長）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -15.1,
+            "y": 1.44,
+            "z": 12.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -15.1,
+            "y": 1.44,
+            "z": 13.5
+          }
+        },
+        {
+          "id": "15F_obj_33",
+          "name": "A級審核席（上層部・澤村）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -19.5,
+            "y": 1.44,
+            "z": 12.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -19.5,
+            "y": 1.44,
+            "z": 13.5
+          }
+        },
+        {
+          "id": "15F_obj_34",
+          "name": "A級審核席（上層部・城戶司令）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -28.5,
+            "y": 1.44,
+            "z": 12.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -28.5,
+            "y": 1.44,
+            "z": 13.5
+          }
+        },
+        {
+          "id": "15F_obj_35",
+          "name": "A級審核席（上層部・根付）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.9,
+            "y": 1.44,
+            "z": 12.47
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -32.9,
+            "y": 1.44,
+            "z": 13.5
+          }
+        },
+        {
+          "id": "15F_obj_36",
+          "name": "A級審核評分彙整終端",
+          "type": "terminal",
+          "kind": "info",
+          "text": "【A級隊員＆上層部審核大廳】\n透過北側 11 番隊同步即時監控牆（01 歌川隊～11 若村隊），審核官即時記錄各隊之共通課題成績、戰鬥模擬表現、三離子調度與團隊協調性評分。",
+          "position": {
+            "x": -9.8,
+            "y": 1.1,
+            "z": 12.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -9.8,
+            "y": 1.1,
+            "z": 12.2
+          }
+        },
+        {
+          "id": "15F_obj_37",
+          "name": "A級審核官討論沙發（西側討論區・南）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -15.8,
+            "y": 0,
+            "z": 22.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -13.45,
+            "y": 0,
+            "z": 22.25
+          }
+        },
+        {
+          "id": "15F_obj_38",
+          "name": "A級審核官討論沙發（西側討論區・北）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -15.8,
+            "y": 0,
+            "z": 19.03
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -13.45,
+            "y": 0,
+            "z": 18.95
+          }
+        },
+        {
+          "id": "15F_obj_39",
+          "name": "A級審核官討論沙發（東側討論區・南）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.2,
+            "y": 0,
+            "z": 22.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -29.85,
+            "y": 0,
+            "z": 22.25
+          }
+        },
+        {
+          "id": "15F_obj_40",
+          "name": "A級審核官討論沙發（東側討論區・北）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.2,
+            "y": 0,
+            "z": 19.03
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -29.85,
+            "y": 0,
+            "z": 18.95
+          }
+        },
+        {
+          "id": "15F_obj_41",
+          "name": "A級審核室咖啡＆飲品補給台",
+          "type": "terminal",
+          "kind": "drink",
+          "text": "審核官專用飲品與咖啡補給吧台。",
+          "position": {
+            "x": -39.2,
+            "y": 1.15,
+            "z": 18.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -39.2,
+            "y": 1.15,
+            "z": 18.5
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 24
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 7,
+            "y": 0,
+            "z": 16
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": -7,
+            "y": 0,
+            "z": 16
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "20F",
+      "name": "幹部會議室＆立體投影廳",
+      "subtitle": "城戶幹部會議室 · 近界行星軌道投影",
+      "glbResourcePath": "Assets/Models/HQ/Floor_20F.glb",
+      "sceneName": "HQ_20F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 13.8
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 13.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 9.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -40,
+      "mapXMax": 46,
+      "mapZMin": -20,
+      "mapZMax": 18,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 10,
+          "zMax": 16.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -8,
+          "xMax": 8,
+          "zMin": -12,
+          "zMax": 12,
+          "label": "20F 中央門廳",
+          "color": "#23475c"
+        },
+        {
+          "xMin": -38,
+          "xMax": -8,
+          "zMin": -14,
+          "zMax": 14,
+          "label": "幹部會議室",
+          "color": "#1c3b4d"
+        },
+        {
+          "xMin": 8,
+          "xMax": 44,
+          "zMin": -18,
+          "zMax": 18,
+          "label": "立體投影大會議廳",
+          "color": "#1e4659"
+        },
+        {
+          "xMin": 22,
+          "xMax": 30,
+          "zMin": -4,
+          "zMax": 4,
+          "label": "近界行星全息投影台",
+          "color": "#3ba8bf"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "20F_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 12
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 12
+          }
+        },
+        {
+          "id": "20F_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 13.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 13.5
+          }
+        },
+        {
+          "id": "20F_obj_2",
+          "name": "BORDER 主電梯控制（目前 20F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 11.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 11.68
+          }
+        },
+        {
+          "id": "20F_obj_3",
+          "name": "幹部會議室自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -8,
+            "y": 1.5,
+            "z": 0
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -8,
+            "y": 1.5,
+            "z": 0
+          }
+        },
+        {
+          "id": "20F_obj_4",
+          "name": "立體投影大會議廳自動門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 8,
+            "y": 1.5,
+            "z": 0
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 8,
+            "y": 1.5,
+            "z": 0
+          }
+        },
+        {
+          "id": "20F_obj_5",
+          "name": "城戶司令座席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -32.47,
+            "y": 0,
+            "z": 0
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": -32.55,
+            "y": 0,
+            "z": 1.25
+          }
+        },
+        {
+          "id": "20F_obj_6",
+          "name": "幹部會議席（北 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -16.5,
+            "y": 0,
+            "z": -2.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -16.5,
+            "y": 0,
+            "z": -4
+          }
+        },
+        {
+          "id": "20F_obj_7",
+          "name": "幹部會議席（南 1）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -16.5,
+            "y": 0,
+            "z": 2.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -16.5,
+            "y": 0,
+            "z": 4
+          }
+        },
+        {
+          "id": "20F_obj_8",
+          "name": "幹部會議席（北 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -19.1,
+            "y": 0,
+            "z": -2.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -19.1,
+            "y": 0,
+            "z": -4
+          }
+        },
+        {
+          "id": "20F_obj_9",
+          "name": "幹部會議席（南 2）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -19.1,
+            "y": 0,
+            "z": 2.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -19.1,
+            "y": 0,
+            "z": 4
+          }
+        },
+        {
+          "id": "20F_obj_10",
+          "name": "幹部會議席（北 3）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -21.7,
+            "y": 0,
+            "z": -2.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -21.7,
+            "y": 0,
+            "z": -4
+          }
+        },
+        {
+          "id": "20F_obj_11",
+          "name": "幹部會議席（南 3）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -21.7,
+            "y": 0,
+            "z": 2.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -21.7,
+            "y": 0,
+            "z": 4
+          }
+        },
+        {
+          "id": "20F_obj_12",
+          "name": "幹部會議席（北 4）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -24.3,
+            "y": 0,
+            "z": -2.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -24.3,
+            "y": 0,
+            "z": -4
+          }
+        },
+        {
+          "id": "20F_obj_13",
+          "name": "幹部會議席（南 4）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -24.3,
+            "y": 0,
+            "z": 2.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -24.3,
+            "y": 0,
+            "z": 4
+          }
+        },
+        {
+          "id": "20F_obj_14",
+          "name": "幹部會議席（北 5）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -26.9,
+            "y": 0,
+            "z": -2.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -26.9,
+            "y": 0,
+            "z": -4
+          }
+        },
+        {
+          "id": "20F_obj_15",
+          "name": "幹部會議席（南 5）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -26.9,
+            "y": 0,
+            "z": 2.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -26.9,
+            "y": 0,
+            "z": 4
+          }
+        },
+        {
+          "id": "20F_obj_16",
+          "name": "幹部會議席（北 6）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -29.5,
+            "y": 0,
+            "z": -2.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": -29.5,
+            "y": 0,
+            "z": -4
+          }
+        },
+        {
+          "id": "20F_obj_17",
+          "name": "幹部會議席（南 6）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -29.5,
+            "y": 0,
+            "z": 2.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -29.5,
+            "y": 0,
+            "z": 4
+          }
+        },
+        {
+          "id": "20F_obj_18",
+          "name": "幹部會議作戰終端",
+          "type": "terminal",
+          "kind": "missions",
+          "text": "查閱幹部會議核定之緊急作戰指派與單人防衛任務。",
+          "position": {
+            "x": -11.4,
+            "y": 1.1,
+            "z": -4.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -11.4,
+            "y": 1.1,
+            "z": -4.6
+          }
+        },
+        {
+          "id": "20F_obj_19",
+          "name": "北側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.2,
+            "y": 0.66,
+            "z": -12.34
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 30.2,
+            "y": 0.66,
+            "z": -11.62
+          }
+        },
+        {
+          "id": "20F_obj_20",
+          "name": "北側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 26,
+            "y": 0.66,
+            "z": -12.34
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 26,
+            "y": 0.66,
+            "z": -11.62
+          }
+        },
+        {
+          "id": "20F_obj_21",
+          "name": "北側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 21.8,
+            "y": 0.66,
+            "z": -12.34
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 21.8,
+            "y": 0.66,
+            "z": -11.62
+          }
+        },
+        {
+          "id": "20F_obj_22",
+          "name": "北側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.2,
+            "y": 1.32,
+            "z": -14.54
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 30.2,
+            "y": 1.32,
+            "z": -13.82
+          }
+        },
+        {
+          "id": "20F_obj_23",
+          "name": "北側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 26,
+            "y": 1.32,
+            "z": -14.54
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 26,
+            "y": 1.32,
+            "z": -13.82
+          }
+        },
+        {
+          "id": "20F_obj_24",
+          "name": "北側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 21.8,
+            "y": 1.32,
+            "z": -14.54
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 21.8,
+            "y": 1.32,
+            "z": -13.82
+          }
+        },
+        {
+          "id": "20F_obj_25",
+          "name": "北側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.2,
+            "y": 1.98,
+            "z": -16.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 30.2,
+            "y": 1.98,
+            "z": -16.02
+          }
+        },
+        {
+          "id": "20F_obj_26",
+          "name": "北側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 26,
+            "y": 1.98,
+            "z": -16.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 26,
+            "y": 1.98,
+            "z": -16.02
+          }
+        },
+        {
+          "id": "20F_obj_27",
+          "name": "北側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 21.8,
+            "y": 1.98,
+            "z": -16.74
+          },
+          "yawDeg": 0,
+          "exitPosition": {
+            "x": 21.8,
+            "y": 1.98,
+            "z": -16.02
+          }
+        },
+        {
+          "id": "20F_obj_28",
+          "name": "南側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.2,
+            "y": 0.66,
+            "z": 12.34
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 30.2,
+            "y": 0.66,
+            "z": 11.62
+          }
+        },
+        {
+          "id": "20F_obj_29",
+          "name": "南側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 26,
+            "y": 0.66,
+            "z": 12.34
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 26,
+            "y": 0.66,
+            "z": 11.62
+          }
+        },
+        {
+          "id": "20F_obj_30",
+          "name": "南側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 21.8,
+            "y": 0.66,
+            "z": 12.34
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 21.8,
+            "y": 0.66,
+            "z": 11.62
+          }
+        },
+        {
+          "id": "20F_obj_31",
+          "name": "南側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.2,
+            "y": 1.32,
+            "z": 14.54
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 30.2,
+            "y": 1.32,
+            "z": 13.82
+          }
+        },
+        {
+          "id": "20F_obj_32",
+          "name": "南側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 26,
+            "y": 1.32,
+            "z": 14.54
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 26,
+            "y": 1.32,
+            "z": 13.82
+          }
+        },
+        {
+          "id": "20F_obj_33",
+          "name": "南側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 21.8,
+            "y": 1.32,
+            "z": 14.54
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 21.8,
+            "y": 1.32,
+            "z": 13.82
+          }
+        },
+        {
+          "id": "20F_obj_34",
+          "name": "南側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 30.2,
+            "y": 1.98,
+            "z": 16.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 30.2,
+            "y": 1.98,
+            "z": 16.02
+          }
+        },
+        {
+          "id": "20F_obj_35",
+          "name": "南側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 26,
+            "y": 1.98,
+            "z": 16.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 26,
+            "y": 1.98,
+            "z": 16.02
+          }
+        },
+        {
+          "id": "20F_obj_36",
+          "name": "南側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 21.8,
+            "y": 1.98,
+            "z": 16.74
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 21.8,
+            "y": 1.98,
+            "z": 16.02
+          }
+        },
+        {
+          "id": "20F_obj_37",
+          "name": "東側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 12.8,
+            "y": 0.66,
+            "z": -7.55
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 13.44,
+            "y": 0.66,
+            "z": -7.55
+          }
+        },
+        {
+          "id": "20F_obj_38",
+          "name": "東側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 10.933,
+            "y": 1.32,
+            "z": -7.55
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 11.573,
+            "y": 1.32,
+            "z": -7.55
+          }
+        },
+        {
+          "id": "20F_obj_39",
+          "name": "東側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.067,
+            "y": 1.98,
+            "z": -7.55
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 9.707,
+            "y": 1.98,
+            "z": -7.55
+          }
+        },
+        {
+          "id": "20F_obj_40",
+          "name": "東側第 1 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 12.8,
+            "y": 0.66,
+            "z": 7.55
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 13.44,
+            "y": 0.66,
+            "z": 7.55
+          }
+        },
+        {
+          "id": "20F_obj_41",
+          "name": "東側第 2 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 10.933,
+            "y": 1.32,
+            "z": 7.55
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 11.573,
+            "y": 1.32,
+            "z": 7.55
+          }
+        },
+        {
+          "id": "20F_obj_42",
+          "name": "東側第 3 階講堂席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 9.067,
+            "y": 1.98,
+            "z": 7.55
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 9.707,
+            "y": 1.98,
+            "z": 7.55
+          }
+        },
+        {
+          "id": "20F_obj_43",
+          "name": "近界行星軌道全息投影控制終端",
+          "type": "terminal",
+          "kind": "hologram",
+          "text": "切換近界行星軌道三維全息投影（顯示アフトクラトル、ガロプラ等近界國家軌道）。",
+          "position": {
+            "x": 20.8,
+            "y": 1.1,
+            "z": 2.45
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 20.8,
+            "y": 1.1,
+            "z": 2.45
+          }
+        },
+        {
+          "id": "20F_obj_44",
+          "name": "設施導覽終端",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "查閱 BORDER 總部全設施平面圖、電梯樓層與各處室位置。",
+          "position": {
+            "x": 20.8,
+            "y": 1.1,
+            "z": -2.45
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 20.8,
+            "y": 1.1,
+            "z": -2.45
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 12
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": -8,
+            "y": 0,
+            "z": 0
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 8,
+            "y": 0,
+            "z": 0
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "57F",
+      "name": "司令本部（中央指揮室）",
+      "subtitle": "劇院階梯指揮台 · 巨型戰術主螢幕 · 作戰任務",
+      "glbResourcePath": "Assets/Models/HQ/Floor_57F.glb",
+      "sceneName": "HQ_57F",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 27.8
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 27.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 23.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -30,
+      "mapXMax": 30,
+      "mapZMin": -32,
+      "mapZMax": 32,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 24,
+          "zMax": 30.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -28,
+          "xMax": 28,
+          "zMin": -30,
+          "zMax": 26,
+          "label": "57F 中央指揮室",
+          "color": "#132d3b"
+        },
+        {
+          "xMin": -15,
+          "xMax": 15,
+          "zMin": -29.5,
+          "zMax": -24.5,
+          "label": "巨型戰術主螢幕區",
+          "color": "#2e9eb3"
+        },
+        {
+          "xMin": -7.2,
+          "xMax": 7.2,
+          "zMin": -14.5,
+          "zMax": -7.2,
+          "label": "前排八角操作席",
+          "color": "#1f5366"
+        },
+        {
+          "xMin": -9.6,
+          "xMax": 9.6,
+          "zMin": -4,
+          "zMax": 2.6,
+          "label": "中層戰術管制席",
+          "color": "#255f73"
+        },
+        {
+          "xMin": -9.6,
+          "xMax": 9.6,
+          "zMin": 2.8,
+          "zMax": 9.2,
+          "label": "最高總指揮台",
+          "color": "#31768c"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "57F_obj_0",
+          "name": "單人作戰任務指派終端",
+          "type": "terminal",
+          "kind": "missions",
+          "text": "從司令本部直接調度三門市緊急出擊與個人作戰任務。",
+          "position": {
+            "x": 0,
+            "y": 2.1,
+            "z": -12.35
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 2.1,
+            "z": -12.35
+          }
+        },
+        {
+          "id": "57F_obj_1",
+          "name": "前排中央操作員席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1,
+            "z": -10.83
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1,
+            "z": -9.5
+          }
+        },
+        {
+          "id": "57F_obj_2",
+          "name": "前排左側通訊操作席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 3.23,
+            "y": 1,
+            "z": -10.174
+          },
+          "yawDeg": 158.2,
+          "exitPosition": {
+            "x": 2.755,
+            "y": 1,
+            "z": -8.986
+          }
+        },
+        {
+          "id": "57F_obj_3",
+          "name": "前排右側雷達操作席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -3.23,
+            "y": 1,
+            "z": -10.174
+          },
+          "yawDeg": 201.8,
+          "exitPosition": {
+            "x": -2.755,
+            "y": 1,
+            "z": -8.986
+          }
+        },
+        {
+          "id": "57F_obj_4",
+          "name": "中層戰術管制席 1",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 3.9,
+            "y": 2.6,
+            "z": -1.83
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 3.9,
+            "y": 2.6,
+            "z": -0.6
+          }
+        },
+        {
+          "id": "57F_obj_5",
+          "name": "中層戰術管制席 2",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 2.05,
+            "y": 2.6,
+            "z": -1.83
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 2.05,
+            "y": 2.6,
+            "z": -0.6
+          }
+        },
+        {
+          "id": "57F_obj_6",
+          "name": "中層戰術管制席 3",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -2.05,
+            "y": 2.6,
+            "z": -1.83
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.05,
+            "y": 2.6,
+            "z": -0.6
+          }
+        },
+        {
+          "id": "57F_obj_7",
+          "name": "中層戰術管制席 4",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -3.9,
+            "y": 2.6,
+            "z": -1.83
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -3.9,
+            "y": 2.6,
+            "z": -0.6
+          }
+        },
+        {
+          "id": "57F_obj_8",
+          "name": "最高指揮官座席",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 4.2,
+            "z": 6.17
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 4.2,
+            "z": 7.5
+          }
+        },
+        {
+          "id": "57F_obj_9",
+          "name": "三門市防禦雷達終端",
+          "type": "terminal",
+          "kind": "radar",
+          "text": "監控三門市警戒區域、近界民門出現座標與全城三離子反應。",
+          "position": {
+            "x": 3.4,
+            "y": 5.3,
+            "z": 4.55
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 3.4,
+            "y": 5.3,
+            "z": 4.55
+          }
+        },
+        {
+          "id": "57F_obj_10",
+          "name": "設施導覽終端（司令台）",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "開啟 BORDER 總部各樓層與戰術設施導覽。",
+          "position": {
+            "x": -3.4,
+            "y": 5.3,
+            "z": 4.55
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -3.4,
+            "y": 5.3,
+            "z": 4.55
+          }
+        },
+        {
+          "id": "57F_obj_11",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 26
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 26
+          }
+        },
+        {
+          "id": "57F_obj_12",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 27.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 27.5
+          }
+        },
+        {
+          "id": "57F_obj_13",
+          "name": "BORDER 主電梯控制（目前 57F）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 25.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 25.68
+          }
+        },
+        {
+          "id": "57F_obj_14",
+          "name": "設施導覽終端",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "查閱 BORDER 總部全設施平面圖、電梯樓層與各處室位置。",
+          "position": {
+            "x": 5,
+            "y": 1.1,
+            "z": 21.8
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 5,
+            "y": 1.1,
+            "z": 21.8
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 26
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "RF",
+      "name": "總部頂樓迎擊觀景平台",
+      "subtitle": "裝甲混凝土天台 · 銀灰護欄＆狙擊掩體 · 三門市高空全景",
+      "glbResourcePath": "Assets/Models/HQ/Floor_RF.glb",
+      "sceneName": "HQ_RF",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 25.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 21.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -34,
+      "mapXMax": 34,
+      "mapZMin": -34,
+      "mapZMax": 34,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 22,
+          "zMax": 28.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -32,
+          "xMax": 32,
+          "zMin": -32,
+          "zMax": 32,
+          "label": "RF 總部頂樓迎擊平台",
+          "color": "#4f8db5"
+        },
+        {
+          "xMin": -13.5,
+          "xMax": 13.5,
+          "zMin": -28.2,
+          "zMax": -15.4,
+          "label": "北側狙擊掩體＆觀景台",
+          "color": "#5ea6d4"
+        },
+        {
+          "xMin": -10.5,
+          "xMax": 10.5,
+          "zMin": -12.5,
+          "zMax": 8.5,
+          "label": "緊急脫離＆直升機起降環",
+          "color": "#73b4d6"
+        },
+        {
+          "xMin": -17.5,
+          "xMax": -9.5,
+          "zMin": 20.5,
+          "zMax": 25.5,
+          "label": "外部真實頂樓通道",
+          "color": "#38e8c6"
+        },
+        {
+          "xMin": 17.5,
+          "xMax": 28.5,
+          "zMin": -12,
+          "zMax": 14,
+          "label": "西側空調機電區",
+          "color": "#4a6b82"
+        },
+        {
+          "xMin": -28.5,
+          "xMax": -17.5,
+          "zMin": -12,
+          "zMax": 14,
+          "label": "東側空調機電區",
+          "color": "#4a6b82"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "RF_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 24
+          }
+        },
+        {
+          "id": "RF_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 25.5
+          }
+        },
+        {
+          "id": "RF_obj_2",
+          "name": "BORDER 主電梯控制（目前 RF）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 23.68
+          }
+        },
+        {
+          "id": "RF_obj_3",
+          "name": "三門市高空迎擊雷達終端",
+          "type": "terminal",
+          "kind": "radar",
+          "text": "由總部 RF 頂樓即時監控三門市全景、警戒區高空視野與近界民空襲航跡。",
+          "position": {
+            "x": 0,
+            "y": 2.54,
+            "z": -25.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 2.54,
+            "z": -25.6
+          }
+        },
+        {
+          "id": "RF_obj_4",
+          "name": "屋頂狙擊防線作戰簡報終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "查閱 BORDER 總部頂樓迎擊陣地配置、四角瞭望通信塔狀態與遠距離狙擊火力覆蓋範圍。",
+          "position": {
+            "x": 10.8,
+            "y": 2.54,
+            "z": -24.2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 10.8,
+            "y": 2.54,
+            "z": -24.2
+          }
+        },
+        {
+          "id": "RF_obj_5",
+          "name": "北側觀景長椅（西）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 10.2,
+            "y": 1.44,
+            "z": -21.28
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 10.2,
+            "y": 1.44,
+            "z": -20.05
+          }
+        },
+        {
+          "id": "RF_obj_6",
+          "name": "北側觀景長椅（東）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -10.2,
+            "y": 1.44,
+            "z": -21.28
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -10.2,
+            "y": 1.44,
+            "z": -20.05
+          }
+        },
+        {
+          "id": "RF_obj_7",
+          "name": "屋頂防空與緊急脫離簡報台",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "檢視 RF 頂樓緊急脫離回收起降區與 BORDER 總部外圍護網安全狀態。",
+          "position": {
+            "x": 6.8,
+            "y": 1.1,
+            "z": 18.6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 6.8,
+            "y": 1.1,
+            "z": 18.6
+          }
+        },
+        {
+          "id": "RF_obj_8",
+          "name": "東側起降坪雷達管制終端",
+          "type": "terminal",
+          "kind": "radar",
+          "text": "監控三門市東側上空三離子反應與直升機／緊急脫離回收引導信標。",
+          "position": {
+            "x": -13.6,
+            "y": 1.1,
+            "z": -2
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -13.6,
+            "y": 1.1,
+            "z": -2
+          }
+        },
+        {
+          "id": "RF_obj_9",
+          "name": "西側露台休憩長椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 12.164,
+            "y": 0,
+            "z": 13.729
+          },
+          "yawDeg": 207,
+          "exitPosition": {
+            "x": 12.745,
+            "y": 0,
+            "z": 14.869
+          }
+        },
+        {
+          "id": "RF_obj_10",
+          "name": "東側露台休憩長椅",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -12.164,
+            "y": 0,
+            "z": 13.729
+          },
+          "yawDeg": 153,
+          "exitPosition": {
+            "x": -12.745,
+            "y": 0,
+            "z": 14.869
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 24
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "name": "地下遠征艇格納庫",
+      "subtitle": "發光迴路地板 · 八角整備台＆大型遠征艇",
+      "glbResourcePath": "Assets/Models/HQ/Floor_B2.glb",
+      "sceneName": "HQ_B2",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 16.8
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 16.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 12.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -50,
+      "mapXMax": 50,
+      "mapZMin": -122,
+      "mapZMax": 22,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 13,
+          "zMax": 19.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -48,
+          "xMax": 48,
+          "zMin": -120,
+          "zMax": 16,
+          "label": "地下遠征艇格納庫",
+          "color": "#383d2e"
+        },
+        {
+          "xMin": -16,
+          "xMax": 16,
+          "zMin": -68,
+          "zMax": -36,
+          "label": "八角整備台・大型遠征艇",
+          "color": "#6e5c3a"
+        },
+        {
+          "xMin": 43,
+          "xMax": 48,
+          "zMin": -118,
+          "zMax": 14,
+          "label": "西側三層檢修廊道",
+          "color": "#4c5243"
+        },
+        {
+          "xMin": -48,
+          "xMax": -43,
+          "zMin": -118,
+          "zMax": 14,
+          "label": "東側三層檢修廊道",
+          "color": "#4c5243"
+        },
+        {
+          "xMin": -13,
+          "xMax": 13,
+          "zMin": -120,
+          "zMax": -112,
+          "label": "遠征艇出擊裝甲大門",
+          "color": "#2b3026"
+        },
+        {
+          "xMin": 8,
+          "xMax": 16,
+          "zMin": 1,
+          "zMax": 7,
+          "label": "整備與導覽終端區",
+          "color": "#4a5c4a"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "B2_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 15
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 15
+          }
+        },
+        {
+          "id": "B2_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 16.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 16.5
+          }
+        },
+        {
+          "id": "B2_obj_2",
+          "name": "BORDER 主電梯控制（目前 B2）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 14.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 14.68
+          }
+        },
+        {
+          "id": "B2_obj_3",
+          "name": "遠征艇機庫整備終端",
+          "type": "terminal",
+          "kind": "inventory",
+          "text": "B2 地下遠征艇格納庫整備終端：可檢視遠征艇出擊整備參數並調整隊員觸發器與裝備配置。",
+          "position": {
+            "x": 13.3,
+            "y": 1.1,
+            "z": 4
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 13.3,
+            "y": 1.1,
+            "z": 4
+          }
+        },
+        {
+          "id": "B2_obj_4",
+          "name": "基地導覽終端",
+          "type": "terminal",
+          "kind": "directory",
+          "text": "BORDER 總部 B2 地下遠征艇格納庫：中央八角整備台停放大型遠征艇，可沿正面白色階梯登台近距離巡視；西側設有登梯通往第一層檢修廊道俯瞰全廳。",
+          "position": {
+            "x": 10.7,
+            "y": 1.1,
+            "z": 4
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 10.7,
+            "y": 1.1,
+            "z": 4
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 15
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "name": "母觸發器安置室＆三離子制御室",
+      "subtitle": "最高機密地下最深層 · 母觸發器核心柱 · 門誘導雷達與黃綠發光柱",
+      "glbResourcePath": "Assets/Models/HQ/Floor_B3.glb",
+      "sceneName": "HQ_B3",
+      "spawn": {
+        "x": 0,
+        "y": 0,
+        "z": 25.6
+      },
+      "elevatorSpawn": {
+        "x": 0,
+        "y": 0,
+        "z": 29.8
+      },
+      "elevatorOutside": {
+        "x": 0,
+        "y": 0,
+        "z": 25.6
+      },
+      "spawnYawDeg": 180,
+      "mapXMin": -28,
+      "mapXMax": 28,
+      "mapZMin": -66,
+      "mapZMax": 35,
+      "mapZones": [
+        {
+          "xMin": -2.3,
+          "xMax": 2.3,
+          "zMin": 26,
+          "zMax": 32.2,
+          "label": "電梯間",
+          "color": "#46b8c9"
+        },
+        {
+          "xMin": -18,
+          "xMax": 18,
+          "zMin": -6,
+          "zMax": 28,
+          "label": "B3 地下三離子機電制御室",
+          "color": "#1e3a4d"
+        },
+        {
+          "xMin": 11.5,
+          "xMax": 17.8,
+          "zMin": 5,
+          "zMax": 17,
+          "label": "門誘導雷達顯示牆（西）",
+          "color": "#2e7d99"
+        },
+        {
+          "xMin": -17.8,
+          "xMax": -11.5,
+          "zMin": 5,
+          "zMax": 17,
+          "label": "三離子機電顯示牆（東）",
+          "color": "#2e7d99"
+        },
+        {
+          "xMin": -5.6,
+          "xMax": 5.6,
+          "zMin": -15,
+          "zMax": -6,
+          "label": "最高機密氣密閘門通道",
+          "color": "#3d5e48"
+        },
+        {
+          "xMin": -23.5,
+          "xMax": 23.5,
+          "zMin": -61.5,
+          "zMax": -14.5,
+          "label": "母觸發器安置圓廳",
+          "color": "#234a3a"
+        },
+        {
+          "xMin": -11.5,
+          "xMax": 11.5,
+          "zMin": -49.5,
+          "zMax": -26.5,
+          "label": "母觸發器核心基座",
+          "color": "#6ea832"
+        }
+      ],
+      "interactables": [
+        {
+          "id": "B3_obj_0",
+          "name": "電梯雙扇門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": 28
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": 28
+          }
+        },
+        {
+          "id": "B3_obj_1",
+          "name": "電梯樓層選擇面板（前往其他樓層）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 29.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2.06,
+            "y": 1.35,
+            "z": 29.5
+          }
+        },
+        {
+          "id": "B3_obj_2",
+          "name": "BORDER 主電梯控制（目前 B3）",
+          "type": "terminal",
+          "kind": "elevator",
+          "text": "",
+          "position": {
+            "x": -2,
+            "y": 1.35,
+            "z": 27.68
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -2,
+            "y": 1.35,
+            "z": 27.68
+          }
+        },
+        {
+          "id": "B3_obj_3",
+          "name": "門誘導系統雷達監控台",
+          "type": "terminal",
+          "kind": "radar",
+          "text": "即時監測三門市警戒區門誘導信標、母觸發器場域覆蓋率與近界民空間異常。",
+          "position": {
+            "x": 12.6,
+            "y": 1.1,
+            "z": 11
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 12.6,
+            "y": 1.1,
+            "z": 11
+          }
+        },
+        {
+          "id": "B3_obj_4",
+          "name": "地下三離子機電制御終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "查閱 B3 地下三離子發光柱體、導管迴路與母觸發器供電負載簡報。",
+          "position": {
+            "x": -12.6,
+            "y": 1.1,
+            "z": 11
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -12.6,
+            "y": 1.1,
+            "z": 11
+          }
+        },
+        {
+          "id": "B3_obj_5",
+          "name": "門誘導管制席（西）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 10.88,
+            "y": 0,
+            "z": 11
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 9.55,
+            "y": 0,
+            "z": 11
+          }
+        },
+        {
+          "id": "B3_obj_6",
+          "name": "三離子機電監視席（東）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -10.88,
+            "y": 0,
+            "z": 11
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -9.55,
+            "y": 0,
+            "z": 11
+          }
+        },
+        {
+          "id": "B3_obj_7",
+          "name": "母觸發器安置室・最高機密裝甲閘門",
+          "type": "door",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 0,
+            "y": 1.5,
+            "z": -6
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 1.5,
+            "z": -6
+          }
+        },
+        {
+          "id": "B3_obj_8",
+          "name": "母觸發器核心狀態終端",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "【最高機密】BORDER 總部最深層 B3：安置支撐全基地機能與三門市「門誘導系統」之母觸發器核心。",
+          "position": {
+            "x": 0,
+            "y": 2.54,
+            "z": -30.5
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 0,
+            "y": 2.54,
+            "z": -30.5
+          }
+        },
+        {
+          "id": "B3_obj_9",
+          "name": "門誘導座標校準台（西）",
+          "type": "terminal",
+          "kind": "radar",
+          "text": "校準母觸發器對三門市警戒區之近界民「門」誘導座標，避免民眾居住區出現未預期空間裂縫。",
+          "position": {
+            "x": 15.2,
+            "y": 1.1,
+            "z": -38
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": 15.2,
+            "y": 1.1,
+            "z": -38
+          }
+        },
+        {
+          "id": "B3_obj_10",
+          "name": "最高機密：三離子供給紀錄（東）",
+          "type": "terminal",
+          "kind": "briefing",
+          "text": "檢視母觸發器向 B2 遠征艇格納庫、防衛網與全總部各樓層輸出之三離子能源曲線。",
+          "position": {
+            "x": -15.2,
+            "y": 1.1,
+            "z": -38
+          },
+          "yawDeg": 180,
+          "exitPosition": {
+            "x": -15.2,
+            "y": 1.1,
+            "z": -38
+          }
+        },
+        {
+          "id": "B3_obj_11",
+          "name": "門誘導監視員席（西）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": 13.48,
+            "y": 0,
+            "z": -38
+          },
+          "yawDeg": 90,
+          "exitPosition": {
+            "x": 12.2,
+            "y": 0,
+            "z": -38
+          }
+        },
+        {
+          "id": "B3_obj_12",
+          "name": "母觸發器整備監視席（東）",
+          "type": "seat",
+          "kind": "console",
+          "text": "",
+          "position": {
+            "x": -13.48,
+            "y": 0,
+            "z": -38
+          },
+          "yawDeg": 270,
+          "exitPosition": {
+            "x": -12.2,
+            "y": 0,
+            "z": -38
+          }
+        }
+      ],
+      "doors": [
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 28
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        },
+        {
+          "name": "滑門",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -6
+          },
+          "width": 2.6,
+          "height": 3.2,
+          "alongX": true
+        }
+      ]
+    }
+  ]
+}

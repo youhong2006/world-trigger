@@ -1,0 +1,48 @@
+name: Deploy Unity WebGL to itch.io
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'unity/WebGLBuild/**'
+  workflow_dispatch:
+
+jobs:
+  push-itch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Unity WebGL build exists
+        id: check_build
+        run: |
+          if [ -f unity/WebGLBuild/index.html ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "unity/WebGLBuild/index.html not found. Build WebGL in Unity first (BORDER -> 2. 一鍵建置網頁版)."
+          fi
+
+      - name: Check BUTLER_API_KEY secret
+        id: check_secret
+        if: steps.check_build.outputs.exists == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -n "$BUTLER_API_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "BUTLER_API_KEY not set in GitHub Secrets yet. Skipping itch.io push (GitHub Pages /unity/ still deploys)."
+          fi
+
+      - name: Push Unity WebGL build to itch.io via butler
+        if: steps.check_build.outputs.exists == 'true' && steps.check_secret.outputs.configured == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          curl -L -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip
+          chmod +x butler
+          ./butler push unity/WebGLBuild youhong2006/world-trigger:html5
