@@ -17,6 +17,7 @@ import { createHQRange } from './hq-range.js';
 
 export const HQ_WORLD_ENTRY = Object.freeze({ x: 0, y: 0, z: 2 });
 export const HQ_CITY_RETURN = Object.freeze({ x: 0, y: 0, z: 282 });
+export const HQ_ROOF_RETURN = Object.freeze({ x: 0, y: 350, z: 147 });
 
 // Default flat datum when queried outside a specific floor instance.
 export function headquartersGroundHeight() {
@@ -48,6 +49,7 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
   const floors = new Map(floorList.map((f) => [f.id, f]));
   const lobbyFloor = floors.get('1F');
   const rangeFloor = floors.get('7F');
+  const roofFloor = floors.get('RF');
 
   const range = createHQRange({
     scene: rangeFloor.scene,
@@ -138,14 +140,15 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
     }
   }
 
-  function enter({ motor, view = {}, objects = [], returnPoint: point, returnView: facing } = {}) {
+  function enter({ motor, view = {}, objects = [], returnPoint: point, returnView: facing, floorId = '1F' } = {}) {
     if (active || !motor) return false;
+    const target = floors.get(floorId) ?? lobbyFloor;
     anchor = { position: { ...motor.position }, yaw: view.yaw ?? 0, pitch: view.pitch ?? 0 };
     returnPoint = { ...(point ?? HQ_CITY_RETURN) };
     returnView = { yaw: facing?.yaw ?? Math.PI, pitch: facing?.pitch ?? 0 };
-    currentFloorId = '1F';
-    const targetScene = lobbyFloor.scene;
-    const ownSet = ownObjectsByFloor.get('1F');
+    currentFloorId = target.id;
+    const targetScene = target.scene;
+    const ownSet = ownObjectsByFloor.get(target.id);
     moved = [];
     for (const object of new Set(objects)) {
       if (
@@ -160,9 +163,19 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
       targetScene.add(object);
     }
     active = true;
-    motor.teleport({ ...HQ_WORLD_ENTRY }, 0);
-    range.update(0, motor.position, false);
-    return { position: { ...HQ_WORLD_ENTRY }, yaw: 0, pitch: 0, floorId: '1F', meta: lobbyFloor.meta };
+    let arrivalPos;
+    let arrivalYaw = 0;
+    if (target.id === '1F') {
+      arrivalPos = { ...HQ_WORLD_ENTRY };
+    } else {
+      const dest = target.elevatorOutside ?? target.elevatorSpawn ?? target.spawn;
+      arrivalPos = { x: dest.x, y: dest.y, z: dest.z };
+      arrivalYaw = dest.yaw ?? 0;
+      openFloorElevatorDoor(target);
+    }
+    motor.teleport(arrivalPos, arrivalYaw);
+    range.update(0, motor.position, currentFloorId === '7F');
+    return { position: arrivalPos, yaw: arrivalYaw, pitch: 0, floorId: target.id, meta: target.meta };
   }
 
   function goToFloor(floorId, { motor, useOutside = false } = {}) {
@@ -191,7 +204,7 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
     };
   }
 
-  function exit({ motor } = {}) {
+  function exit({ motor, returnPoint: overridePoint, returnView: overrideView } = {}) {
     if (!active || !motor) return false;
     range.update(0, motor.position, false);
     for (const { object, parent } of moved) {
@@ -200,8 +213,10 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
     moved = [];
     active = false;
     currentFloorId = '1F';
-    motor.teleport({ ...returnPoint }, returnView.yaw);
-    return { position: { ...returnPoint }, ...returnView };
+    const dest = { ...(overridePoint ?? returnPoint) };
+    const facing = { yaw: overrideView?.yaw ?? returnView.yaw, pitch: overrideView?.pitch ?? returnView.pitch };
+    motor.teleport(dest, facing.yaw);
+    return { position: dest, ...facing };
   }
 
   function update(dt, elapsed = 0) {
@@ -213,6 +228,8 @@ export function createHQWorld({ storage, notify = () => {} } = {}) {
     floors,
     floorList,
     lobbyScene: lobbyFloor.scene,
+    roofScene: roofFloor.scene,
+    roofCollision: roofFloor.collision,
     interior,
     range,
     shell: null,

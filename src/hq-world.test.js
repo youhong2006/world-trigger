@@ -289,3 +289,44 @@ test('player can walk smoothly out of the elevator on all 14 floors and traverse
   walkForward(-Math.PI / 2, 120, doors5);
   assert.ok(motor.position.x > 8.5, `failed to walk into 5F East Cafeteria, x=${motor.position.x}`);
 });
+
+test('entering HQ directly from the exterior 350 m rooftop lands on RF and exiting via RF returns to the real 350 m rooftop', async () => {
+  const { HQ_ROOF_RETURN } = await import('./hq-world.js');
+  const { world, motor, city } = fixture();
+  const avatar = new THREE.Group();
+  city.add(avatar);
+
+  // Enter directly onto RF from the exterior rooftop elevator penthouse.
+  const arr = world.enter({ motor, floorId: 'RF', objects: [avatar] });
+  assert.ok(arr);
+  assert.equal(world.active, true);
+  assert.equal(world.floorId, 'RF');
+  assert.equal(world.scene, world.roofScene);
+  assert.equal(avatar.parent, world.roofScene);
+  assert.equal(
+    world.collisionProxy.canOccupy(arr.position.x, arr.position.z, arr.position.y, 1.75, 0.38),
+    true,
+    'RF rooftop entry arrival must be unobstructed',
+  );
+  // RF exterior rooftop transit portal area (x=13.5, z=21.5..22.5) must be unobstructed.
+  assert.equal(world.collisionProxy.canOccupy(13.5, 21.5, 0, 1.75, 0.35), true, 'RF hqRoof portal approach must be clear');
+
+  // Ride down to 1F via elevator and verify exiting through 1F still returns to ground plaza (y = 0).
+  assert.ok(world.goToFloor('1F', { motor }));
+  const groundExit = world.exit({ motor, returnPoint: HQ_CITY_RETURN, returnView: { yaw: Math.PI, pitch: 0 } });
+  assert.deepEqual(groundExit.position, HQ_CITY_RETURN);
+  assert.equal(avatar.parent, city);
+
+  // Enter 1F -> ride elevator to RF -> exit to real exterior 350 m rooftop.
+  assert.ok(world.enter({ motor, floorId: '1F', objects: [avatar] }));
+  assert.ok(world.goToFloor('RF', { motor }));
+  const roofExit = world.exit({
+    motor,
+    returnPoint: HQ_ROOF_RETURN,
+    returnView: { yaw: Math.PI, pitch: -0.05 },
+  });
+  assert.equal(world.active, false);
+  assert.deepEqual(roofExit.position, HQ_ROOF_RETURN);
+  assert.equal(motor.state.position.y, 350);
+  assert.equal(avatar.parent, city);
+});

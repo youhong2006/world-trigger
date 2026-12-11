@@ -29,11 +29,12 @@ try {
   };
 }
 
-import { createHQWorld } from './hq-world.js';
+import { createHQWorld, HQ_CITY_RETURN, HQ_ROOF_RETURN } from './hq-world.js';
 import { createHQPortals } from './hq-portals.js';
 import { createHQController } from './hq-ui.js';
 import { createHQTraining } from './hq-training.js';
 import { createHeadquarters } from './headquarters.js';
+import { buildExteriorRooftopDetails } from './hq-exterior-details.js';
 import { createCity } from './city.js';
 import { createSky, terrainRGB } from './landscape.js';
 import { PERSON, ARCHITECTURE } from './building-metrics.js';
@@ -184,14 +185,29 @@ const headquarters = createHeadquarters({
   },
   cylinder: (x, y, z, r, h, color, n) => cylinder(x, y, z, r, h, color, n, baseGroup),
 });
+buildExteriorRooftopDetails({ scene, collision: worldCollision });
 hqWorld = createHQWorld({ storage, notify });
 const hqInterior = hqWorld.interior;
 const hqRange = hqWorld.range;
+const ROOF_EXIT_OPTIONS = Object.freeze({
+  returnPoint: HQ_ROOF_RETURN,
+  returnView: { yaw: Math.PI, pitch: -0.05 },
+  message: '已抵達 BORDER 總部外部真實頂樓（350 m 高空）；身後頂樓電梯間可隨時返回基地內部 14 層電梯',
+});
 hqPortals = createHQPortals({
   cityScene: scene,
   interiorScene: hqWorld.lobbyScene,
-  onEnter: () => transferHeadquarters(true),
-  onExit: () => transferHeadquarters(false),
+  roofScene: hqWorld.roofScene,
+  cityCollision: worldCollision,
+  roofCollision: hqWorld.roofCollision,
+  onEnter: () => transferHeadquarters(true, { floorId: '1F' }),
+  onExit: () =>
+    transferHeadquarters(false, {
+      returnPoint: HQ_CITY_RETURN,
+      returnView: { yaw: Math.PI, pitch: 0 },
+    }),
+  onEnterRoof: () => transferHeadquarters(true, { floorId: 'RF' }),
+  onExitRoof: () => transferHeadquarters(false, ROOF_EXIT_OPTIONS),
 });
 const portalPrompt = document.createElement('div');
 portalPrompt.id = 'hq-portal-prompt';
@@ -215,8 +231,8 @@ const destinations = [
     pos: new THREE.Vector3(0, groundHeight(0, 282) + PERSON.eyeHeight, 282),
     yaw: 0,
     pitch: 0.08,
-    previewPosition: new THREE.Vector3(1350, 2800, 1350),
-    previewLook: new THREE.Vector3(0, 300, -150),
+    previewPosition: new THREE.Vector3(1180, 560, 880),
+    previewLook: new THREE.Vector3(0, 175, -150),
   },
   {
     name: '河川敷',
@@ -1028,9 +1044,16 @@ function restoreCityWorld() {
   portalPrompt.hidden = true;
   document.body.classList.remove('border-world');
 }
-function transferHeadquarters(entering) {
+function currentPortalWorld() {
+  if (!hqWorld.active) return 'city';
+  if (hqWorld.floorId === '1F') return 'hq';
+  if (hqWorld.floorId === 'RF') return 'hqRoof';
+  return null;
+}
+function transferHeadquarters(entering, options = {}) {
   if (!exploring || hqTraining?.active || battle.phase !== 'idle' || range.snapshot.phase !== 'idle')
     return false;
+  const floorId = options.floorId ?? '1F';
   hqController?.reset();
   clearInput();
   shooting.reset();
@@ -1043,9 +1066,14 @@ function transferHeadquarters(entering) {
     ? hqWorld.enter({
         motor,
         view: viewState(),
+        floorId,
         objects: scene.children.filter((o) => !o.isLight && !hqWorldObjects.includes(o)),
       })
-    : hqWorld.exit({ motor });
+    : hqWorld.exit({
+        motor,
+        returnPoint: options.returnPoint,
+        returnView: options.returnView,
+      });
   if (!arrival) return false;
   gunEffects.setCitySceneryVisible(!hqWorld.active);
   battleEffects.setCitySceneryVisible(!hqWorld.active);
@@ -1068,8 +1096,10 @@ function transferHeadquarters(entering) {
   drawMap();
   notify(
     entering
-      ? '已進入 BORDER 總部 1F 大廳；前方主電梯可前往各處室樓層，後方傳送門可返回三門市'
-      : '已返回三門市',
+      ? floorId === 'RF'
+        ? '已從外部基地頂樓進入 BORDER 總部 RF 迎擊平台；身後主電梯可前往全 14 層，右側通道可返回外部 350 m 真實頂樓'
+        : '已進入 BORDER 總部 1F 大廳；前方主電梯可前往各處室樓層，後方傳送門可返回三門市'
+      : (options.message ?? '已返回三門市'),
   );
   return true;
 }
@@ -1110,7 +1140,7 @@ function switchHeadquartersFloor(floorId) {
   return true;
 }
 function updateHeadquartersPortal(dt) {
-  const onPortalFloor = !hqWorld.active || hqWorld.floorId === '1F';
+  const portalWorld = currentPortalWorld();
   const enabled =
     exploring &&
     !paused &&
@@ -1118,10 +1148,10 @@ function updateHeadquartersPortal(dt) {
     !hqController?.isOpen &&
     !hqController?.seated &&
     !hqTraining?.active &&
-    onPortalFloor &&
+    portalWorld !== null &&
     battle.phase === 'idle' &&
     range.snapshot.phase === 'idle';
-  const nearby = hqPortals.update(dt, motor.position, hqWorld.active ? 'hq' : 'city', enabled);
+  const nearby = hqPortals.update(dt, motor.position, portalWorld ?? 'city', enabled);
   portalPrompt.hidden = !nearby;
   if (nearby)
     portalPrompt.textContent = `${keyLabel(settings.bindings.interact)}　${nearby.name} · 走入光帶也可傳送`;
@@ -1349,6 +1379,10 @@ hqController = createHQController({
     hqTraining.start(viewState());
   },
   onFloorChange: (floorId) => switchHeadquartersFloor(floorId),
+  onExteriorRoof: () => {
+    hqPortals?.reset();
+    transferHeadquarters(false, ROOF_EXIT_OPTIONS);
+  },
   onSit(seatYaw) {
     yaw = seatYaw;
     pitch = -0.04;
@@ -1490,14 +1524,15 @@ function releaseBattleAction(code) {
 function dispatchAction(action) {
   if (action === 'interact') {
     clearInput();
+    const portalWorld = currentPortalWorld();
     if (hqTraining?.active) hqTraining.stop();
     else if (
       exploring &&
       battle.phase === 'idle' &&
       range.snapshot.phase === 'idle' &&
       !hqController?.seated &&
-      (!hqWorld.active || hqWorld.floorId === '1F') &&
-      hqPortals.interact(motor.position, hqWorld.active ? 'hq' : 'city')
+      portalWorld !== null &&
+      hqPortals.interact(motor.position, portalWorld)
     ) {
     } else if (hqWorld.active) hqController?.interact();
     return;
@@ -1656,6 +1691,7 @@ window.addEventListener('pointermove', (event) => {
       camera.lookAt(overviewLook);
       lastX = event.clientX;
       lastY = event.clientY;
+      renderRequested = true;
     }
     return;
   }
@@ -1694,6 +1730,7 @@ renderer.domElement.addEventListener(
     offset.setLength(THREE.MathUtils.clamp(offset.length() * Math.exp(event.deltaY * 0.0007), 3000, 14000));
     camera.position.copy(overviewLook).add(offset);
     camera.lookAt(overviewLook);
+    renderRequested = true;
   },
   { passive: false },
 );
@@ -1867,7 +1904,17 @@ function drawMap() {
     return;
   }
   mc.setAttribute('aria-label', '目前位置與城市地圖');
-  document.querySelector('#location').textContent = exploring ? destinations[current].name : '三門市全域';
+  const onExteriorHQRoof =
+    exploring &&
+    motor.position.y >= 340 &&
+    Math.abs(motor.position.x) < 620 &&
+    motor.position.z > -560 &&
+    motor.position.z < 260;
+  document.querySelector('#location').textContent = onExteriorHQRoof
+    ? 'BORDER 外部真實頂樓 (350m)'
+    : exploring
+      ? destinations[current].name
+      : '三門市全域';
   const local = battle.phase !== 'idle';
   const projection = local
     ? (x, z) => [180 + ((x - ARENA.x) * 180) / ARENA.radius, 130 + ((z - ARENA.z) * 130) / ARENA.radius]
@@ -1928,7 +1975,9 @@ function drawMap() {
     ctx.stroke();
   }
   document.querySelector('#coordinates').textContent = exploring
-    ? `X ${Math.round(mapPosition.x)} / Z ${Math.round(mapPosition.z)}`
+    ? mapPosition.y >= 10
+      ? `X ${Math.round(mapPosition.x)} / Y ${Math.round(mapPosition.y)} / Z ${Math.round(mapPosition.z)}`
+      : `X ${Math.round(mapPosition.x)} / Z ${Math.round(mapPosition.z)}`
     : '約 7 × 6 km';
 }
 
@@ -2099,9 +2148,16 @@ renderer.setAnimationLoop((now) => {
   } else if (target) {
     camera.position.lerp(target.pos, 1 - Math.exp(-elapsed * 2.5));
     camera.lookAt(target.look);
-    if (camera.position.distanceTo(target.pos) < 0.03) target = null;
+    if (camera.position.distanceTo(target.pos) < 0.03) {
+      camera.position.copy(target.pos);
+      camera.lookAt(target.look);
+      target = null;
+    }
+    renderRequested = true;
+  } else if (!dragging && !renderRequested) {
+    return;
   }
-  if (++frames % 8 === 0) drawMap();
+  if (++frames % 8 === 0 || (!exploring && renderRequested)) drawMap();
   fpsFrames++;
   if (now - fpsTime >= 1000) {
     fps = Math.round((fpsFrames * 1000) / (now - fpsTime));
@@ -2190,9 +2246,10 @@ window.__mikado = {
         openRoof: headquarters.openRoof,
         width: headquarters.width * baseScale,
         depth: headquarters.depth * baseScale,
-        height: HQ.roof,
+        height: (headquarters.height + BASE.floorHeight) * baseScale,
         wallHeight: headquarters.height * baseScale,
         towers: headquarters.towers,
+        emblems: headquarters.emblems,
       },
     };
   },

@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import { fortressGeometry } from './hq-geometry.js';
 import * as Layout from './hq-layout.js';
 import { BASE } from './city-layout.js';
+import {
+  makeOfficialBorderEmblemTexture,
+  makeConcreteCladdingTexture,
+  makeCourtyardWallTexture,
+  buildExteriorFacadeDetails,
+  createInstanceCollector,
+  addLatticeSpireInstances,
+} from './hq-exterior-details.js';
 
 /** The city landmark retains its open courtyard; explorable facilities belong to the independent world. */
 export function createHeadquarters({ scene, box, cylinder, solid, solidBody = false, landmarkOnly = false }) {
@@ -27,55 +35,22 @@ export function createHeadquarters({ scene, box, cylinder, solid, solidBody = fa
   const worldX = (x) => center.x + x / scale;
   const worldZ = (z) => center.z + (z + 150) / scale;
 
-  const panels = document.createElement('canvas');
-  panels.width = panels.height = 1024;
-  const paint = panels.getContext('2d');
-  paint.fillStyle = '#a3aec4';
-  paint.fillRect(0, 0, 1024, 1024);
-  paint.strokeStyle = '#8795ac';
-  paint.lineWidth = 1.5;
-  for (let i = 0; i <= 12; i++) {
-    paint.beginPath();
-    paint.moveTo((i * 1024) / 12, 0);
-    paint.lineTo((i * 1024) / 12, 1024);
-    paint.stroke();
-  }
-  for (let i = 0; i <= 8; i++) {
-    paint.beginPath();
-    paint.moveTo(0, i * 128);
-    paint.lineTo(1024, i * 128);
-    paint.stroke();
-  }
-  const panelTexture = new THREE.CanvasTexture(panels);
-  panelTexture.colorSpace = THREE.SRGBColorSpace;
-  panelTexture.anisotropy = 4;
-  const wallMaterial = new THREE.MeshStandardMaterial({ map: panelTexture, roughness: 0.91 });
-  const interiorCanvas = document.createElement('canvas');
-  interiorCanvas.width = 1536;
-  interiorCanvas.height = 1024;
-  const innerPaint = interiorCanvas.getContext('2d');
-  innerPaint.fillStyle = '#8791ad';
-  innerPaint.fillRect(0, 0, 1536, 1024);
-  for (let row = 0; row < 9; row++) {
-    const y = row * 118;
-    innerPaint.fillStyle = '#5e6f8f';
-    innerPaint.fillRect(0, y + 80, 1536, 9);
-    innerPaint.fillStyle = '#b6bfd1';
-    innerPaint.fillRect(0, y + 95, 1536, 4);
-  }
-  for (let col = 0; col <= 14; col++) {
-    const x = col * 109.7;
-    innerPaint.fillStyle = '#586985';
-    innerPaint.fillRect(x - 3, 0, 23, 1024);
-    innerPaint.fillStyle = '#b9c3d5';
-    innerPaint.fillRect(x, 0, 10, 1024);
-  }
-  const interiorTexture = new THREE.CanvasTexture(interiorCanvas);
-  interiorTexture.colorSpace = THREE.SRGBColorSpace;
-  interiorTexture.anisotropy = 4;
-  const interiorMaterial = new THREE.MeshStandardMaterial({ map: interiorTexture, roughness: 0.94 });
-  const roofMaterial = new THREE.MeshStandardMaterial({ color: '#69768e', roughness: 1 });
-  const darkMaterial = new THREE.MeshStandardMaterial({ color: '#202b39', roughness: 0.73 });
+  const panelTexture = makeConcreteCladdingTexture();
+  const wallMaterial = new THREE.MeshStandardMaterial({
+    color: panelTexture ? '#ffffff' : '#cdd6e3',
+    map: panelTexture,
+    roughness: 0.88,
+    metalness: 0.08,
+  });
+  const interiorTexture = makeCourtyardWallTexture();
+  const interiorMaterial = new THREE.MeshStandardMaterial({
+    color: interiorTexture ? '#ffffff' : '#9aa7bc',
+    map: interiorTexture,
+    roughness: 0.9,
+    metalness: 0.1,
+  });
+  const roofMaterial = new THREE.MeshStandardMaterial({ color: '#78869a', roughness: 0.95 });
+  const darkMaterial = new THREE.MeshStandardMaterial({ color: '#223041', roughness: 0.68, metalness: 0.28 });
 
   function slopeBox(
     x,
@@ -543,151 +518,229 @@ export function createHeadquarters({ scene, box, cylinder, solid, solidBody = fa
     );
   }
 
-  function antenna(x, y, z, hMeters = 14) {
-    const h = hMeters / scale;
-    cylinder(x, y, z, 0.16 / scale, h, '#b5c5d6', 6);
-    for (let d = 2; d < hMeters; d += 3)
-      box(x, y + d / scale, z, 1.3 / scale, 0.08 / scale, 0.15 / scale, '#b5c5d6');
-  }
-  function tower(x, z, w = 3.5, h = 5.6) {
+  const spireMaterials = {
+    steelMat: new THREE.MeshStandardMaterial({ color: '#c4d0df', roughness: 0.52, metalness: 0.45 }),
+    darkMat: new THREE.MeshStandardMaterial({ color: '#39495e', roughness: 0.62, metalness: 0.4 }),
+    beaconMat: new THREE.MeshBasicMaterial({ color: '#e84a4a', toneMapped: false }),
+  };
+  const corbelMat = new THREE.MeshStandardMaterial({ color: '#b4c0d2', roughness: 0.86, metalness: 0.1 });
+  const fluteMat = new THREE.MeshStandardMaterial({ color: '#33445c', roughness: 0.72, metalness: 0.22 });
+  const winGlassMat = new THREE.MeshStandardMaterial({ color: '#243548', roughness: 0.55, metalness: 0.35 });
+  const winBrowMat = new THREE.MeshStandardMaterial({ color: '#8d9cb4', roughness: 0.8, metalness: 0.15 });
+  const spireBoxCollector = createInstanceCollector();
+  const spireTipCollector = createInstanceCollector();
+  const spireBeaconCollector = createInstanceCollector();
+  const fluteCollector = createInstanceCollector();
+  const spireCollectors = {
+    boxCollector: spireBoxCollector,
+    tipCollector: spireTipCollector,
+    beaconCollector: spireBeaconCollector,
+  };
+
+  function tower(x, z, w = 4.2, h = 5.6) {
     const base = height * 0.85,
-      d = 3,
-      t = 0.055;
-    // Thin shell, not a solid volume through upper-floor rooms.
-    for (const dx of [-w / 2, w / 2]) box(x + dx, base, z, t, h, d, '#939fb9', true);
-    for (const dz of [-d / 2, d / 2]) box(x, base, z + dz, w, h, t, '#939fb9', true);
-    box(x, base - 0.025, z, w, 0.025, d, '#7e8da5', true);
-    box(x, base + h, z, w, 0.035, d, '#58667f', true);
-    for (const dz of [-d / 2, d / 2]) box(x, base + h, z + dz, w + 0.1, 0.35, 0.09, '#c0c7da', true);
-    for (const dx of [-w / 2, w / 2]) box(x + dx, base + h, z, 0.09, 0.35, d, '#c0c7da', true);
-    // Faceted curved support lives outside the main facade and has matching convex solids.
-    const outward = z > center.z ? 1 : -1;
-    const supportZ = z + outward * 0.95;
-    const supportDepth = 1.05,
-      supportHeight = 3.6;
-    for (let i = 0; i < 12; i++) {
-      const t0 = i / 12,
-        t1 = (i + 1) / 12;
-      const a = 0.24 + (w * 0.82 - 0.24) * (1 - t0) ** 2,
-        b = 0.24 + (w * 0.82 - 0.24) * (1 - t1) ** 2;
-      slopeBox(
-        x,
-        base - supportHeight * t1,
-        supportZ,
-        b,
-        supportHeight / 12,
-        supportDepth,
-        x,
-        supportZ,
-        a,
-        supportDepth,
-        new THREE.MeshStandardMaterial({ color: '#8796b0', roughness: 0.95 }),
+      d = 4.0,
+      t = 0.08;
+    const outX = x > center.x ? 1 : -1;
+    const outZ = z > center.z ? 1 : -1;
+    // Cantilevered square corner bastion shell (clean cool anime concrete matching Border_s2e9.png)
+    for (const dx of [-w / 2, w / 2]) box(x + dx, base, z, t, h, d, '#cbd5e3', true);
+    for (const dz of [-d / 2, d / 2]) box(x, base, z + dz, w, h, t, '#cbd5e3', true);
+    box(x, base - 0.14, z, w + 0.18, 0.16, d + 0.18, '#a6b4c8', true);
+    box(x, base + h, z, w, 0.06, d, '#5e6d84', true);
+    for (const dz of [-d / 2, d / 2]) box(x, base + h, z + dz, w + 0.24, 0.42, 0.18, '#dce4f0', true);
+    for (const dx of [-w / 2, w / 2]) box(x + dx, base + h, z, 0.18, 0.42, d + 0.24, '#dce4f0', true);
+
+    // Sculpted curved corbel underside (5 crisp smooth tapered steps) flowing cleanly into fortress corner
+    const supportHeight = 3.5;
+    const corbelSteps = 5;
+    for (let i = 0; i < corbelSteps; i++) {
+      const t0 = i / corbelSteps,
+        t1 = (i + 1) / corbelSteps;
+      const w0 = 0.25 + (w * 0.88 - 0.25) * (1 - t0) ** 1.55;
+      const w1 = 0.25 + (w * 0.88 - 0.25) * (1 - t1) ** 1.55;
+      const d0 = 0.25 + (d * 0.88 - 0.25) * (1 - t0) ** 1.55;
+      const d1 = 0.25 + (d * 0.88 - 0.25) * (1 - t1) ** 1.55;
+      const m = slopeBox(
+        x - outX * ((w - w1) * 0.34),
+        base - 0.14 - supportHeight * t1,
+        z - outZ * ((d - d1) * 0.34),
+        w1,
+        supportHeight / corbelSteps,
+        d1,
+        x - outX * ((w - w0) * 0.34),
+        z - outZ * ((d - d0) * 0.34),
+        w0,
+        d0,
+        corbelMat,
       );
+      if (m) m.castShadow = false;
     }
-    // Small inset tower windows remain on the outside of the hollow walls.
+    fluteCollector.add(
+      'flute',
+      fluteMat,
+      x + outX * (w * 0.11),
+      base - 1.9,
+      z + outZ * (d * 0.11),
+      1,
+      1,
+      1,
+    );
+
+    // 5 crisp recessed vertical slit windows near the top of BOTH outer faces (batched)
+    const winY = base + h * 0.64;
     for (let i = 0; i < 5; i++) {
-      box(
-        x - w * 0.32 + i * w * 0.16,
-        base + h * 0.52,
-        z + outward * (d / 2 + 0.015),
-        0.15,
-        0.38,
-        0.02,
-        '#455573',
-      );
-      box(
-        x + (x > center.x ? 1 : -1) * (w / 2 + 0.015),
-        base + h * 0.52,
-        z - d * 0.3 + i * d * 0.15,
-        0.02,
-        0.38,
-        0.14,
-        '#455573',
+      const u = -w * 0.34 + i * (w * 0.17);
+      spireBoxCollector.add('win-glass', winGlassMat, x + u, winY + 0.28, z + outZ * (d / 2 + 0.04), 0.2, 0.56, 0.05);
+      spireBoxCollector.add('win-brow', winBrowMat, x + u, winY + 0.59, z + outZ * (d / 2 + 0.06), 0.24, 0.06, 0.08);
+      const v = -d * 0.34 + i * (d * 0.17);
+      spireBoxCollector.add('win-glass', winGlassMat, x + outX * (w / 2 + 0.04), winY + 0.28, z + v, 0.05, 0.56, 0.2);
+      spireBoxCollector.add('win-brow', winBrowMat, x + outX * (w / 2 + 0.06), winY + 0.59, z + v, 0.08, 0.06, 0.24);
+    }
+
+    // 4 corner open-frame lattice/truss spire pylons on the tower roof (batched)
+    const spireY = base + h + 0.42;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        addLatticeSpireInstances(
+          spireCollectors,
+          x + sx * (w * 0.38),
+          spireY,
+          z + sz * (d * 0.38),
+          sx === outX && sz === outZ ? 2.15 : 1.75,
+          spireMaterials,
+        );
+      }
+    }
+  }
+  tower(left + insetX, front - insetZ, 4.2, 5.7);
+  tower(right - insetX, front - insetZ, 4.4, 6.0);
+  tower(left + insetX, back + insetZ, 4.2, 5.6);
+  tower(right - insetX, back + insetZ, 4.2, 5.5);
+
+  // Iconic giant asymmetric cantilevered command/observation block on the South-West wall (BorderHQ_(anime).jpg)
+  const controlBase = height * 0.7,
+    controlTop = height * 1.15;
+  const controlH = controlTop - controlBase;
+  const controlX = worldX(-368),
+    controlZ = front - zInsetAt(controlBase) + 1.05;
+  const controlW = 13.8,
+    controlD = 5.4;
+  box(controlX, controlBase, controlZ, controlW, controlH, controlD, '#c8d2e0', true);
+  box(controlX, controlTop, controlZ, controlW + 0.35, 0.32, controlD + 0.35, '#dce5f0', true);
+  box(controlX, controlBase - 0.18, controlZ, controlW + 0.2, 0.18, controlD + 0.2, '#9daac0', true);
+  slopeBox(
+    controlX,
+    controlBase - 2.35,
+    controlZ - 0.55,
+    controlW * 0.86,
+    2.2,
+    controlD * 0.56,
+    controlX,
+    controlZ,
+    controlW * 0.98,
+    controlD * 0.96,
+    corbelMat,
+  );
+  box(controlX, height * 0.9, front - insetZ - 0.8, controlW * 0.85, 1.4, 3.2, '#99a8be', true);
+  // 4 horizontal rows x 8 crisp recessed slit windows across front face + 4 rows x 5 on both sides (batched)
+  for (let row = 0; row < 4; row++) {
+    const wy = controlBase + 1.35 + row * ((controlH - 2.2) / 3.6);
+    for (let col = 0; col < 8; col++) {
+      const wx = controlX - controlW * 0.4 + col * ((controlW * 0.8) / 7);
+      spireBoxCollector.add('win-glass', winGlassMat, wx, wy + 0.29, controlZ + controlD / 2 + 0.04, 0.44, 0.58, 0.06);
+      spireBoxCollector.add('win-brow', winBrowMat, wx, wy + 0.62, controlZ + controlD / 2 + 0.06, 0.52, 0.08, 0.08);
+    }
+    for (const sx of [-1, 1]) {
+      for (let col = 0; col < 5; col++) {
+        const wz = controlZ - controlD * 0.34 + col * ((controlD * 0.68) / 4);
+        spireBoxCollector.add(
+          'win-glass',
+          winGlassMat,
+          controlX + sx * (controlW / 2 + 0.04),
+          wy + 0.29,
+          wz,
+          0.06,
+          0.58,
+          0.38,
+        );
+      }
+    }
+  }
+  // 4 corner lattice/truss spire pylons + central radome atop the giant cantilevered block (batched)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      addLatticeSpireInstances(
+        spireCollectors,
+        controlX + sx * (controlW * 0.44),
+        controlTop + 0.32,
+        controlZ + sz * (controlD * 0.42),
+        2.5,
+        spireMaterials,
       );
     }
-    antenna(x - w * 0.28, base + h + 0.36, z + 0.7, 12);
-    antenna(x + w * 0.25, base + h + 0.36, z - 0.7, 16);
-    antenna(x, base + h + 0.36, z, 9);
   }
-  tower(left + insetX, front - insetZ);
-  tower(right - insetX, front - insetZ, 3.85, 6.1);
-  tower(left + insetX, back + insetZ);
-  tower(right - insetX, back + insetZ, 3.5, 5.2);
+  const cmdDome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.95, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    new THREE.MeshStandardMaterial({ color: '#dce5f0', roughness: 0.48 }),
+  );
+  cmdDome.position.set(controlX, controlTop + 0.32, controlZ);
+  scene.add(cmdDome);
 
-  // Familiar suspended control block. This sits outside the main occupied envelope.
-  const controlBase = height * 0.72,
-    controlTop = height * 1.06;
-  const controlX = worldX(-368),
-    controlZ = front + 0.12;
-  box(controlX, controlBase, controlZ, 14, controlTop - controlBase, 3.1, '#9aa7c0', true);
-  box(controlX, controlTop, controlZ, 14.2, 0.17, 3.25, '#b6c0d0', true);
-  for (let row = 0; row < 6; row++)
-    for (let col = 0; col < 7; col++)
-      box(
-        controlX - 5.4 + col * 1.8,
-        controlBase + 0.6 + (row * (controlTop - controlBase)) / 6,
-        controlZ + 1.56,
-        0.42,
-        0.32,
-        0.03,
-        '#465875',
-      );
-  box(controlX, height * 0.87, front - 1.25, 11, 0.32, 2.1, '#8291a8', true);
-  antenna(controlX - 4, controlTop + 0.18, controlZ, 14);
-  antenna(controlX + 4, controlTop + 0.18, controlZ, 11);
+  spireBoxCollector.flush(scene, undefined, false);
+  spireTipCollector.flush(scene, new THREE.CylinderGeometry(0.008, 0.036, 1, 6), false);
+  spireBeaconCollector.flush(scene, new THREE.SphereGeometry(1, 6, 6), false);
+  fluteCollector.flush(scene, new THREE.CylinderGeometry(0.24, 0.05, 3.6, 8), false);
 
-  const emblem = document.createElement('canvas');
-  emblem.width = 768;
-  emblem.height = 896;
-  const ink = emblem.getContext('2d');
-  ink.strokeStyle = ink.fillStyle = '#3e506b';
-  ink.lineWidth = 5;
-  for (const r of [250, 276, 302]) {
-    ink.beginPath();
-    ink.ellipse(384, 440, r, r * 1.25, 0, 0, Math.PI * 2);
-    ink.stroke();
-  }
-  ink.beginPath();
-  ink.moveTo(384, 155);
-  ink.lineTo(635, 420);
-  ink.lineTo(384, 730);
-  ink.lineTo(133, 420);
-  ink.closePath();
-  ink.fill();
-  ink.fillStyle = '#a5b1c6';
-  ink.textAlign = 'center';
-  ink.font = 'bold 31px Georgia,serif';
-  ink.fillText('DEFENSE', 384, 294);
-  ink.fillText('ORGANIZATION', 384, 339);
-  ink.fillRect(92, 373, 584, 133);
-  ink.fillStyle = '#3e506b';
-  ink.font = 'bold 103px Georgia,serif';
-  ink.fillText('BORDER', 384, 476);
-  ink.fillStyle = '#a5b1c6';
-  ink.font = 'bold 31px Georgia,serif';
-  ink.fillText('MIKADO', 384, 565);
-  ink.fillText('CITY', 384, 607);
-  const emblemTexture = new THREE.CanvasTexture(emblem);
-  emblemTexture.colorSpace = THREE.SRGBColorSpace;
-  emblemTexture.anisotropy = 4;
+  // Monumental exterior facade relief: stepped armored skirt, 45deg shoulder, upper cornice & expansion ribs
+  buildExteriorFacadeDetails({
+    scene,
+    center,
+    width,
+    depth,
+    height,
+    roofY,
+    insetX,
+    insetZ,
+    slopeBox,
+    wallMaterial,
+    landmarkOnly,
+    solidBody,
+  });
+
+  // Official hexagonal BORDER emblems (Border_s2e9.png & BorderHQ_(anime).jpg)
+  const emblemTexture = makeOfficialBorderEmblemTexture();
   const emblemMaterial = new THREE.MeshStandardMaterial({
     map: emblemTexture,
     transparent: true,
-    roughness: 1,
+    roughness: 0.92,
     depthWrite: false,
     polygonOffset: true,
-    polygonOffsetFactor: -1,
+    polygonOffsetFactor: -2,
   });
-  const emblemY = height * 0.53;
-  const frontEmblem = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), emblemMaterial);
-  frontEmblem.position.set(worldX(208), emblemY, front + 0.025 - zInsetAt(emblemY));
-  frontEmblem.rotation.x = -Math.atan(insetZ / height);
+  const emblemY = height * 0.59;
+  const emblemSize = 11.8; // ~189 m diameter cleanly framed above stepped lower skirt & below cornice
+  const slopeTiltZ = Math.atan(insetZ / height);
+  const slopeTiltX = Math.atan(insetX / height);
+  // South Front Emblem (right of gatehouse, balanced opposite the SW cantilevered command block)
+  const frontEmblem = new THREE.Mesh(new THREE.PlaneGeometry(emblemSize, emblemSize), emblemMaterial);
+  frontEmblem.position.set(worldX(220), emblemY, front + 0.12 - zInsetAt(emblemY));
+  frontEmblem.rotation.x = -slopeTiltZ;
   scene.add(frontEmblem);
-  const sideEmblem = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), emblemMaterial);
-  sideEmblem.position.set(right + 0.025 - xInsetAt(emblemY), emblemY, center.z + 0.3);
-  sideEmblem.rotation.y = Math.PI / 2;
-  sideEmblem.rotation.z = Math.atan(insetX / height);
-  scene.add(sideEmblem);
+  // East End Wall Emblem (centered between SE & NE corner towers — iconic BorderHQ_(anime).jpg angle!)
+  const eastEmblem = new THREE.Mesh(new THREE.PlaneGeometry(emblemSize, emblemSize), emblemMaterial);
+  eastEmblem.position.set(right + 0.12 - xInsetAt(emblemY), emblemY, center.z);
+  eastEmblem.rotation.order = 'YXZ';
+  eastEmblem.rotation.y = Math.PI / 2;
+  eastEmblem.rotation.x = -slopeTiltX;
+  scene.add(eastEmblem);
+  // West End Wall Emblem (symmetric on opposite shorter end wall)
+  const westEmblem = new THREE.Mesh(new THREE.PlaneGeometry(emblemSize, emblemSize), emblemMaterial);
+  westEmblem.position.set(left - 0.12 + xInsetAt(emblemY), emblemY, center.z);
+  westEmblem.rotation.order = 'YXZ';
+  westEmblem.rotation.y = -Math.PI / 2;
+  westEmblem.rotation.x = -slopeTiltX;
+  scene.add(westEmblem);
 
   return {
     name: landmarkOnly
@@ -704,7 +757,7 @@ export function createHeadquarters({ scene, box, cylinder, solid, solidBody = fa
     depth,
     height,
     towers: 4,
-    emblems: 2,
+    emblems: 3,
     stoneFoundation: false,
     occupiedWingDepth: solidBody || landmarkOnly ? 0 : thickness * scale,
     basementDepth: -basementY * scale,

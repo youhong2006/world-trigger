@@ -76,6 +76,7 @@ export function createHQController({
   onConsole,
   onTraining,
   onFloorChange,
+  onExteriorRoof = null,
   onSit,
   getMedical,
   getInventory,
@@ -528,6 +529,15 @@ export function createHQController({
     }
     content.append(grid);
     const quick = create('div', 'hq-actions');
+    if (onExteriorRoof) {
+      const roofOutBtn = create('button', '', '直出外部基地真實頂樓（三門市 350 m 全景）');
+      roofOutBtn.type = 'button';
+      roofOutBtn.onclick = () => {
+        close();
+        onExteriorRoof();
+      };
+      quick.append(roofOutBtn);
+    }
     const simBtn = create('button', '', '啟動 SIM-01 藍色網格虛擬訓練場');
     simBtn.type = 'button';
     simBtn.onclick = () => {
