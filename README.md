@@ -2,7 +2,7 @@
 
 以《境界觸發者》為靈感的非官方原創 3D 城市與單人戰鬥網頁。使用 Three.js 與 Vite，無需 API 金鑰或後端服務。
 
-目前版本為 **V1.0.10**，原始 [V1.0.0 備份](https://github.com/youhong2006/world-trigger/tree/V1.0.0) 保留。後續修正依序增加為 V1.0.11、V1.0.12；完整備份與版本規則見 [版本紀錄](docs/versioning.md)。
+目前版本為 **V1.0.11**，原始 [V1.0.0 備份](https://github.com/youhong2006/world-trigger/tree/V1.0.0) 保留。後續修正依序增加為 V1.0.12、V1.0.13；完整備份與版本規則見 [版本紀錄](docs/versioning.md)。
 
 > **Unity 6（URP 17 動漫渲染版）已同步收錄於 [`unity/`](unity/README.md)**：支援本機 Unity 6 直接開啟、一鍵自動組裝三門市與 BORDER 14 層總部場景、實機 Play 測試、一鍵打包 WebGL 並透過 `scripts/sync-unity-backup.bat`（或 `.sh`）自動備份至 GitHub 與同步發布至 **GitHub Pages (`/world-trigger/unity/`)** 與 **itch.io (`youhong2006/world-trigger:html5`)**。詳細教學請見 [Unity 6 開發與發布指南](unity/README.md)。
 

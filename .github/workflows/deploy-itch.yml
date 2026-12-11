@@ -1,11 +1,24 @@
-name: Deploy Unity WebGL to itch.io
+name: Deploy World Trigger to itch.io
 
 on:
   push:
     branches: [main]
     paths:
       - 'unity/WebGLBuild/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - '.github/workflows/deploy-itch.yml'
   workflow_dispatch:
+    inputs:
+      channel:
+        description: 'itch.io channel name (default: html5)'
+        required: false
+        default: 'html5'
+      target:
+        description: 'itch.io target user/project (default: youhong2006/world-trigger)'
+        required: false
+        default: 'youhong2006/world-trigger'
 
 jobs:
   push-itch:
@@ -14,19 +27,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify Unity WebGL build exists
-        id: check_build
-        run: |
-          if [ -f unity/WebGLBuild/index.html ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "unity/WebGLBuild/index.html not found. Build WebGL in Unity first (BORDER -> 2. 一鍵建置網頁版)."
-          fi
-
       - name: Check BUTLER_API_KEY secret
         id: check_secret
-        if: steps.check_build.outputs.exists == 'true'
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
@@ -34,15 +36,45 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "BUTLER_API_KEY not set in GitHub Secrets yet. Skipping itch.io push (GitHub Pages /unity/ still deploys)."
+            echo "BUTLER_API_KEY is not configured in GitHub Repository Secrets yet. Skipping itch.io push."
           fi
 
-      - name: Push Unity WebGL build to itch.io via butler
-        if: steps.check_build.outputs.exists == 'true' && steps.check_secret.outputs.configured == 'true'
+      - name: Select build source (Unity WebGL or Three.js HTML5)
+        id: select_source
+        if: steps.check_secret.outputs.configured == 'true'
+        run: |
+          if [ -f unity/WebGLBuild/index.html ]; then
+            echo "mode=unity" >> "$GITHUB_OUTPUT"
+            echo "dir=unity/WebGLBuild" >> "$GITHUB_OUTPUT"
+            echo "Using Unity 6 WebGL build (unity/WebGLBuild)."
+          else
+            echo "mode=web" >> "$GITHUB_OUTPUT"
+            echo "dir=dist-itch" >> "$GITHUB_OUTPUT"
+            echo "No Unity WebGL build found yet; building playable Three.js HTML5 bundle for itch.io."
+          fi
+
+      - name: Set up Node.js for HTML5 fallback build
+        if: steps.check_secret.outputs.configured == 'true' && steps.select_source.outputs.mode == 'web'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Build itch.io relative-base HTML5 bundle
+        if: steps.check_secret.outputs.configured == 'true' && steps.select_source.outputs.mode == 'web'
+        run: |
+          npm ci
+          npm run build:itch
+
+      - name: Push HTML5 build to itch.io via butler
+        if: steps.check_secret.outputs.configured == 'true'
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ inputs.target || 'youhong2006/world-trigger' }}
+          ITCH_CHANNEL: ${{ inputs.channel || 'html5' }}
+          BUILD_DIR: ${{ steps.select_source.outputs.dir }}
         run: |
           curl -L -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
           unzip -q butler.zip
           chmod +x butler
-          ./butler push unity/WebGLBuild youhong2006/world-trigger:html5
+          ./butler push "$BUILD_DIR" "${ITCH_TARGET}:${ITCH_CHANNEL}"
