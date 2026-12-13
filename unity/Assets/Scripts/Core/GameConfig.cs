@@ -136,18 +136,33 @@ namespace BorderFieldSystem
     public class WeaponTuneConfig
     {
         public TriggerType type = TriggerType.Asteroid;
-        public int count = 8; // 1, 8, or 27
+        public int count = 8; // 1, 8, 27, or 64
         public FireMode mode = FireMode.Volley;
         public float damage = 14f;
-        public float speed = 72f;
+        public float speed = 110f;
         public float range = 220f;
+        public float spreadRadius = 1.8f;
         public float spreadDeg = 3f;
         public float delay = 0f;
         public float burstInterval = 0.07f;
         public bool assistAim = false;
-        public string pathId = "arc-right";
+        public string pathId = "route-1";
+        public string routeSource = "preset";   // "preset" | "custom"
+        public string routePreset = "right";    // "direct" | "left" | "right" | "above" | "flank"
+        public string houndRoute = "above";     // TrajectoryPlan.HoundRouteOptions
+        public string tracking = "medium";      // "high" | "medium" | "low" | "high-low-low" | "low-high-low" | "low-low-high" | "custom"
+        public float[] trackingCustom = new[] { 0.5f, 0.5f, 0.5f };
+        public string speedPreset = "medium";   // "high" | "medium" | "low" | "custom"
+        public float customSpeed = 110f;
 
-        public WeaponTuneConfig Clone() => (WeaponTuneConfig)MemberwiseClone();
+        public WeaponTuneConfig Clone()
+        {
+            var copy = (WeaponTuneConfig)MemberwiseClone();
+            copy.trackingCustom = trackingCustom != null && trackingCustom.Length == 3
+                ? (float[])trackingCustom.Clone()
+                : new[] { 0.5f, 0.5f, 0.5f };
+            return copy;
+        }
     }
 
     [Serializable]
@@ -182,6 +197,9 @@ namespace BorderFieldSystem
         public float cameraDistance = 4.2f;
         public float cameraFov = 60f;
         public bool animeOutlineEnabled = true;
+        public bool shadowsEnabled = true;
+        public bool showMinimap = true;
+        public bool showFps = false;
         public float masterVolume = 0.7f;
         public bool muted = false;
     }

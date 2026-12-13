@@ -102,12 +102,23 @@ namespace BorderFieldSystem
             config.type = type;
             config.count = NormalizeSplitCount(config.count);
             config.damage = Mathf.Clamp(config.damage, 2f, 60f);
-            config.speed = Mathf.Clamp(config.speed, 35f, 180f);
+            config.speed = Mathf.Clamp(config.speed, 15f, 180f);
             config.range = Mathf.Clamp(config.range, 40f, 400f);
+            config.spreadRadius = Mathf.Clamp(config.spreadRadius, 0.25f, 3.5f);
             config.spreadDeg = Mathf.Clamp(config.spreadDeg, 0f, 12f);
             config.delay = Mathf.Clamp(config.delay, 0f, 2f);
             config.burstInterval = Mathf.Clamp(config.burstInterval, 0.03f, 0.35f);
-            config.pathId = TrajectoryPlan.NormalizePathId(config.pathId);
+            config.routeSource = string.Equals(config.routeSource, "custom", StringComparison.OrdinalIgnoreCase) ? "custom" : "preset";
+            config.routePreset = TrajectoryPlan.NormalizePresetId(config.routePreset);
+            if (string.IsNullOrWhiteSpace(config.houndRoute)) config.houndRoute = "above";
+            if (string.IsNullOrWhiteSpace(config.tracking)) config.tracking = "medium";
+            if (config.trackingCustom == null || config.trackingCustom.Length != 3)
+                config.trackingCustom = new[] { 0.5f, 0.5f, 0.5f };
+            for (int i = 0; i < 3; i++) config.trackingCustom[i] = Mathf.Clamp01(config.trackingCustom[i]);
+            if (string.IsNullOrWhiteSpace(config.speedPreset)) config.speedPreset = "medium";
+            config.customSpeed = Mathf.Clamp(config.customSpeed, 15f, 180f);
+            if (string.IsNullOrWhiteSpace(config.pathId))
+                config.pathId = TrajectoryPlan.CustomPaths.Count > 0 ? TrajectoryPlan.CustomPaths[0].id : "route-1";
 
             _weaponConfigs[type] = config.Clone();
             SaveToPrefs();
@@ -189,7 +200,15 @@ namespace BorderFieldSystem
             OnArmoryChanged?.Invoke();
         }
 
-        public void CycleSplitCount()
+        public static int NextSplitCount(int count) => count switch
+        {
+            1 => 8,
+            8 => 27,
+            27 => 64,
+            _ => 1
+        };
+
+        public void CycleSplitCount(bool both = false)
         {
             TriggerType target = SelectedFireTrigger;
             if (!IsShootingTrigger(target))
@@ -200,12 +219,12 @@ namespace BorderFieldSystem
             }
 
             WeaponTuneConfig cfg = GetWeaponConfig(target);
-            cfg.count = cfg.count switch
+            cfg.count = NextSplitCount(cfg.count);
+            if (both)
             {
-                1 => 8,
-                8 => 27,
-                _ => 1
-            };
+                TriggerType second = GetUsableTrigger(FireSide == TriggerSide.Main ? TriggerSide.Sub : TriggerSide.Main);
+                if (IsShootingTrigger(second)) GetWeaponConfig(second).count = cfg.count;
+            }
 
             SaveToPrefs();
             OnArmoryChanged?.Invoke();
@@ -254,6 +273,42 @@ namespace BorderFieldSystem
             return true;
         }
 
+        public bool RenameCurrentProfile(string newName)
+        {
+            EnsureDefaults();
+            string clean = string.IsNullOrWhiteSpace(newName) ? "未命名配裝" : newName.Trim();
+            if (clean.Length > 30) clean = clean.Substring(0, 30);
+            CurrentProfile.name = clean;
+            SaveToPrefs();
+            OnArmoryChanged?.Invoke();
+            return true;
+        }
+
+        public bool CreateMeleeHybridPreset()
+        {
+            EnsureDefaults();
+            if (_profiles.Count >= MaxProfiles) return false;
+            var hybrid = new LoadoutProfile
+            {
+                id = $"hybrid-{DateTime.UtcNow.Ticks % 100000}",
+                name = "近戰混合",
+                mainSlots = new[] { TriggerType.Blade, TriggerType.Asteroid, TriggerType.Viper, TriggerType.Meteor },
+                subSlots = new[] { TriggerType.Shield, TriggerType.Grasshopper, TriggerType.Hound, TriggerType.None },
+                activeMain = 0,
+                activeSub = 0,
+                fireSide = TriggerSide.Main
+            };
+            _profiles.Add(hybrid);
+            ActiveProfileIndex = _profiles.Count - 1;
+            SaveToPrefs();
+            OnArmoryChanged?.Invoke();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.Notify("已建立「近戰混合」配裝 · 6 啟動蚱蜢、5 切回盾");
+            }
+            return true;
+        }
+
         public bool DeleteProfile(int index)
         {
             EnsureDefaults();
@@ -277,7 +332,12 @@ namespace BorderFieldSystem
             if (IsShootingTrigger(activeFire))
             {
                 WeaponTuneConfig cfg = GetWeaponConfig(activeFire);
-                detail = $" | 分割 {cfg.count} | 彈道 {TrajectoryPlan.GetDisplayName(cfg.pathId)}";
+                if (activeFire == TriggerType.Viper)
+                    detail = $" | 分割 {cfg.count} | 路線 {TrajectoryPlan.GetViperRouteDisplayName(cfg)}";
+                else if (activeFire == TriggerType.Hound)
+                    detail = $" | 分割 {cfg.count} | {TrajectoryPlan.GetHoundRouteDisplayName(cfg.houndRoute)} · 追蹤 {TrajectoryPlan.GetTrackingDisplayName(cfg.tracking)}";
+                else
+                    detail = $" | 分割 {cfg.count}";
             }
 
             return $"[{p.name}] 主：{GameConfig.TriggerDisplayName(main)} / 副：{GameConfig.TriggerDisplayName(sub)}（鎖定：{fireSideTag}{detail}）";
@@ -339,7 +399,16 @@ namespace BorderFieldSystem
                                     if (cfg != null && IsShootingTrigger(cfg.type))
                                     {
                                         cfg.count = NormalizeSplitCount(cfg.count);
-                                        cfg.pathId = TrajectoryPlan.NormalizePathId(cfg.pathId);
+                                        cfg.speed = Mathf.Clamp(cfg.speed, 15f, 180f);
+                                        cfg.spreadRadius = cfg.spreadRadius > 0f ? Mathf.Clamp(cfg.spreadRadius, 0.25f, 3.5f) : 1.8f;
+                                        if (string.IsNullOrWhiteSpace(cfg.routePreset)) cfg.routePreset = TrajectoryPlan.NormalizePresetId(cfg.pathId);
+                                        if (string.IsNullOrWhiteSpace(cfg.routeSource)) cfg.routeSource = "preset";
+                                        if (string.IsNullOrWhiteSpace(cfg.houndRoute)) cfg.houndRoute = "above";
+                                        if (string.IsNullOrWhiteSpace(cfg.tracking)) cfg.tracking = "medium";
+                                        if (cfg.trackingCustom == null || cfg.trackingCustom.Length != 3)
+                                            cfg.trackingCustom = new[] { 0.5f, 0.5f, 0.5f };
+                                        if (string.IsNullOrWhiteSpace(cfg.speedPreset)) cfg.speedPreset = "medium";
+                                        if (cfg.customSpeed < 15f) cfg.customSpeed = cfg.speed;
                                         _weaponConfigs[cfg.type] = cfg;
                                     }
                                 }
@@ -426,13 +495,17 @@ namespace BorderFieldSystem
                     count = 8,
                     mode = FireMode.Volley,
                     damage = 12f,
-                    speed = 82f,
+                    speed = 110f,
                     range = 220f,
                     spreadDeg = 1.8f,
                     delay = 0f,
                     burstInterval = 0.07f,
                     assistAim = false,
-                    pathId = "arc-right"
+                    pathId = "route-1",
+                    routeSource = "preset",
+                    routePreset = "right",
+                    speedPreset = "medium",
+                    customSpeed = 110f
                 };
             }
 
@@ -444,13 +517,18 @@ namespace BorderFieldSystem
                     count = 8,
                     mode = FireMode.Burst,
                     damage = 11f,
-                    speed = 76f,
+                    speed = 110f,
                     range = 250f,
                     spreadDeg = 3.5f,
                     delay = 0f,
                     burstInterval = 0.075f,
                     assistAim = true,
-                    pathId = "overhead-dive"
+                    pathId = "above",
+                    houndRoute = "above",
+                    tracking = "medium",
+                    trackingCustom = new[] { 0.5f, 0.5f, 0.5f },
+                    speedPreset = "medium",
+                    customSpeed = 110f
                 };
             }
 
@@ -493,7 +571,7 @@ namespace BorderFieldSystem
         {
             if (count <= 1) return 1;
             if (count <= 8) return 8;
-            return 27;
+            return count <= 27 ? 27 : 64;
         }
     }
 }

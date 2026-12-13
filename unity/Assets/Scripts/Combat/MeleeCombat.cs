@@ -37,7 +37,9 @@ namespace BorderFieldSystem
             public GameObject Root;
             public float Elapsed;
             public float Duration;
-            public float StartAngle;
+            public float Radius;
+            public Quaternion PlaneRotation;
+            public Transform Beam;
             public float SweepAngle;
         }
 
@@ -45,6 +47,7 @@ namespace BorderFieldSystem
         private static readonly MoveSpec Light2 = new MoveSpec("light2", 0.10f, 0.13f, 0.21f, 22f, 3.05f, 128f, 0.2f, false);
         private static readonly MoveSpec Light3 = new MoveSpec("light3", 0.16f, 0.15f, 0.30f, 30f, 3.35f, 138f, 0.3f, false);
         private static readonly MoveSpec Aerial = new MoveSpec("aerial", 0.10f, 0.18f, 0.24f, 26f, 3.15f, 130f, 0.25f, false);
+        private static readonly MoveSpec Senku = new MoveSpec("senku", 0f, 0.17f, 0.52f, 58f, 22f, 116f, 2f, true);
         private static readonly MoveSpec Heavy = new MoveSpec("heavy", 0.20f, 0.17f, 0.36f, 44f, 3.75f, 108f, 0.5f, true);
 
         [Header("References")]
@@ -82,11 +85,32 @@ namespace BorderFieldSystem
         private readonly HashSet<ITargetable> _hitThisSwing = new HashSet<ITargetable>();
         private readonly List<SlashVisual> _slashVisuals = new List<SlashVisual>();
 
+        private Mesh _edgeMesh;
         private Mesh _slashArcMesh;
         private Mesh _shieldHexMesh;
         private Material _slashMat;
         private Material _shieldMat;
         private GameObject _shieldVisual;
+        private GameObject _sphere;
+        private Material _gold;
+        private Material _sphereMat;
+        private Quaternion _swingPlane;
+        private bool _coverChecked;
+
+        public bool IsFullGuard { get; private set; }
+        public bool WantsFullGuard
+        {
+            get
+            {
+                if (triggerArmory == null || !triggerArmory.HasActive(TriggerType.Shield)) return false;
+                bool twoShields = triggerArmory.GetUsableTrigger(TriggerSide.Main) == TriggerType.Shield
+                               && triggerArmory.GetUsableTrigger(TriggerSide.Sub) == TriggerType.Shield;
+                if (twoShields) return Input.GetKey(KeyCode.X) || Input.GetMouseButton(1);
+                BattleBody body = GameManager.Instance?.BattleBody;
+                return Input.GetKey(KeyCode.X) && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+                    && (body == null || (body.IsSideUsable(TriggerSide.Main) && body.IsSideUsable(TriggerSide.Sub)));
+            }
+        }
 
         public bool IsAttacking => _isAttacking;
         public bool IsChargingHeavy => _isChargingHeavy;
@@ -109,6 +133,10 @@ namespace BorderFieldSystem
         {
             ResetAll();
             if (_shieldVisual != null) Destroy(_shieldVisual);
+            if (_sphere != null) Destroy(_sphere);
+            if (_gold != null) Destroy(_gold);
+            if (_sphereMat != null) Destroy(_sphereMat);
+            if (_edgeMesh != null) Destroy(_edgeMesh);
             if (_slashArcMesh != null) Destroy(_slashArcMesh);
             if (_shieldHexMesh != null) Destroy(_shieldHexMesh);
             if (_slashMat != null) Destroy(_slashMat);
@@ -130,7 +158,8 @@ namespace BorderFieldSystem
 
         private void BuildVisualAssets()
         {
-            _slashArcMesh = BuildCrescentSlashMesh(2.5f, 1.75f, 118f, 18);
+            _edgeMesh = BuildCrescentSlashMesh(1f, 0.945f, 106f, 32);
+            _slashArcMesh = BuildCrescentSlashMesh(1f, 0.64f, 106f, 32);
             _shieldHexMesh = BuildHexShieldMesh(0.95f);
 
             Color cyan = GameConfig.TacticalCyan;
@@ -139,24 +168,61 @@ namespace BorderFieldSystem
                 cyan * 3.4f,
                 transparent: true);
 
-            _shieldMat = GameManager.CreateTrionMaterial(
-                new Color(cyan.r, cyan.g, cyan.b, 0.34f),
-                cyan * 1.85f,
-                transparent: true);
+            _shieldMat = BorderCombatVFX.Instance != null
+                ? BorderCombatVFX.Instance.CreateHoloMaterial(cyan, 0.48f, 1.85f)
+                : GameManager.CreateTrionMaterial(
+                    new Color(cyan.r, cyan.g, cyan.b, 0.42f),
+                    cyan * 2.2f,
+                    transparent: true);
 
             _shieldVisual = new GameObject("TrionShieldBarrier");
             MeshFilter mf = _shieldVisual.AddComponent<MeshFilter>();
             mf.sharedMesh = _shieldHexMesh;
             MeshRenderer mr = _shieldVisual.AddComponent<MeshRenderer>();
             mr.sharedMaterial = _shieldMat;
+
+            // Glowing hexagonal perimeter rim frame matching src/battle-visuals.js shieldEdge
+            var rimGo = new GameObject("ShieldRim");
+            rimGo.transform.SetParent(_shieldVisual.transform, false);
+            LineRenderer lr = rimGo.AddComponent<LineRenderer>();
+            lr.useWorldSpace = false;
+            lr.loop = true;
+            lr.positionCount = 6;
+            lr.startWidth = 0.055f;
+            lr.endWidth = 0.055f;
+            lr.sharedMaterial = _slashMat;
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (i * 60f + 30f) * Mathf.Deg2Rad;
+                lr.SetPosition(i, new Vector3(Mathf.Cos(a) * 0.98f, Mathf.Sin(a) * 0.98f, 0f));
+            }
+
             _shieldVisual.SetActive(false);
+            _shieldVisual.transform.SetParent(transform, true);
+            _gold = GameManager.CreateTrionMaterial(new Color(1f, 0.78f, 0.18f), new Color(3.5f, 2.3f, 0.38f));
+            _sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            _sphere.name = "Full Guard";
+            _sphere.GetComponent<Collider>().enabled = false;
+            Destroy(_sphere.GetComponent<Collider>());
+            _sphere.transform.SetParent(transform, false);
+            _sphere.transform.localScale = Vector3.one * 3.1f;
+            _sphereMat = BorderCombatVFX.Instance != null
+                ? BorderCombatVFX.Instance.CreateHoloMaterial(cyan, 0.22f, 1.35f)
+                : GameManager.CreateTrionMaterial(new Color(cyan.r, cyan.g, cyan.b, 0.20f), cyan, true);
+            _sphere.GetComponent<MeshRenderer>().sharedMaterial = _sphereMat;
+            _sphere.SetActive(false);
         }
 
         private void Update()
         {
             GameManager gm = GameManager.Instance;
             float dt = Time.deltaTime;
-            if (dt <= 0f || (gm != null && gm.IsPaused)) return;
+            if (gm != null && gm.IsPaused) return;
+            if (dt <= 0f)
+            {
+                if (_isChargingHeavy && !Input.GetKey(KeyCode.G)) _isChargingHeavy = false;
+                return;
+            }
 
             UpdateSlashVisuals(dt);
 
@@ -194,7 +260,7 @@ namespace BorderFieldSystem
             }
 
             // Shield / Guard hold via X or Right-Click (when Right-Click isn't splitting a prepared shooting cube)
-            bool preparedCubeOnFireSide = shootingSystem != null && shootingSystem.HasPreparedCube(triggerArmory.FireSide);
+            bool preparedCubeOnFireSide = shootingSystem != null && shootingSystem.HasAnyPreparedCube;
             bool wantsGuard = (Input.GetKey(KeyCode.X) || (Input.GetMouseButton(1) && !preparedCubeOnFireSide))
                 && (hasShield || hasBlade)
                 && _guardLockTimer <= 0f
@@ -208,7 +274,7 @@ namespace BorderFieldSystem
                 _guardElapsed += dt;
                 if (hasShield && trionCore != null)
                 {
-                    if (!trionCore.Drain(GameConfig.ShieldDrainPerSec * dt))
+                    if (!trionCore.Drain(GameConfig.ShieldDrainPerSec * dt * (IsFullGuard ? 2f : 1f)))
                     {
                         TriggerGuardBreak();
                     }
@@ -219,6 +285,9 @@ namespace BorderFieldSystem
             // Heavy armor-break charge via hold G
             if (hasBlade && !_isGuarding)
             {
+                if (Input.GetKeyDown(KeyCode.H) && !_isAttacking && !_isChargingHeavy)
+                    StartMeleeMove(Senku, 1f);
+
                 if (Input.GetKeyDown(KeyCode.G) && !_isAttacking)
                 {
                     _isChargingHeavy = true;
@@ -244,7 +313,7 @@ namespace BorderFieldSystem
             }
 
             // Left-Click 3-hit light combo + aerial slash when Blade is active & selected (or no shooting trigger active on fireSide)
-            if (hasBlade && !_isGuarding && !_isChargingHeavy && Input.GetMouseButtonDown(0))
+            if (hasBlade && !_isGuarding && !_isChargingHeavy && Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked)
             {
                 TriggerType fireTrigger = triggerArmory.GetUsableTrigger(triggerArmory.FireSide);
                 bool meleeOwnsClick = fireTrigger == TriggerType.Blade
@@ -307,6 +376,7 @@ namespace BorderFieldSystem
             _isAttacking = true;
             _attackElapsed = 0f;
             _attackHitApplied = false;
+            _coverChecked = false;
             _bufferedLight = false;
             _hitThisSwing.Clear();
 
@@ -316,6 +386,8 @@ namespace BorderFieldSystem
             }
 
             SpawnSlashVisual(move);
+            playerMotor?.TriggerSwordAttack();
+            BorderAudioSystem.Instance?.PlaySwing(move.ArmorBreak);
             OnMeleeSwing?.Invoke(move.Name);
         }
 
@@ -323,9 +395,10 @@ namespace BorderFieldSystem
         {
             if (!_isAttacking) return;
 
+            float previous = _attackElapsed;
             _attackElapsed += dt;
 
-            if (_attackElapsed >= _currentMove.Windup && _attackElapsed <= _currentMove.Windup + _currentMove.Active)
+            if (_attackElapsed >= _currentMove.Windup && previous <= _currentMove.Windup + _currentMove.Active)
             {
                 EvaluateMeleeHitWindow();
             }
@@ -349,10 +422,19 @@ namespace BorderFieldSystem
             if (playerMotor == null) return;
             TargetRegistry.GetAliveTargets(_targetBuffer);
 
-            float yaw = cameraRig != null ? cameraRig.YawDeg : playerMotor.YawDeg;
-            Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            Vector3 forward = _swingPlane * Vector3.forward;
             Vector3 origin = playerMotor.transform.position + Vector3.up * 1.2f;
             float halfArc = _currentMove.ArcAngleDeg * 0.5f;
+            if (!_coverChecked)
+            {
+                _coverChecked = true;
+                if (TacticalCover.Sweep(origin, _swingPlane, _currentMove.Reach, halfArc, occlusionMask))
+                {
+                    HitStop();
+                    cameraRig?.AddShake(0.22f);
+                    BorderAudioSystem.Instance?.PlayHit(true);
+                }
+            }
 
             for (int i = 0; i < _targetBuffer.Count; i++)
             {
@@ -362,6 +444,7 @@ namespace BorderFieldSystem
                 Vector3 toTarget = target.AimPoint - origin;
                 float dist = toTarget.magnitude;
                 if (dist > _currentMove.Reach + 0.65f) continue;
+                if (_currentMove.Name == Senku.Name && Mathf.Abs(Vector3.Dot(toTarget, _swingPlane * Vector3.up)) > 1.3f) continue;
 
                 Vector3 flatDir = new Vector3(toTarget.x, 0f, toTarget.z);
                 if (flatDir.sqrMagnitude > 0.001f)
@@ -375,7 +458,10 @@ namespace BorderFieldSystem
 
                 _hitThisSwing.Add(target);
                 target.TakeDamage(_currentMove.Damage, _currentMove.ArmorBreak);
-                _attackHitApplied = true;
+                HitStop();
+                BorderCombatVFX.Instance?.SpawnShockwave(target.AimPoint, _currentMove.ArmorBreak ? new Color(1f, 0.78f, 0.32f, 1f) : GameConfig.TacticalCyan, 0.2f, _currentMove.ArmorBreak ? 2.4f : 1.5f, 0.24f);
+                BorderCombatVFX.Instance?.SpawnSparkBurst(target.AimPoint, !_currentMove.ArmorBreak, _currentMove.ArmorBreak ? 14 : 8, 6.2f);
+                BorderAudioSystem.Instance?.PlayHit(true);
 
                 if (cameraRig != null)
                 {
@@ -383,10 +469,13 @@ namespace BorderFieldSystem
                 }
             }
 
-            if (_attackHitApplied && _currentMove.ArmorBreak)
-            {
-                _attackHitApplied = false;
-            }
+        }
+
+        private void HitStop()
+        {
+            if (_attackHitApplied) return;
+            _attackHitApplied = true;
+            GameManager.Instance?.BeginHitStop();
         }
 
         private bool IsOccludedByWall(Vector3 origin, Vector3 targetPoint, ITargetable target)
@@ -400,6 +489,7 @@ namespace BorderFieldSystem
                 if (col == null) continue;
                 if (col.transform.IsChildOf(playerMotor.transform)) continue;
                 if (col.GetComponentInParent<ITargetable>() == target) continue;
+                if (_currentMove.Name == Senku.Name && col.GetComponentInParent<TacticalCover>() != null) continue;
                 return true;
             }
             return false;
@@ -432,6 +522,9 @@ namespace BorderFieldSystem
 
             // Directional 18 m/s burst with NO invulnerability frames
             playerMotor.ApplyImpulse(new Vector3(dir.x * dodgeSpeed, 1.2f, dir.z * dodgeSpeed));
+            playerMotor.TriggerDodgeRoll();
+            BorderCombatVFX.Instance?.SpawnShockwave(playerMotor.transform.position + Vector3.up * 0.9f, GameConfig.TacticalCyan, 0.3f, 1.8f, 0.22f);
+            BorderAudioSystem.Instance?.PlayDodge();
             if (cameraRig != null) cameraRig.AddShake(0.10f);
         }
 
@@ -455,7 +548,7 @@ namespace BorderFieldSystem
             else toAttacker.Normalize();
 
             // Frontal cone check
-            if (Vector3.Dot(forward, toAttacker) < 0.25f)
+            if (!IsFullGuard && Vector3.Dot(forward, toAttacker) < 0.25f)
             {
                 return damage;
             }
@@ -463,13 +556,19 @@ namespace BorderFieldSystem
             bool hasBlade = triggerArmory != null && triggerArmory.HasActive(TriggerType.Blade);
             bool hasShield = triggerArmory != null && triggerArmory.HasActive(TriggerType.Shield);
 
-            // 0.18s frontal parry window
+            Vector3 center = playerMotor.transform.position + Vector3.up * 1.05f;
+            Vector3 contact = IsFullGuard ? center + (attackerPos - center).normalized * 1.55f : center + forward * 0.95f;
+            // 0.18s parry window
             if (_guardElapsed <= GameConfig.ParryWindowSec && (hasBlade || hasShield))
             {
                 parried = true;
                 blocked = true;
                 if (cameraRig != null) cameraRig.AddShake(0.35f);
                 if (GameManager.Instance != null) GameManager.Instance.Notify("完美彈反 (PARRY)！");
+                Vector3 parryPos = contact;
+                BorderCombatVFX.Instance?.SpawnShockwave(parryPos, new Color(0.75f, 1f, 1f, 1f), 0.3f, 3.2f, 0.30f);
+                BorderCombatVFX.Instance?.SpawnSparkBurst(parryPos, true, 16, 7.5f);
+                BorderAudioSystem.Instance?.PlayParry();
                 StaggerNearbyAttacker(attackerPos);
                 OnParry?.Invoke(attackerPos);
                 return 0f;
@@ -483,6 +582,9 @@ namespace BorderFieldSystem
             }
 
             blocked = true;
+            Vector3 blockPos = contact;
+            BorderCombatVFX.Instance?.SpawnShockwave(blockPos, GameConfig.TacticalCyan, 0.2f, 1.6f, 0.20f);
+            BorderAudioSystem.Instance?.PlayBlock();
             if (cameraRig != null) cameraRig.AddShake(0.16f);
             return hasShield ? 0f : damage * 0.18f;
         }
@@ -506,6 +608,13 @@ namespace BorderFieldSystem
         {
             SetGuardState(false);
             _guardLockTimer = 0.7f;
+            if (playerMotor != null)
+            {
+                Vector3 pos = playerMotor.transform.position + Vector3.up * 1.15f;
+                BorderCombatVFX.Instance?.SpawnShockwave(pos, new Color(1.0f, 0.68f, 0.24f, 1f), 0.4f, 2.8f, 0.35f);
+                BorderCombatVFX.Instance?.SpawnSparkBurst(pos, false, 16, 7.2f);
+            }
+            BorderAudioSystem.Instance?.PlayGuardBreak();
             if (cameraRig != null) cameraRig.AddShake(0.4f);
             if (GameManager.Instance != null) GameManager.Instance.Notify("防禦崩潰！");
             OnGuardBreak?.Invoke();
@@ -525,9 +634,11 @@ namespace BorderFieldSystem
                 _guardElapsed = 0f;
             }
 
+            IsFullGuard = _isGuarding && WantsFullGuard;
+            if (_sphere != null) _sphere.SetActive(IsFullGuard);
             if (_shieldVisual != null)
             {
-                _shieldVisual.SetActive(_isGuarding);
+                _shieldVisual.SetActive(_isGuarding && !IsFullGuard);
                 if (_isGuarding) UpdateShieldVisualTransform();
             }
         }
@@ -537,6 +648,7 @@ namespace BorderFieldSystem
             if (_shieldVisual == null || playerMotor == null) return;
             float yaw = cameraRig != null ? cameraRig.YawDeg : playerMotor.YawDeg;
             Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+            _sphere.transform.position = playerMotor.transform.position + Vector3.up * 1.05f;
             _shieldVisual.transform.position = playerMotor.transform.position + Vector3.up * 1.15f + (rot * Vector3.forward) * 0.95f;
             _shieldVisual.transform.rotation = rot;
         }
@@ -562,17 +674,37 @@ namespace BorderFieldSystem
             };
 
             go.transform.position = playerMotor.transform.position + Vector3.up * 1.22f;
-            go.transform.rotation = Quaternion.Euler(0f, yaw, roll);
-            float scale = move.ArmorBreak ? 1.35f : 1.0f;
-            go.transform.localScale = Vector3.one * scale;
-
+            _swingPlane = Quaternion.Euler(0f, yaw, roll);
+            go.transform.rotation = _swingPlane;
+            go.transform.localScale = Vector3.one * move.Reach;
+            bool extended = move.Name == Senku.Name;
+            var edge = new GameObject("Gold arc");
+            edge.transform.SetParent(go.transform, false);
+            edge.transform.localScale = Vector3.one * 1.035f;
+            edge.AddComponent<MeshFilter>().sharedMesh = _edgeMesh;
+            edge.AddComponent<MeshRenderer>().sharedMaterial = _gold;
+            // Offset the accent to keep the luminous edge visible from both sides.
+            edge.transform.localPosition = Vector3.up * 0.002f;
+            Transform beam = null;
+            if (extended)
+            {
+                beam = GameObject.CreatePrimitive(PrimitiveType.Cube).transform;
+                beam.GetComponent<Collider>().enabled = false;
+                Destroy(beam.GetComponent<Collider>());
+                beam.name = "Senku";
+                beam.SetParent(go.transform, false);
+                beam.localScale = new Vector3(0.006f, 0.006f, 1f);
+                beam.localPosition = Vector3.forward * 0.5f;
+                beam.GetComponent<MeshRenderer>().sharedMaterial = _gold;
+            }
             _slashVisuals.Add(new SlashVisual
             {
                 Root = go,
-                Elapsed = 0f,
-                Duration = 0.22f,
-                StartAngle = -35f,
-                SweepAngle = 75f
+                Duration = move.Windup + move.Active + 0.06f,
+                Radius = move.Reach,
+                PlaneRotation = _swingPlane,
+                Beam = beam,
+                SweepAngle = move.ArcAngleDeg
             });
         }
 
@@ -590,9 +722,15 @@ namespace BorderFieldSystem
                     {
                         sv.Root.transform.position = playerMotor.transform.position + Vector3.up * 1.22f;
                     }
-                    sv.Root.transform.Rotate(Vector3.up, (sv.SweepAngle / sv.Duration) * dt, Space.Self);
-                    float fadeScale = Mathf.Lerp(1.05f, 0.25f, t * t);
-                    sv.Root.transform.localScale = new Vector3(1.1f, fadeScale, 1.1f);
+                    float sweep = Mathf.SmoothStep(-0.5f, 0.5f, Mathf.Clamp01(t * 1.35f)) * sv.SweepAngle;
+                    sv.Root.transform.rotation = sv.PlaneRotation * Quaternion.Euler(0f, sweep * 0.38f, 0f);
+                    if (sv.Beam != null)
+                    {
+                        Quaternion beamRotation = Quaternion.Euler(0f, sweep * 0.62f, 0f);
+                        sv.Beam.localRotation = beamRotation;
+                        sv.Beam.localPosition = beamRotation * Vector3.forward * 0.5f;
+                    }
+                    sv.Root.transform.localScale = Vector3.one * (sv.Radius * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.72f) / 0.28f)));
                 }
 
                 if (sv.Elapsed >= sv.Duration)

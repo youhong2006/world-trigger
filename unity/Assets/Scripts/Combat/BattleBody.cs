@@ -99,6 +99,7 @@ namespace BorderFieldSystem
             _health[part] = next;
 
             OnPartDamaged?.Invoke(part, dmg);
+            BorderAudioSystem.Instance?.PlayHurt();
 
             bool newlySevered = prev > 0f && next <= 0f;
             if (newlySevered)

@@ -32,12 +32,18 @@ namespace BorderFieldSystem
         private bool _hasGroundedParam;
         private bool _hasCrouchedParam;
         private bool _hasVerticalVelParam;
+        private bool _hasSwordEquippedParam;
+        private bool _hasAttackParam;
+        private bool _hasDodgeParam;
         private bool _animatorParamsChecked;
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int GroundedHash = Animator.StringToHash("Grounded");
         private static readonly int CrouchedHash = Animator.StringToHash("Crouched");
         private static readonly int VerticalVelocityHash = Animator.StringToHash("VerticalVelocity");
+        private static readonly int SwordEquippedHash = Animator.StringToHash("SwordEquipped");
+        private static readonly int AttackHash = Animator.StringToHash("Attack");
+        private static readonly int DodgeHash = Animator.StringToHash("Dodge");
 
         public CharacterController Controller => _controller;
         public Transform VisualRoot => visualRoot;
@@ -75,7 +81,7 @@ namespace BorderFieldSystem
                 }
             }
 
-            YawDeg = transform.eulerAngles.y;
+            YawDeg = visualRoot != null ? visualRoot.eulerAngles.y : transform.eulerAngles.y;
             CacheAnimatorParameters();
         }
 
@@ -97,6 +103,9 @@ namespace BorderFieldSystem
             _hasGroundedParam = false;
             _hasCrouchedParam = false;
             _hasVerticalVelParam = false;
+            _hasSwordEquippedParam = false;
+            _hasAttackParam = false;
+            _hasDodgeParam = false;
 
             if (animator == null || animator.runtimeAnimatorController == null) return;
 
@@ -112,6 +121,12 @@ namespace BorderFieldSystem
                     _hasCrouchedParam = true;
                 else if (hash == VerticalVelocityHash && parameters[i].type == AnimatorControllerParameterType.Float)
                     _hasVerticalVelParam = true;
+                else if (hash == SwordEquippedHash && parameters[i].type == AnimatorControllerParameterType.Bool)
+                    _hasSwordEquippedParam = true;
+                else if (hash == AttackHash && parameters[i].type == AnimatorControllerParameterType.Trigger)
+                    _hasAttackParam = true;
+                else if (hash == DodgeHash && parameters[i].type == AnimatorControllerParameterType.Trigger)
+                    _hasDodgeParam = true;
             }
         }
 
@@ -426,6 +441,27 @@ namespace BorderFieldSystem
             if (_hasGroundedParam) animator.SetBool(GroundedHash, IsGrounded);
             if (_hasCrouchedParam) animator.SetBool(CrouchedHash, IsCrouched);
             if (_hasVerticalVelParam) animator.SetFloat(VerticalVelocityHash, _velocity.y);
+            if (_hasSwordEquippedParam)
+            {
+                bool hasBlade = GameManager.Instance != null
+                    && GameManager.Instance.TriggerArmory != null
+                    && GameManager.Instance.TriggerArmory.HasActive(TriggerType.Blade);
+                animator.SetBool(SwordEquippedHash, hasBlade);
+            }
+        }
+
+        public void TriggerSwordAttack()
+        {
+            if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) return;
+            if (!_animatorParamsChecked) CacheAnimatorParameters();
+            if (_hasAttackParam) animator.SetTrigger(AttackHash);
+        }
+
+        public void TriggerDodgeRoll()
+        {
+            if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) return;
+            if (!_animatorParamsChecked) CacheAnimatorParameters();
+            if (_hasDodgeParam) animator.SetTrigger(DodgeHash);
         }
 
         private void CheckFallGuard(GameManager gm)

@@ -10,18 +10,16 @@ namespace BorderFieldSystem
         {
             public TriggerType Type;
             public GameObject Visual;
+            public float Size;
             public Vector3 StartPos;
             public Vector3 TargetPos;
             public Vector3 Position;
             public Vector3 Velocity;
-            public string PathId;
-            public float LateralSign;
+            public BulletGuidanceData Guidance;
             public float Speed;
             public float Damage;
             public float MaxRange;
             public float Traveled;
-            public float CurveDuration;
-            public float CurveElapsed;
             public ITargetable HomingTarget;
             public bool Expired;
         }
@@ -30,7 +28,7 @@ namespace BorderFieldSystem
         {
             public TriggerType Type;
             public WeaponTuneConfig Config;
-            public TriggerSide Side;
+            public Vector3 Origin;
             public Vector3 AimPoint;
             public ITargetable LockedTarget;
             public int BulletIndex;
@@ -63,12 +61,11 @@ namespace BorderFieldSystem
             { TriggerSide.Sub, TriggerType.None }
         };
 
-        private readonly Dictionary<TriggerSide, GameObject> _preparedCubeRoot = new Dictionary<TriggerSide, GameObject>();
-        private readonly Dictionary<TriggerSide, int> _preparedCubeCount = new Dictionary<TriggerSide, int>
-        {
-            { TriggerSide.Main, 0 },
-            { TriggerSide.Sub, 0 }
-        };
+        private readonly float[] _expandTime = new float[2];
+        private readonly int[] _preparedCount = new int[2];
+        private readonly Dictionary<TriggerType, TrionBatch> _batches = new Dictionary<TriggerType, TrionBatch>();
+        private readonly RaycastHit[] _impactHits = new RaycastHit[16];
+        private int _impactEffects;
 
         private readonly List<ActiveProjectile> _projectiles = new List<ActiveProjectile>();
         private readonly List<QueuedShot> _queuedShots = new List<QueuedShot>();
@@ -80,6 +77,7 @@ namespace BorderFieldSystem
         private Material _houndMat;
         private Material _meteorMat;
         private Material _blastMat;
+        private LineRenderer _viperPreviewLine;
 
         public ITargetable CurrentAimTarget { get; private set; }
         public int ShotsFired { get; private set; }
@@ -94,16 +92,20 @@ namespace BorderFieldSystem
         {
             DiscoverReferences();
             BuildMaterials();
+            foreach (TriggerType type in new[] { TriggerType.Asteroid, TriggerType.Viper, TriggerType.Hound, TriggerType.Meteor })
+                _batches[type] = new TrionBatch(GetMaterialForTrigger(type));
         }
 
         private void OnDestroy()
         {
             ResetAll();
+            foreach (var batch in _batches.Values) batch.Dispose();
             if (_cyanMat != null) Destroy(_cyanMat);
             if (_viperMat != null) Destroy(_viperMat);
             if (_houndMat != null) Destroy(_houndMat);
             if (_meteorMat != null) Destroy(_meteorMat);
             if (_blastMat != null) Destroy(_blastMat);
+            if (_viperPreviewLine != null) Destroy(_viperPreviewLine.gameObject);
         }
 
         private void DiscoverReferences()
@@ -146,11 +148,13 @@ namespace BorderFieldSystem
             GameManager gm = GameManager.Instance;
             if (gm != null && gm.IsPaused) return;
 
+            _impactEffects = 0;
             UpdateQueuedShots(dt);
             UpdateProjectiles(dt);
             UpdateBlasts(dt);
             ValidateCurrentTarget();
             UpdatePreparedCubeVisuals(dt);
+            UpdateViperPreviewLine();
 
             if (gm != null && !gm.IsGameplayActive) return;
             if (playerMotor == null || triggerArmory == null)
@@ -173,155 +177,71 @@ namespace BorderFieldSystem
                 HandlePrepareToggle();
             }
 
-            TriggerSide fireSide = triggerArmory.FireSide;
-            bool cubeReady = HasPreparedCube(fireSide);
-
-            // Right-Click splits prepared cube 1 -> 8 -> 27
-            if (Input.GetMouseButtonDown(1) && cubeReady)
+            if (Input.GetMouseButtonDown(1) && HasAnyPreparedCube && !FullGuardRequested())
             {
-                triggerArmory.CycleSplitCount();
-                RebuildPreparedCubeVisual(fireSide);
+                TriggerSide side = HasPreparedCube(triggerArmory.FireSide) ? triggerArmory.FireSide : Other(triggerArmory.FireSide);
+                triggerArmory.SetFireSide(side);
+                triggerArmory.CycleSplitCount(HasPreparedCube(Other(side)));
+                UpdatePreparedCubeVisuals(0f);
             }
 
-            // Left-Click fires batch (1.0 Trion per volley/burst regardless of split count)
-            if (Input.GetMouseButtonDown(0))
-            {
-                bool guarding = gm != null && gm.MeleeCombat != null && gm.MeleeCombat.IsGuarding;
-                if (!guarding)
-                {
-                    TriggerType activeFire = triggerArmory.GetUsableTrigger(fireSide);
-                    if (cubeReady || TriggerArmory.IsShootingTrigger(activeFire))
-                    {
-                        FireActiveTrigger();
-                    }
-                }
-            }
+            if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked)
+                FireActiveTrigger();
         }
 
-        private void HandlePrepareToggle()
-        {
-            TriggerSide side = triggerArmory.FireSide;
-            if (HasPreparedCube(side))
-            {
-                StowCube(side);
-                if (GameManager.Instance != null) GameManager.Instance.Notify("已收起三離子彈方塊");
-                return;
-            }
+        private static TriggerSide Other(TriggerSide side) => side == TriggerSide.Main ? TriggerSide.Sub : TriggerSide.Main;
 
-            TriggerType active = triggerArmory.GetUsableTrigger(side);
-            if (!TriggerArmory.IsShootingTrigger(active))
-            {
-                TriggerSide other = side == TriggerSide.Main ? TriggerSide.Sub : TriggerSide.Main;
-                TriggerType otherType = triggerArmory.GetUsableTrigger(other);
-                if (TriggerArmory.IsShootingTrigger(otherType))
-                {
-                    side = other;
-                    triggerArmory.SetFireSide(other);
-                    active = otherType;
-                }
-                else
-                {
-                    if (GameManager.Instance != null)
-                        GameManager.Instance.Notify("目前觸發槽非射擊觸發，或手臂已受創停用");
-                    return;
-                }
-            }
-
-            PrepareCube(side, active);
-        }
+        private void HandlePrepareToggle() => PrepareOrStowCube(triggerArmory.FireSide);
 
         public void PrepareOrStowCube(TriggerSide side)
         {
-            if (HasPreparedCube(side))
+            if (triggerArmory == null || playerMotor == null || playerMotor.IsSeated || FullGuardRequested()) return;
+            if (HasAnyPreparedCube)
             {
-                StowCube(side);
+                StowCube(TriggerSide.Main);
+                StowCube(TriggerSide.Sub);
                 return;
             }
 
-            if (triggerArmory == null) return;
-            TriggerType active = triggerArmory.GetUsableTrigger(side);
-            if (TriggerArmory.IsShootingTrigger(active))
+            if (!TriggerArmory.IsShootingTrigger(triggerArmory.GetUsableTrigger(side))) side = Other(side);
+            if (!TriggerArmory.IsShootingTrigger(triggerArmory.GetUsableTrigger(side)))
             {
-                PrepareCube(side, active);
+                GameManager.Instance?.Notify("請先選擇可用的射擊觸發器");
+                return;
             }
+            triggerArmory.SetFireSide(side);
+            PrepareCube(side);
+            if (TriggerArmory.IsShootingTrigger(triggerArmory.GetUsableTrigger(Other(side)))) PrepareCube(Other(side));
+            UpdatePreparedCubeVisuals(0f);
         }
 
-        private void PrepareCube(TriggerSide side, TriggerType type)
+        private void PrepareCube(TriggerSide side)
         {
-            _preparedCubeType[side] = type;
-            RebuildPreparedCubeVisual(side);
-
-            if (GameManager.Instance != null)
-            {
-                WeaponTuneConfig cfg = triggerArmory.GetWeaponConfig(type);
-                GameManager.Instance.Notify($"已生成 {GameConfig.TriggerDisplayName(type)} 方塊（分割 {cfg.count}）");
-            }
+            _preparedCubeType[side] = triggerArmory.GetUsableTrigger(side);
+            _preparedCount[(int)side] = 0;
         }
 
         private void StowCube(TriggerSide side)
         {
             _preparedCubeType[side] = TriggerType.None;
-            _preparedCubeCount[side] = 0;
-            if (_preparedCubeRoot.TryGetValue(side, out GameObject root) && root != null)
-            {
-                Destroy(root);
-            }
-            _preparedCubeRoot[side] = null;
+            _preparedCount[(int)side] = 0;
         }
 
-        private void RebuildPreparedCubeVisual(TriggerSide side)
+        private bool FullGuardRequested()
         {
-            if (_preparedCubeRoot.TryGetValue(side, out GameObject existing) && existing != null)
+            MeleeCombat melee = GameManager.Instance?.MeleeCombat;
+            return melee != null && (melee.IsFullGuard || melee.WantsFullGuard);
+        }
+
+        private static Color GetTriggerColor(TriggerType type)
+        {
+            return type switch
             {
-                Destroy(existing);
-            }
-
-            TriggerType type = _preparedCubeType[side];
-            if (type == TriggerType.None || triggerArmory == null)
-            {
-                _preparedCubeRoot[side] = null;
-                _preparedCubeCount[side] = 0;
-                return;
-            }
-
-            WeaponTuneConfig cfg = triggerArmory.GetWeaponConfig(type);
-            int count = cfg != null ? cfg.count : 1;
-            _preparedCubeCount[side] = count;
-
-            var container = new GameObject($"TrionCube_{side}_{type}");
-            Material mat = GetMaterialForTrigger(type);
-
-            int grid = count >= 27 ? 3 : (count >= 8 ? 2 : 1);
-            float subSize = grid == 1 ? 0.34f : (grid == 2 ? 0.145f : 0.095f);
-            float spacing = grid == 1 ? 0f : (grid == 2 ? 0.19f : 0.135f);
-            float centerOffset = (grid - 1) * 0.5f;
-
-            for (int x = 0; x < grid; x++)
-            {
-                for (int y = 0; y < grid; y++)
-                {
-                    for (int z = 0; z < grid; z++)
-                    {
-                        GameObject sub = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        sub.name = "SubCube";
-                        sub.transform.SetParent(container.transform, false);
-                        sub.transform.localPosition = new Vector3(
-                            (x - centerOffset) * spacing,
-                            (y - centerOffset) * spacing,
-                            (z - centerOffset) * spacing);
-                        sub.transform.localScale = Vector3.one * subSize;
-
-                        Collider c = sub.GetComponent<Collider>();
-                        if (c != null) Destroy(c);
-
-                        MeshRenderer mr = sub.GetComponent<MeshRenderer>();
-                        if (mr != null && mat != null) mr.sharedMaterial = mat;
-                    }
-                }
-            }
-
-            _preparedCubeRoot[side] = container;
-            PositionCubeRoot(side, container);
+                TriggerType.Viper => new Color(0.24f, 0.96f, 0.62f, 1f),
+                TriggerType.Hound => new Color(0.32f, 0.78f, 1.0f, 1f),
+                TriggerType.Meteor => new Color(1.0f, 0.56f, 0.22f, 1f),
+                _ => GameConfig.TacticalCyan
+            };
         }
 
         private void UpdatePreparedCubeVisuals(float dt)
@@ -330,6 +250,13 @@ namespace BorderFieldSystem
 
             UpdateSingleCubeVisual(TriggerSide.Main, dt);
             UpdateSingleCubeVisual(TriggerSide.Sub, dt);
+            if (!HasAnyPreparedCube) return;
+            TriggerSide other = HasPreparedCube(TriggerSide.Main) ? TriggerSide.Sub : TriggerSide.Main;
+            if (!HasPreparedCube(other) && TriggerArmory.IsShootingTrigger(triggerArmory.GetUsableTrigger(other)))
+            {
+                PrepareCube(other);
+                UpdateSingleCubeVisual(other, 0f);
+            }
         }
 
         private void UpdateSingleCubeVisual(TriggerSide side, float dt)
@@ -343,59 +270,76 @@ namespace BorderFieldSystem
                 return;
             }
 
-            WeaponTuneConfig cfg = triggerArmory.GetWeaponConfig(currentUsable);
-            if (cfg != null && cfg.count != _preparedCubeCount[side])
+            int index = (int)side;
+            int count = triggerArmory.GetWeaponConfig(currentUsable).count;
+            if (_preparedCount[index] != count)
             {
-                RebuildPreparedCubeVisual(side);
+                _preparedCount[index] = count;
+                _expandTime[index] = 0f;
+                BorderAudioSystem.Instance?.PlayCubeSplit();
             }
-
-            if (_preparedCubeRoot.TryGetValue(side, out GameObject root) && root != null)
-            {
-                PositionCubeRoot(side, root);
-                root.transform.Rotate(Vector3.up, 52f * dt, Space.Self);
-            }
+            _expandTime[index] = Mathf.Min(1f, _expandTime[index] + dt / 0.24f);
         }
 
-        private void PositionCubeRoot(TriggerSide side, GameObject root)
+        private float CubeSize => Mathf.Lerp(0.32f, 0.56f, trionCore != null ? trionCore.Normalized : 1f);
+
+        private void LateUpdate()
         {
-            if (playerMotor == null || root == null) return;
-            float yaw = cameraRig != null ? cameraRig.YawDeg : playerMotor.YawDeg;
-            Quaternion yawRot = Quaternion.Euler(0f, yaw, 0f);
-            float sideSign = side == TriggerSide.Main ? 1f : -1f;
-            float bob = Mathf.Sin(Time.time * 4.5f + sideSign) * 0.04f;
+            foreach (var batch in _batches.Values) batch.Clear();
+            DrawFormation(TriggerSide.Main);
+            DrawFormation(TriggerSide.Sub);
+            for (int i = 0; i < _projectiles.Count; i++)
+            {
+                ActiveProjectile p = _projectiles[i];
+                if (p.Visual == null)
+                    _batches[p.Type].Add(p.Position, Quaternion.LookRotation(p.Velocity), p.Size, Mathf.Clamp(p.Speed * 0.008f, 0.18f, 1.2f));
+            }
+            foreach (var batch in _batches.Values) batch.Draw();
+        }
 
-            Vector3 anchor = playerMotor.transform.position
-                + Vector3.up * (1.38f + bob)
-                + (yawRot * Vector3.right) * (0.64f * sideSign)
-                + (yawRot * Vector3.forward) * 0.42f;
-
-            root.transform.position = anchor;
+        private void DrawFormation(TriggerSide side)
+        {
+            if (!HasPreparedCube(side) || playerMotor == null) return;
+            TriggerType type = _preparedCubeType[side];
+            WeaponTuneConfig cfg = triggerArmory.GetWeaponConfig(type);
+            float size = CubeSize / GridSize(cfg.count);
+            Quaternion rotation = Quaternion.Euler(10f, Time.time * 32f, 6f);
+            for (int i = 0; i < cfg.count; i++)
+                _batches[type].Add(ComputeMuzzleOrigin(side, i, cfg.count), rotation, size, size);
         }
 
         public bool FireActiveTrigger()
         {
-            if (triggerArmory == null || playerMotor == null) return false;
-
+            if (triggerArmory == null || playerMotor == null || playerMotor.IsSeated || FullGuardRequested()) return false;
             TriggerSide side = triggerArmory.FireSide;
-            if (battleBody != null && !battleBody.IsSideUsable(side))
+            TriggerType type = triggerArmory.GetUsableTrigger(side);
+            if (type == TriggerType.Blade) return false;
+            if (!TriggerArmory.IsShootingTrigger(type))
             {
-                if (GameManager.Instance != null) GameManager.Instance.Notify("該側手臂受損，無法射擊");
-                return false;
+                side = Other(side);
+                type = triggerArmory.GetUsableTrigger(side);
+                if (!TriggerArmory.IsShootingTrigger(type)) return false;
+                triggerArmory.SetFireSide(side);
             }
 
-            TriggerType type = HasPreparedCube(side)
-                ? _preparedCubeType[side]
-                : triggerArmory.GetUsableTrigger(side);
-
-            if (!TriggerArmory.IsShootingTrigger(type)) return false;
-
-            // Always 1.0 Trion per volley/burst regardless of split count (1, 8, or 27)
-            if (trionCore != null && !trionCore.TrySpend(GameConfig.ShotBatchCost))
+            TriggerType second = triggerArmory.GetUsableTrigger(Other(side));
+            bool dual = TriggerArmory.IsShootingTrigger(second);
+            float cost = GameConfig.ShotBatchCost * (dual ? 2 : 1);
+            if (trionCore != null && !trionCore.TrySpend(cost))
             {
-                if (GameManager.Instance != null) GameManager.Instance.Notify("三離子不足，無法發射");
+                GameManager.Instance?.Notify("三離子不足，無法發射");
                 return false;
             }
+            // Both hands release on the same frame, even with a burst preset on one side.
+            float delay = triggerArmory.GetWeaponConfig(type).delay;
+            if (dual) delay = Mathf.Max(delay, triggerArmory.GetWeaponConfig(second).delay);
+            FireBatch(side, type, dual, delay);
+            if (dual) FireBatch(Other(side), second, true, delay);
+            return true;
+        }
 
+        private void FireBatch(TriggerSide side, TriggerType type, bool dual, float releaseDelay)
+        {
             WeaponTuneConfig cfg = triggerArmory.GetWeaponConfig(type).Clone();
             Vector3 aimPoint = ResolveAimPoint(cfg.range, out ITargetable aimHitTarget);
             ITargetable lockTarget = CurrentAimTarget != null && CurrentAimTarget.IsAlive
@@ -403,12 +347,18 @@ namespace BorderFieldSystem
                 : aimHitTarget;
 
             int count = Mathf.Max(1, cfg.count);
+            Vector3 center = playerMotor.transform.position + Vector3.up * 1.35f;
             for (int i = 0; i < count; i++)
             {
-                float delay = cfg.delay + (cfg.mode == FireMode.Burst ? i * cfg.burstInterval : 0f);
+                Vector3 origin = ComputeMuzzleOrigin(side, i, count);
+                // Keep a wide formation from starting a shot behind solid cover.
+                if (Physics.Linecast(center, origin, out RaycastHit obstruction, hitMask, QueryTriggerInteraction.Ignore)
+                    && !obstruction.transform.IsChildOf(playerMotor.transform))
+                    origin = obstruction.point + obstruction.normal * 0.035f;
+                float delay = releaseDelay + (!dual && cfg.mode == FireMode.Burst ? i * cfg.burstInterval : 0f);
                 if (delay <= 0.0001f)
                 {
-                    SpawnProjectile(type, cfg, side, aimPoint, lockTarget, i, count);
+                    SpawnProjectile(type, cfg, origin, aimPoint, lockTarget, i, count);
                 }
                 else
                 {
@@ -416,7 +366,7 @@ namespace BorderFieldSystem
                     {
                         Type = type,
                         Config = cfg,
-                        Side = side,
+                        Origin = origin,
                         AimPoint = aimPoint,
                         LockedTarget = lockTarget,
                         BulletIndex = i,
@@ -429,13 +379,12 @@ namespace BorderFieldSystem
             StowCube(side);
             ShotsFired++;
             OnShotFired?.Invoke(count);
+            BorderAudioSystem.Instance?.PlayFire(type);
 
             if (cameraRig != null)
             {
                 cameraRig.AddShake(type == TriggerType.Meteor ? 0.2f : 0.08f);
             }
-
-            return true;
         }
 
         private void UpdateQueuedShots(float dt)
@@ -449,7 +398,7 @@ namespace BorderFieldSystem
                     Vector3 aim = q.LockedTarget != null && q.LockedTarget.IsAlive
                         ? q.LockedTarget.AimPoint
                         : q.AimPoint;
-                    SpawnProjectile(q.Type, q.Config, q.Side, aim, q.LockedTarget, q.BulletIndex, q.TotalBullets);
+                    SpawnProjectile(q.Type, q.Config, q.Origin, aim, q.LockedTarget, q.BulletIndex, q.TotalBullets);
                     _queuedShots.RemoveAt(i);
                 }
             }
@@ -458,13 +407,12 @@ namespace BorderFieldSystem
         private void SpawnProjectile(
             TriggerType type,
             WeaponTuneConfig cfg,
-            TriggerSide side,
+            Vector3 spawnPos,
             Vector3 aimPoint,
             ITargetable lockTarget,
             int index,
             int total)
         {
-            Vector3 spawnPos = ComputeMuzzleOrigin(side, index, total);
             Vector3 targetPos = (lockTarget != null && lockTarget.IsAlive && (type == TriggerType.Hound || cfg.assistAim))
                 ? lockTarget.AimPoint
                 : aimPoint;
@@ -484,51 +432,61 @@ namespace BorderFieldSystem
                 targetPos = spawnPos + dir * Vector3.Distance(spawnPos, targetPos);
             }
 
-            float lateralSign = (index % 2 == 0) ? 1f : -1f;
-            string pathId = TrajectoryPlan.NormalizePathId(cfg.pathId);
-            if (type == TriggerType.Asteroid || type == TriggerType.Meteor)
+            BulletGuidanceData guidance = TrajectoryPlan.CreateGuidance(type, cfg, spawnPos, targetPos, index);
+            if (guidance != null && guidance.Waypoints.Count > 0)
             {
-                pathId = "straight";
-            }
-            else if (type == TriggerType.Hound && pathId == "straight")
-            {
-                pathId = "overhead-dive";
+                Vector3 firstLeg = guidance.Waypoints[0] - spawnPos;
+                if (firstLeg.sqrMagnitude > 0.0001f) dir = firstLeg.normalized;
             }
 
             float perBulletDamage = ComputePerBulletDamage(cfg.damage, total);
-            float curveLen = TrajectoryPlan.EstimateWorldLength(spawnPos, targetPos, pathId, lateralSign);
-            float curveDuration = cfg.speed > 0.1f ? Mathf.Max(0.05f, curveLen / cfg.speed) : 1f;
 
-            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            visual.name = $"TrionBullet_{type}";
-            visual.transform.position = spawnPos;
-            float cubeScale = total == 1 ? 0.24f : (total == 8 ? 0.15f : 0.10f);
+            float cubeScale = total == 1 ? 0.22f : (total == 8 ? 0.14f : 0.095f);
             if (type == TriggerType.Meteor) cubeScale *= 1.35f;
-            visual.transform.localScale = new Vector3(cubeScale, cubeScale, cubeScale * 1.9f);
-            visual.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+            GameObject visual = null;
+            if (total <= 8)
+            {
+                visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                visual.name = $"TrionBullet_{type}";
+                visual.transform.position = spawnPos;
+                visual.transform.localScale = new Vector3(cubeScale, cubeScale, cubeScale * 2.6f);
+                visual.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
 
-            Collider col = visual.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+                Collider col = visual.GetComponent<Collider>();
+                if (col != null)
+                {
+                    col.enabled = false;
+                    Destroy(col);
+                }
 
-            MeshRenderer mr = visual.GetComponent<MeshRenderer>();
-            if (mr != null) mr.sharedMaterial = GetMaterialForTrigger(type);
+                Material bulletMat = GetMaterialForTrigger(type);
+                MeshRenderer mr = visual.GetComponent<MeshRenderer>();
+                if (mr != null) mr.sharedMaterial = bulletMat;
+
+                // Glowing Trion beam trail ribbon (makes Asteroid, curving Viper & homing Hound trajectories pop!)
+                TrailRenderer tr = visual.AddComponent<TrailRenderer>();
+                tr.time = type == TriggerType.Viper ? 0.38f : (type == TriggerType.Hound ? 0.32f : 0.20f);
+                tr.minVertexDistance = 0.08f;
+                tr.startWidth = cubeScale * 1.15f;
+                tr.endWidth = 0.01f;
+                tr.sharedMaterial = bulletMat;
+                tr.numCornerVertices = 2;
+            }
 
             _projectiles.Add(new ActiveProjectile
             {
                 Type = type,
                 Visual = visual,
+                Size = cubeScale,
                 StartPos = spawnPos,
                 TargetPos = targetPos,
                 Position = spawnPos,
                 Velocity = dir * cfg.speed,
-                PathId = pathId,
-                LateralSign = lateralSign,
+                Guidance = guidance,
                 Speed = cfg.speed,
                 Damage = perBulletDamage,
                 MaxRange = cfg.range,
                 Traveled = 0f,
-                CurveDuration = curveDuration,
-                CurveElapsed = 0f,
                 HomingTarget = type == TriggerType.Hound ? (lockTarget ?? FindNearestVisibleTarget(spawnPos, dir)) : null,
                 Expired = false
             });
@@ -550,10 +508,11 @@ namespace BorderFieldSystem
                 float stepDist = delta.magnitude;
                 p.Traveled += stepDist;
 
-                bool impacted = CheckSweptImpact(p, prevPos, nextPos, out Vector3 hitPoint, out ITargetable hitTarget);
+                bool impacted = CheckSweptImpact(p, prevPos, nextPos, out Vector3 hitPoint, out ITargetable hitTarget, out TacticalCover cover);
 
                 if (impacted)
                 {
+                    if (cover != null && p.Type != TriggerType.Meteor) cover.Damage(p.Damage, hitPoint);
                     if (p.Type == TriggerType.Meteor)
                     {
                         DetonateMeteor(hitPoint, p.Damage);
@@ -564,10 +523,18 @@ namespace BorderFieldSystem
                         ShotsHit++;
                         OnTargetHit?.Invoke(hitTarget, p.Damage);
                     }
+                    if (p.Type != TriggerType.Meteor && _impactEffects++ < 6)
+                    {
+                        bool targetHit = hitTarget != null;
+                        Color tint = targetHit ? GetTriggerColor(p.Type) : new Color(1f, 0.75f, 0.45f);
+                        BorderCombatVFX.Instance?.SpawnShockwave(hitPoint, tint, 0.12f, 1.1f, 0.18f);
+                        BorderCombatVFX.Instance?.SpawnSparkBurst(hitPoint, targetHit, 4, 4f);
+                        BorderAudioSystem.Instance?.PlayHit(targetHit);
+                    }
 
                     p.Expired = true;
                 }
-                else if (p.Traveled >= p.MaxRange)
+                else if (p.Traveled >= p.MaxRange - 0.001f)
                 {
                     if (p.Type == TriggerType.Meteor)
                     {
@@ -596,59 +563,142 @@ namespace BorderFieldSystem
             }
         }
 
-        private Vector3 AdvanceProjectilePosition(ActiveProjectile p, float dt)
+        private void UpdateViperPreviewLine()
         {
-            if (p.Type == TriggerType.Viper)
+            GameManager gm = GameManager.Instance;
+            bool show = gm != null && gm.IsGameplayActive && triggerArmory != null && playerMotor != null
+                && !playerMotor.IsSeated
+                && HasPreparedCube(triggerArmory.FireSide)
+                && _preparedCubeType[triggerArmory.FireSide] == TriggerType.Viper;
+
+            if (!show)
             {
-                p.CurveElapsed += dt;
-                float t = p.CurveElapsed / p.CurveDuration;
-                if (t <= 1f)
-                {
-                    Vector3 sampled = TrajectoryPlan.SampleWorldPoint(p.StartPos, p.TargetPos, p.PathId, t, p.LateralSign);
-                    Vector3 stepDir = sampled - p.Position;
-                    if (stepDir.sqrMagnitude > 0.00001f)
-                    {
-                        p.Velocity = stepDir.normalized * p.Speed;
-                    }
-                    return sampled;
-                }
-                return p.Position + p.Velocity * dt;
+                if (_viperPreviewLine != null) _viperPreviewLine.enabled = false;
+                return;
             }
 
-            if (p.Type == TriggerType.Hound)
+            if (_viperPreviewLine == null)
             {
-                p.CurveElapsed += dt;
+                var lineGo = new GameObject("ViperTrajectoryPreview");
+                _viperPreviewLine = lineGo.AddComponent<LineRenderer>();
+                _viperPreviewLine.useWorldSpace = true;
+                _viperPreviewLine.startWidth = 0.075f;
+                _viperPreviewLine.endWidth = 0.035f;
+                _viperPreviewLine.numCornerVertices = 4;
+                _viperPreviewLine.sharedMaterial = _viperMat;
+                _viperPreviewLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _viperPreviewLine.receiveShadows = false;
+            }
 
+            WeaponTuneConfig cfg = triggerArmory.GetWeaponConfig(TriggerType.Viper);
+            Vector3 start = ComputeMuzzleOrigin(triggerArmory.FireSide, 0, 1);
+            Vector3 aim = ResolveAimPoint(Mathf.Min(cfg.range, 90f), out _);
+            BulletGuidanceData g = TrajectoryPlan.CreateGuidance(TriggerType.Viper, cfg, start, aim, 0);
+            if (g == null || g.Waypoints.Count == 0)
+            {
+                _viperPreviewLine.enabled = false;
+                return;
+            }
+
+            _viperPreviewLine.enabled = true;
+            _viperPreviewLine.positionCount = g.Waypoints.Count + 1;
+            _viperPreviewLine.SetPosition(0, start);
+            for (int i = 0; i < g.Waypoints.Count; i++)
+            {
+                _viperPreviewLine.SetPosition(i + 1, g.Waypoints[i]);
+            }
+        }
+
+        private Vector3 AdvanceProjectilePosition(ActiveProjectile p, float dt)
+        {
+            float stepBudget = Mathf.Min(p.Speed * dt, Mathf.Max(0f, p.MaxRange - p.Traveled));
+            if (stepBudget <= 0.00001f) return p.Position;
+
+            BulletGuidanceData g = p.Guidance;
+            if (g == null)
+            {
+                return p.Position + p.Velocity.normalized * stepBudget;
+            }
+
+            // Hound live target tracking shifts remaining waypoints smoothly (matching src/bullet-guidance.js)
+            if (g.Type == TriggerType.Hound)
+            {
                 if (p.HomingTarget == null || !p.HomingTarget.IsAlive)
                 {
                     p.HomingTarget = FindNearestVisibleTarget(p.Position, p.Velocity.normalized);
                 }
 
-                Vector3 desiredDir = p.Velocity.normalized;
-                if (p.CurveElapsed < p.CurveDuration * 0.32f)
+                if (p.HomingTarget != null && p.HomingTarget.IsAlive)
                 {
-                    float lookAheadT = Mathf.Clamp01((p.CurveElapsed + 0.08f) / p.CurveDuration);
-                    Vector3 dest = p.HomingTarget != null && p.HomingTarget.IsAlive
-                        ? p.HomingTarget.AimPoint
-                        : p.TargetPos;
-                    Vector3 arcPt = TrajectoryPlan.SampleWorldPoint(p.StartPos, dest, p.PathId, lookAheadT, p.LateralSign);
-                    Vector3 toArc = arcPt - p.Position;
-                    if (toArc.sqrMagnitude > 0.001f) desiredDir = toArc.normalized;
+                    float progress = Mathf.Clamp01(p.Traveled / Mathf.Max(1f, g.TotalLength));
+                    float strength = TrajectoryPlan.GetTrackingStrength(g.Params, progress);
+                    float alpha = 1f - Mathf.Exp(-(1f + strength * 10f) * dt);
+                    Vector3 shift = (p.HomingTarget.AimPoint - g.TrackedPoint) * alpha;
+                    g.TrackedPoint += shift;
+                    for (int i = g.WaypointIndex; i < g.Waypoints.Count; i++)
+                    {
+                        g.Waypoints[i] += shift;
+                    }
                 }
-                else if (p.HomingTarget != null && p.HomingTarget.IsAlive)
-                {
-                    Vector3 toTarget = p.HomingTarget.AimPoint - p.Position;
-                    if (toTarget.sqrMagnitude > 0.001f) desiredDir = toTarget.normalized;
-                }
-
-                float maxRadians = 280f * Mathf.Deg2Rad * dt;
-                Vector3 steered = Vector3.RotateTowards(p.Velocity.normalized, desiredDir, maxRadians, 0f);
-                p.Velocity = steered.normalized * p.Speed;
-                return p.Position + p.Velocity * dt;
             }
 
-            // Asteroid & Meteor: linear swept ballistics
-            return p.Position + p.Velocity * dt;
+            Vector3 pos = p.Position;
+            float remaining = stepBudget;
+            int safety = 0;
+
+            while (remaining > 0.0001f && safety++ < 8)
+            {
+                if (g.WaypointIndex < g.Waypoints.Count)
+                {
+                    Vector3 dest = g.Waypoints[g.WaypointIndex];
+                    Vector3 toDest = dest - pos;
+                    float gap = toDest.magnitude;
+                    if (gap < 0.01f)
+                    {
+                        g.WaypointIndex++;
+                        if (g.Type == TriggerType.Hound && g.WaypointIndex >= g.Waypoints.Count)
+                        {
+                            Vector3 diveDir = (g.TrackedPoint - pos).normalized;
+                            if (diveDir.sqrMagnitude > 0.001f) p.Velocity = diveDir * p.Speed;
+                        }
+                        continue;
+                    }
+
+                    Vector3 legDir = toDest / gap;
+                    p.Velocity = legDir * p.Speed;
+                    float move = Mathf.Min(remaining, gap);
+                    pos += legDir * move;
+                    remaining -= move;
+                    if (move >= gap - 0.001f)
+                    {
+                        g.WaypointIndex++;
+                        if (g.Type == TriggerType.Hound && g.WaypointIndex >= g.Waypoints.Count)
+                        {
+                            Vector3 diveDir = (g.TrackedPoint - pos).normalized;
+                            if (diveDir.sqrMagnitude > 0.001f) p.Velocity = diveDir * p.Speed;
+                        }
+                    }
+                }
+                else
+                {
+                    if (g.Type == TriggerType.Hound && p.HomingTarget != null && p.HomingTarget.IsAlive)
+                    {
+                        float progress = Mathf.Clamp01((p.Traveled + (stepBudget - remaining)) / Mathf.Max(1f, g.TotalLength));
+                        float strength = TrajectoryPlan.GetTrackingStrength(g.Params, progress);
+                        float maxRad = (25f + strength * 395f) * Mathf.Deg2Rad * dt;
+                        Vector3 toTarget = (p.HomingTarget.AimPoint - pos).normalized;
+                        if (toTarget.sqrMagnitude > 0.001f)
+                        {
+                            Vector3 steered = Vector3.RotateTowards(p.Velocity.normalized, toTarget, maxRad, 0f);
+                            p.Velocity = steered.normalized * p.Speed;
+                        }
+                    }
+                    pos += p.Velocity.normalized * remaining;
+                    remaining = 0f;
+                }
+            }
+
+            return pos;
         }
 
         private bool CheckSweptImpact(
@@ -656,8 +706,9 @@ namespace BorderFieldSystem
             Vector3 start,
             Vector3 end,
             out Vector3 hitPoint,
-            out ITargetable hitTarget)
+            out ITargetable hitTarget, out TacticalCover cover)
         {
+            cover = null;
             hitPoint = end;
             hitTarget = null;
 
@@ -670,8 +721,14 @@ namespace BorderFieldSystem
             Transform playerTransform = playerMotor != null ? playerMotor.transform : null;
 
             // 1. Swept physics raycast against walls, ground, and target colliders
-            RaycastHit[] hits = Physics.RaycastAll(start, dir, dist, hitMask, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < hits.Length; i++)
+            RaycastHit[] hits = _impactHits;
+            int hitCount = Physics.RaycastNonAlloc(start, dir, hits, dist, hitMask, QueryTriggerInteraction.Ignore);
+            if (hitCount == hits.Length)
+            {
+                hits = Physics.RaycastAll(start, dir, dist, hitMask, QueryTriggerInteraction.Ignore);
+                hitCount = hits.Length;
+            }
+            for (int i = 0; i < hitCount; i++)
             {
                 Collider col = hits[i].collider;
                 if (col == null) continue;
@@ -681,6 +738,7 @@ namespace BorderFieldSystem
                 {
                     bestT = hits[i].distance;
                     hitPoint = hits[i].point;
+                    cover = col.GetComponent<TacticalCover>();
                     hitTarget = col.GetComponentInParent<ITargetable>();
                     if (hitTarget != null && !hitTarget.IsAlive) hitTarget = null;
                 }
@@ -704,6 +762,7 @@ namespace BorderFieldSystem
                     bestT = clampedProj;
                     hitPoint = closestPt;
                     hitTarget = t;
+                    cover = null;
                 }
             }
 
@@ -712,7 +771,14 @@ namespace BorderFieldSystem
 
         private void DetonateMeteor(Vector3 center, float baseDamage)
         {
-            SpawnBlastVisual(center, GameConfig.MeteorBlastRadius);
+            TacticalCover.Blast(center, GameConfig.MeteorBlastRadius, baseDamage);
+            if (_impactEffects++ < 4)
+            {
+                SpawnBlastVisual(center, GameConfig.MeteorBlastRadius);
+                BorderCombatVFX.Instance?.SpawnShockwave(center, new Color(1f, 0.56f, 0.22f), 0.8f, GameConfig.MeteorBlastRadius * 1.45f, 0.48f);
+                BorderCombatVFX.Instance?.SpawnSparkBurst(center, false, 12, 9.5f);
+                BorderAudioSystem.Instance?.PlayExplosion();
+            }
             TargetRegistry.GetAliveTargets(_targetBuffer);
             Transform playerTransform = playerMotor != null ? playerMotor.transform : null;
 
@@ -932,30 +998,33 @@ namespace BorderFieldSystem
             return best;
         }
 
+        private static int GridSize(int count) => count switch { 64 => 4, 27 => 3, 8 => 2, _ => 1 };
+
         private Vector3 ComputeMuzzleOrigin(TriggerSide side, int index, int total)
         {
-            if (_preparedCubeRoot.TryGetValue(side, out GameObject root) && root != null)
-            {
-                Vector3 jitter = total > 1 ? UnityEngine.Random.insideUnitSphere * 0.16f : Vector3.zero;
-                return root.transform.position + jitter;
-            }
-
             float yaw = cameraRig != null ? cameraRig.YawDeg : playerMotor.YawDeg;
-            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
-            float sideSign = side == TriggerSide.Main ? 1f : -1f;
-            Vector3 offset = total > 1 ? UnityEngine.Random.insideUnitSphere * 0.18f : Vector3.zero;
-            return playerMotor.transform.position
-                + Vector3.up * 1.38f
-                + (rot * Vector3.right) * (0.58f * sideSign)
-                + (rot * Vector3.forward) * 0.5f
-                + offset;
+            float sign = side == TriggerSide.Main ? 1f : -1f;
+            Vector3 local = new Vector3(sign * 0.64f, 1.38f + Mathf.Sin(Time.time * 4f + sign) * 0.045f, 0.45f);
+            int grid = GridSize(total);
+            if (grid > 1 && HasPreparedCube(side))
+            {
+                float radius = triggerArmory.GetWeaponConfig(_preparedCubeType[side]).spreadRadius;
+                float t = _expandTime[(int)side];
+                float ease = 1f - Mathf.Pow(1f - t, 3f) + Mathf.Sin(t * Mathf.PI) * 0.11f;
+                Vector3 cell = new Vector3(index % grid, index / grid % grid, index / (grid * grid));
+                cell = cell * (2f / (grid - 1)) - Vector3.one;
+                float width = Mathf.LerpUnclamped(CubeSize * 0.5f * (grid - 1) / grid, radius, ease);
+                local += new Vector3(sign * (width - 0.18f), width * 0.55f, width * 0.3f);
+                local += Vector3.Scale(cell, new Vector3(sign, 0.85f, 0.8f)) * width;
+            }
+            return playerMotor.transform.position + Quaternion.Euler(0f, yaw, 0f) * local;
         }
 
         private static float ComputePerBulletDamage(float configDamage, int splitCount)
         {
             if (splitCount <= 1) return configDamage * 1.6f;
             if (splitCount <= 8) return configDamage * 0.55f;
-            return configDamage * 0.24f;
+            return configDamage * (splitCount == 64 ? 0.105f : 0.24f);
         }
 
         private Material GetMaterialForTrigger(TriggerType type)

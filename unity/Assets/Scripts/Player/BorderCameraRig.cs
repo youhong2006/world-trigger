@@ -116,7 +116,7 @@ namespace BorderFieldSystem
                 PitchDeg = Mathf.Clamp(PitchDeg + my, minPitch, maxPitch);
             }
 
-            float scroll = Input.GetAxis("Mouse ScrollWheel");
+            float scroll = BorderFiringMenuUI.IsConsumingScroll ? 0f : Input.GetAxis("Mouse ScrollWheel");
             if (ThirdPerson && Mathf.Abs(scroll) > 0.0001f)
             {
                 _targetDistance = Mathf.Clamp(_targetDistance - scroll * scrollZoomSpeed, MinDistance, MaxDistance);

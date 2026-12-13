@@ -871,7 +871,7 @@ namespace BorderFieldSystem.Editor
             UniversalAdditionalCameraData camData = camGo.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
             camData.requiresDepthOption = CameraOverrideOption.On;
-            camData.requiresOpaqueOption = CameraOverrideOption.On;
+            camData.requiresColorOption = CameraOverrideOption.On;
 
             // Wire serialized component fields cleanly
             SetObjectReference(motor, "visualRoot", visualRoot.transform);

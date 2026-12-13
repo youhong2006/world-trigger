@@ -4,13 +4,62 @@ using UnityEngine;
 
 namespace BorderFieldSystem
 {
+    [Serializable]
+    public class CustomTrajectoryPath
+    {
+        public string id = "route-1";
+        public string name = "繞側路線";
+        // 4 control points in local trajectory-lab coordinates:
+        // x in [-25, 25] (lateral), y in [0, 20] (height), z in [-30, 5] (depth: 0 = origin, -20 = target)
+        public Vector3[] points = new[]
+        {
+            new Vector3(0f, 1f, 0f),
+            new Vector3(-6f, 1f, -5f),
+            new Vector3(-6f, 1f, -14f),
+            new Vector3(0f, 1f, -20f)
+        };
+
+        public CustomTrajectoryPath Clone()
+        {
+            var copy = new CustomTrajectoryPath
+            {
+                id = id,
+                name = name,
+                points = new Vector3[4]
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                copy.points[i] = (points != null && i < points.Length) ? points[i] : Vector3.zero;
+            }
+            return copy;
+        }
+    }
+
+    public sealed class BulletGuidanceData
+    {
+        public TriggerType Type;
+        public List<Vector3> Waypoints = new List<Vector3>();
+        public int WaypointIndex;
+        public float TotalLength = 1f;
+        public Vector3 TrackedPoint;
+        public WeaponTuneConfig Params;
+    }
+
+    /// <summary>
+    /// Full 1:1 Unity port of src/trajectory-plan.js and src/bullet-guidance.js:
+    /// - 5 named polyline templates (direct, left, right, above, flank)
+    /// - Up to 8 persistent user-editable 4-point 3D custom routes saved to PlayerPrefs
+    /// - Exact Viper preset/custom waypoint projection and Hound 8-route + 3-stage tracking guidance
+    /// </summary>
     public static class TrajectoryPlan
     {
+        private const string DraftsPrefsKey = "mikado_tactical_drafts_v1";
+        public const int MaxCustomPaths = 8;
+
         public readonly struct TrajectoryPreset
         {
             public readonly string Id;
             public readonly string DisplayName;
-            // Control points in normalized basis: x = lateral fraction, y = vertical fraction, z = forward fraction [0..1]
             public readonly Vector3[] LocalPoints;
 
             public TrajectoryPreset(string id, string displayName, Vector3[] localPoints)
@@ -21,250 +70,483 @@ namespace BorderFieldSystem
             }
         }
 
-        private const int ArcSamples = 24;
+        [Serializable]
+        private class DraftSaveBlob
+        {
+            public List<CustomTrajectoryPath> paths = new List<CustomTrajectoryPath>();
+        }
 
-        private static readonly TrajectoryPreset[] _presets =
+        public static readonly TrajectoryPreset[] Templates =
         {
             new TrajectoryPreset(
-                "straight",
-                "直線突刺",
+                "direct",
+                "直線",
                 new[]
                 {
-                    new Vector3(0f, 0f, 0f),
-                    new Vector3(0f, 0f, 0.33f),
-                    new Vector3(0f, 0f, 0.67f),
-                    new Vector3(0f, 0f, 1f)
+                    new Vector3(0f, 1f, 0f),
+                    new Vector3(0f, 1f, -6f),
+                    new Vector3(0f, 1f, -12f),
+                    new Vector3(0f, 1f, -20f)
                 }),
             new TrajectoryPreset(
-                "arc-right",
-                "右翼繞射",
+                "left",
+                "繞左",
                 new[]
                 {
-                    new Vector3(0f, 0f, 0f),
-                    new Vector3(0.32f, 0.04f, 0.28f),
-                    new Vector3(0.34f, 0.05f, 0.72f),
-                    new Vector3(0f, 0f, 1f)
+                    new Vector3(0f, 1f, 0f),
+                    new Vector3(-6f, 1f, -5f),
+                    new Vector3(-6f, 1f, -14f),
+                    new Vector3(0f, 1f, -20f)
                 }),
             new TrajectoryPreset(
-                "arc-left",
-                "左翼繞射",
+                "right",
+                "繞右",
                 new[]
                 {
-                    new Vector3(0f, 0f, 0f),
-                    new Vector3(-0.32f, 0.04f, 0.28f),
-                    new Vector3(-0.34f, 0.05f, 0.72f),
-                    new Vector3(0f, 0f, 1f)
+                    new Vector3(0f, 1f, 0f),
+                    new Vector3(6f, 1f, -5f),
+                    new Vector3(6f, 1f, -14f),
+                    new Vector3(0f, 1f, -20f)
                 }),
             new TrajectoryPreset(
-                "overhead-dive",
-                "高空俯衝",
+                "above",
+                "上方落下",
                 new[]
                 {
-                    new Vector3(0f, 0f, 0f),
-                    new Vector3(0f, 0.44f, 0.24f),
-                    new Vector3(0f, 0.42f, 0.76f),
-                    new Vector3(0f, 0f, 1f)
+                    new Vector3(0f, 1f, 0f),
+                    new Vector3(0f, 10f, -5f),
+                    new Vector3(0f, 10f, -16f),
+                    new Vector3(0f, 1f, -20f)
                 }),
             new TrajectoryPreset(
-                "pincer-envelope",
-                "雙翼包夾",
+                "flank",
+                "外側包圍",
                 new[]
                 {
-                    new Vector3(0f, 0f, 0f),
-                    new Vector3(0.45f, 0.14f, 0.30f),
-                    new Vector3(0.46f, 0.12f, 1.12f),
-                    new Vector3(0f, 0f, 1f)
+                    new Vector3(0f, 1f, 0f),
+                    new Vector3(-9f, 3f, -6f),
+                    new Vector3(-9f, 3f, -24f),
+                    new Vector3(0f, 1f, -20f)
                 })
         };
 
-        public static IReadOnlyList<TrajectoryPreset> Presets => _presets;
-
-        public static string NormalizePathId(string pathId)
+        public static readonly (string id, string label)[] HoundRouteOptions =
         {
-            if (string.IsNullOrWhiteSpace(pathId)) return "straight";
-            string lower = pathId.Trim().ToLowerInvariant();
+            ("direct", "直線"),
+            ("left", "左繞"),
+            ("right", "右繞"),
+            ("above", "上拋"),
+            ("cross", "交叉"),
+            ("fan", "扇形"),
+            ("pincer", "夾擊"),
+            ("surround", "包圍")
+        };
+
+        public static readonly (string id, string label)[] TrackingModeOptions =
+        {
+            ("high", "高"),
+            ("medium", "中"),
+            ("low", "低"),
+            ("high-low-low", "高低低"),
+            ("low-high-low", "低高低"),
+            ("low-low-high", "低低高"),
+            ("custom", "自訂")
+        };
+
+        public static readonly (string id, string label, float speed)[] SpeedPresetOptions =
+        {
+            ("high", "高", 155f),
+            ("medium", "中", 110f),
+            ("low", "低", 65f)
+        };
+
+        private static List<CustomTrajectoryPath> _customPaths;
+
+        public static event Action OnCustomPathsChanged;
+
+        public static IReadOnlyList<TrajectoryPreset> Presets => Templates;
+
+        public static List<CustomTrajectoryPath> CustomPaths
+        {
+            get
+            {
+                if (_customPaths == null) LoadCustomPaths();
+                return _customPaths;
+            }
+        }
+
+        public static void LoadCustomPaths()
+        {
+            _customPaths = new List<CustomTrajectoryPath>();
+            try
+            {
+                if (PlayerPrefs.HasKey(DraftsPrefsKey))
+                {
+                    string json = PlayerPrefs.GetString(DraftsPrefsKey, string.Empty);
+                    if (!string.IsNullOrEmpty(json))
+                    {
+                        DraftSaveBlob blob = JsonUtility.FromJson<DraftSaveBlob>(json);
+                        if (blob != null && blob.paths != null)
+                        {
+                            for (int i = 0; i < blob.paths.Count && _customPaths.Count < MaxCustomPaths; i++)
+                            {
+                                CustomTrajectoryPath p = SanitizeCustomPath(blob.paths[i], i);
+                                if (p != null) _customPaths.Add(p);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[BORDER] Failed to load trajectory drafts: {ex.Message}");
+            }
+
+            if (_customPaths.Count == 0)
+            {
+                _customPaths.Add(new CustomTrajectoryPath
+                {
+                    id = "route-1",
+                    name = "繞側路線",
+                    points = (Vector3[])GetPreset("left").LocalPoints.Clone()
+                });
+            }
+        }
+
+        public static void SaveCustomPaths()
+        {
+            if (_customPaths == null) LoadCustomPaths();
+            try
+            {
+                var blob = new DraftSaveBlob { paths = _customPaths };
+                PlayerPrefs.SetString(DraftsPrefsKey, JsonUtility.ToJson(blob));
+                PlayerPrefs.Save();
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[BORDER] Failed to save trajectory drafts: {ex.Message}");
+            }
+            OnCustomPathsChanged?.Invoke();
+        }
+
+        public static CustomTrajectoryPath FindCustomPath(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            List<CustomTrajectoryPath> list = CustomPaths;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (string.Equals(list[i].id, id, StringComparison.Ordinal)) return list[i];
+            }
+            return null;
+        }
+
+        public static CustomTrajectoryPath AddCustomPath()
+        {
+            List<CustomTrajectoryPath> list = CustomPaths;
+            if (list.Count >= MaxCustomPaths) return null;
+
+            string uid = "route-" + (DateTime.UtcNow.Ticks % 1000000).ToString("x");
+            var created = new CustomTrajectoryPath
+            {
+                id = uid,
+                name = $"新路線 {list.Count + 1}",
+                points = (Vector3[])GetPreset("direct").LocalPoints.Clone()
+            };
+            list.Add(created);
+            SaveCustomPaths();
+            return created;
+        }
+
+        public static bool DeleteCustomPath(int index)
+        {
+            List<CustomTrajectoryPath> list = CustomPaths;
+            if (list.Count <= 1 || index < 0 || index >= list.Count) return false;
+            list.RemoveAt(index);
+            SaveCustomPaths();
+            return true;
+        }
+
+        public static void ApplyTemplate(int pathIndex, string templateId)
+        {
+            List<CustomTrajectoryPath> list = CustomPaths;
+            if (pathIndex < 0 || pathIndex >= list.Count) return;
+            TrajectoryPreset tpl = GetPreset(templateId);
+            list[pathIndex].points = (Vector3[])tpl.LocalPoints.Clone();
+            SaveCustomPaths();
+        }
+
+        public static void RenameCustomPath(int pathIndex, string newName)
+        {
+            List<CustomTrajectoryPath> list = CustomPaths;
+            if (pathIndex < 0 || pathIndex >= list.Count) return;
+            string clean = string.IsNullOrWhiteSpace(newName) ? "未命名路線" : newName.Trim();
+            if (clean.Length > 30) clean = clean.Substring(0, 30);
+            list[pathIndex].name = clean;
+            SaveCustomPaths();
+        }
+
+        public static void SetCustomPathPoint(int pathIndex, int pointIndex, Vector3 pt, bool save = true)
+        {
+            List<CustomTrajectoryPath> list = CustomPaths;
+            if (pathIndex < 0 || pathIndex >= list.Count) return;
+            if (pointIndex < 0 || pointIndex >= 4) return;
+            pt.x = Mathf.Clamp(pt.x, -25f, 25f);
+            pt.y = Mathf.Clamp(pt.y, 0f, 20f);
+            pt.z = Mathf.Clamp(pt.z, -30f, 5f);
+            list[pathIndex].points[pointIndex] = pt;
+            if (save) SaveCustomPaths();
+        }
+
+        public static string NormalizePresetId(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return "direct";
+            string lower = id.Trim().ToLowerInvariant();
             return lower switch
             {
-                "straight" or "direct" => "straight",
-                "arc-right" or "right" => "arc-right",
-                "arc-left" or "left" => "arc-left",
-                "overhead-dive" or "above" => "overhead-dive",
-                "pincer-envelope" or "flank" or "surround" => "pincer-envelope",
-                _ => "straight"
+                "direct" or "straight" => "direct",
+                "left" or "arc-left" => "left",
+                "right" or "arc-right" => "right",
+                "above" or "overhead-dive" => "above",
+                "flank" or "pincer-envelope" or "surround" => "flank",
+                _ => "direct"
             };
         }
 
-        public static TrajectoryPreset GetPreset(string pathId)
+        public static string NormalizePathId(string pathId)
         {
-            string normalized = NormalizePathId(pathId);
-            for (int i = 0; i < _presets.Length; i++)
+            if (string.IsNullOrWhiteSpace(pathId)) return "direct";
+            if (FindCustomPath(pathId) != null) return pathId;
+            return NormalizePresetId(pathId);
+        }
+
+        public static TrajectoryPreset GetPreset(string presetId)
+        {
+            string norm = NormalizePresetId(presetId);
+            for (int i = 0; i < Templates.Length; i++)
             {
-                if (_presets[i].Id == normalized) return _presets[i];
+                if (Templates[i].Id == norm) return Templates[i];
             }
-            return _presets[0];
+            return Templates[0];
         }
 
         public static string GetDisplayName(string pathId)
         {
+            CustomTrajectoryPath custom = FindCustomPath(pathId);
+            if (custom != null) return custom.name;
             return GetPreset(pathId).DisplayName;
         }
 
-        public static string GetNextPresetId(string currentPathId)
+        public static string GetViperRouteDisplayName(WeaponTuneConfig cfg)
         {
-            string normalized = NormalizePathId(currentPathId);
-            for (int i = 0; i < _presets.Length; i++)
+            if (cfg == null) return "直線";
+            if (string.Equals(cfg.routeSource, "custom", StringComparison.OrdinalIgnoreCase))
             {
-                if (_presets[i].Id == normalized)
-                {
-                    return _presets[(i + 1) % _presets.Length].Id;
-                }
+                CustomTrajectoryPath custom = FindCustomPath(cfg.pathId);
+                return custom != null ? custom.name : "路線已刪除";
             }
-            return _presets[0].Id;
+            return GetPreset(cfg.routePreset).DisplayName;
         }
 
-        public static Vector3 SampleWorldPoint(
-            Vector3 start,
-            Vector3 target,
-            string pathId,
-            float t,
-            float lateralSign = 1f)
+        public static string GetHoundRouteDisplayName(string houndRoute)
         {
-            float clampedT = Mathf.Clamp01(t);
-            Vector3 delta = target - start;
-            float distance = delta.magnitude;
-            if (distance < 0.001f) return start;
-
-            TrajectoryPreset preset = GetPreset(pathId);
-            if (preset.Id == "straight")
+            for (int i = 0; i < HoundRouteOptions.Length; i++)
             {
-                return Vector3.Lerp(start, target, clampedT);
+                if (HoundRouteOptions[i].id == houndRoute) return HoundRouteOptions[i].label;
             }
-
-            Vector3[] worldCtrl = BuildWorldControlPoints(start, target, preset.LocalPoints, lateralSign);
-            return SampleArcLengthNormalizedCatmullRom(worldCtrl, clampedT);
+            return "子彈從上方攻擊";
         }
 
-        public static float EstimateWorldLength(
-            Vector3 start,
-            Vector3 target,
-            string pathId,
-            float lateralSign = 1f)
+        public static string GetTrackingDisplayName(string tracking)
         {
-            Vector3 delta = target - start;
-            float distance = delta.magnitude;
-            if (distance < 0.001f) return 0f;
+            for (int i = 0; i < TrackingModeOptions.Length; i++)
+            {
+                if (TrackingModeOptions[i].id == tracking) return TrackingModeOptions[i].label;
+            }
+            return "中";
+        }
 
-            TrajectoryPreset preset = GetPreset(pathId);
-            if (preset.Id == "straight") return distance;
+        public static Vector3 SamplePolyline(Vector3[] points, float t)
+        {
+            if (points == null || points.Length == 0) return Vector3.zero;
+            if (points.Length == 1) return points[0];
 
-            Vector3[] worldCtrl = BuildWorldControlPoints(start, target, preset.LocalPoints, lateralSign);
+            int segCount = points.Length - 1;
+            float[] lengths = new float[segCount];
             float total = 0f;
-            Vector3 prev = EvaluateCatmullRomChain(worldCtrl, 0f);
-            for (int i = 1; i <= ArcSamples; i++)
+            for (int i = 0; i < segCount; i++)
             {
-                Vector3 next = EvaluateCatmullRomChain(worldCtrl, (float)i / ArcSamples);
-                total += Vector3.Distance(prev, next);
-                prev = next;
+                lengths[i] = Vector3.Distance(points[i], points[i + 1]);
+                total += lengths[i];
             }
-            return Mathf.Max(distance, total);
-        }
+            if (total <= 0.0001f) return points[0];
 
-        private static Vector3[] BuildWorldControlPoints(
-            Vector3 start,
-            Vector3 target,
-            Vector3[] localPoints,
-            float lateralSign)
-        {
-            Vector3 delta = target - start;
-            float distance = delta.magnitude;
-            Vector3 forward = delta / distance;
-
-            Vector3 baseRight = Vector3.Cross(Vector3.up, forward);
-            if (baseRight.sqrMagnitude < 0.0001f)
+            float dist = Mathf.Clamp01(t) * total;
+            for (int i = 0; i < segCount; i++)
             {
-                baseRight = Vector3.right;
-            }
-            else
-            {
-                baseRight.Normalize();
-            }
-
-            Vector3 baseUp = Vector3.Cross(forward, baseRight).normalized;
-            float sign = Mathf.Approximately(lateralSign, 0f) ? 1f : Mathf.Sign(lateralSign);
-            float curveScale = Mathf.Clamp(distance, 8f, 52f);
-
-            Vector3[] result = new Vector3[localPoints.Length];
-            for (int i = 0; i < localPoints.Length; i++)
-            {
-                Vector3 lp = localPoints[i];
-                result[i] = start
-                    + forward * (lp.z * distance)
-                    + baseRight * (lp.x * curveScale * sign)
-                    + baseUp * (lp.y * curveScale);
-            }
-
-            result[0] = start;
-            result[result.Length - 1] = target;
-            return result;
-        }
-
-        private static Vector3 SampleArcLengthNormalizedCatmullRom(Vector3[] points, float t)
-        {
-            if (t <= 0f) return points[0];
-            if (t >= 1f) return points[points.Length - 1];
-
-            Vector3[] sampled = new Vector3[ArcSamples + 1];
-            float[] cumulative = new float[ArcSamples + 1];
-            sampled[0] = EvaluateCatmullRomChain(points, 0f);
-            cumulative[0] = 0f;
-
-            float totalLen = 0f;
-            for (int i = 1; i <= ArcSamples; i++)
-            {
-                sampled[i] = EvaluateCatmullRomChain(points, (float)i / ArcSamples);
-                totalLen += Vector3.Distance(sampled[i - 1], sampled[i]);
-                cumulative[i] = totalLen;
-            }
-
-            if (totalLen <= 0.0001f) return points[0];
-
-            float targetDist = t * totalLen;
-            for (int i = 1; i <= ArcSamples; i++)
-            {
-                if (cumulative[i] >= targetDist || i == ArcSamples)
+                if (dist <= lengths[i] || i == segCount - 1)
                 {
-                    float segLen = cumulative[i] - cumulative[i - 1];
-                    float localRatio = segLen > 0.00001f ? (targetDist - cumulative[i - 1]) / segLen : 0f;
-                    return Vector3.Lerp(sampled[i - 1], sampled[i], localRatio);
+                    float r = lengths[i] > 0.00001f ? dist / lengths[i] : 0f;
+                    return Vector3.Lerp(points[i], points[i + 1], r);
+                }
+                dist -= lengths[i];
+            }
+            return points[0];
+        }
+
+        public static float GetTrackingStrength(WeaponTuneConfig cfg, float progress)
+        {
+            if (cfg == null) return 0.5f;
+            int stage = Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(progress) * 3f), 0, 2);
+
+            if (string.Equals(cfg.tracking, "custom", StringComparison.OrdinalIgnoreCase))
+            {
+                if (cfg.trackingCustom != null && cfg.trackingCustom.Length == 3)
+                    return Mathf.Clamp01(cfg.trackingCustom[stage]);
+                return 0.5f;
+            }
+
+            return cfg.tracking switch
+            {
+                "high" => 1.0f,
+                "low" => 0.08f,
+                "high-low-low" => stage == 0 ? 1.0f : 0.08f,
+                "low-high-low" => stage == 1 ? 1.0f : 0.08f,
+                "low-low-high" => stage == 2 ? 1.0f : 0.08f,
+                _ => 0.5f
+            };
+        }
+
+        /// <summary>
+        /// Exact Unity left-handed port of createGuidance() in src/bullet-guidance.js.
+        /// Builds world-space waypoints for Viper (preset or custom 4-point route) and Hound (8 routes).
+        /// </summary>
+        public static BulletGuidanceData CreateGuidance(
+            TriggerType type,
+            WeaponTuneConfig cfg,
+            Vector3 origin,
+            Vector3 targetPoint,
+            int bulletIndex = 0)
+        {
+            if (type != TriggerType.Viper && type != TriggerType.Hound) return null;
+
+            Vector3 delta = targetPoint - origin;
+            float distance = delta.magnitude;
+            if (distance < 0.01f)
+            {
+                delta = Vector3.forward * 20f;
+                distance = 20f;
+            }
+            Vector3 forward = delta / distance;
+            float horiz = Mathf.Sqrt(delta.x * delta.x + delta.z * delta.z);
+            // Right vector in Unity Left-Handed coordinate space: Cross(Up, Forward) = (forward.z, 0, -forward.x)
+            Vector3 right = horiz > 0.0001f
+                ? new Vector3(delta.z / horiz, 0f, -delta.x / horiz)
+                : Vector3.right;
+
+            var waypoints = new List<Vector3>(4);
+
+            if (type == TriggerType.Viper)
+            {
+                Vector3[] source = null;
+                if (cfg != null && string.Equals(cfg.routeSource, "custom", StringComparison.OrdinalIgnoreCase))
+                {
+                    CustomTrajectoryPath custom = FindCustomPath(cfg.pathId);
+                    if (custom != null && custom.points != null && custom.points.Length == 4)
+                        source = custom.points;
+                }
+                if (source == null)
+                {
+                    string presetKey = cfg != null ? cfg.routePreset : "direct";
+                    source = GetPreset(presetKey).LocalPoints;
+                }
+
+                Vector3 first = source[0];
+                Vector3 last = source[source.Length - 1];
+                float span = last.z - first.z;
+
+                for (int i = 1; i < source.Length; i++)
+                {
+                    Vector3 p = source[i];
+                    float t = Mathf.Abs(span) > 0.0001f
+                        ? (p.z - first.z) / span
+                        : (float)i / (source.Length - 1);
+                    Vector3 basePt = Vector3.LerpUnclamped(origin, targetPoint, t);
+                    float side = p.x - (first.x + (last.x - first.x) * t);
+                    float height = p.y - (first.y + (last.y - first.y) * t);
+                    waypoints.Add(new Vector3(
+                        basePt.x + right.x * side,
+                        basePt.y + height,
+                        basePt.z + right.z * side));
+                }
+            }
+            else // Hound
+            {
+                string route = cfg != null ? cfg.houndRoute : "above";
+                float angle = bulletIndex * 2.3999632297f;
+                float offset = Mathf.Clamp(distance * 0.17f, 5f, 14f);
+                float side = (bulletIndex & 1) == 0 ? 1f : -1f;
+                Vector3 shift = route switch
+                {
+                    "direct" => Vector3.zero,
+                    "above" => Vector3.up * offset,
+                    "left" => -right * offset + Vector3.up * 1.5f,
+                    "right" => right * offset + Vector3.up * 1.5f,
+                    "cross" => right * (side * offset * 0.66f),
+                    "fan" => right * (Mathf.Cos(angle) * offset) + Vector3.up * 1.2f,
+                    "pincer" => right * (side * offset) + Vector3.up * 2f,
+                    _ => right * (Mathf.Cos(angle) * offset) + forward * (Mathf.Sin(angle) * offset * 0.6f)
+                        + Vector3.up * (4f + Mathf.Abs(Mathf.Sin(angle)) * 5f)
+                };
+                if (route != "direct")
+                {
+                    waypoints.Add(Vector3.Lerp(origin, targetPoint, 0.35f) + shift);
+                    if (route == "cross") waypoints.Add(Vector3.Lerp(origin, targetPoint, 0.72f) - shift);
+                    else if (route != "fan") waypoints.Add(targetPoint + shift);
                 }
             }
 
-            return points[points.Length - 1];
+            Vector3 prev = origin;
+            float total = 0f;
+            for (int i = 0; i < waypoints.Count; i++)
+            {
+                total += Vector3.Distance(prev, waypoints[i]);
+                prev = waypoints[i];
+            }
+            if (type == TriggerType.Hound)
+            {
+                total += Vector3.Distance(prev, targetPoint);
+            }
+
+            return new BulletGuidanceData
+            {
+                Type = type,
+                Waypoints = waypoints,
+                WaypointIndex = 0,
+                TotalLength = Mathf.Max(1f, total),
+                TrackedPoint = targetPoint,
+                Params = cfg != null ? cfg.Clone() : new WeaponTuneConfig { type = type }
+            };
         }
 
-        private static Vector3 EvaluateCatmullRomChain(Vector3[] pts, float u)
+        private static CustomTrajectoryPath SanitizeCustomPath(CustomTrajectoryPath raw, int index)
         {
-            int segmentCount = pts.Length - 1;
-            if (segmentCount <= 0) return pts[0];
+            if (raw == null) return null;
+            string id = string.IsNullOrWhiteSpace(raw.id) ? $"route-{index + 1}" : raw.id.Trim();
+            if (id.Length > 50) id = id.Substring(0, 50);
+            string name = string.IsNullOrWhiteSpace(raw.name) ? $"路線 {index + 1}" : raw.name.Trim();
+            if (name.Length > 30) name = name.Substring(0, 30);
 
-            float scaled = Mathf.Clamp01(u) * segmentCount;
-            int idx = Mathf.Min(Mathf.FloorToInt(scaled), segmentCount - 1);
-            float localT = scaled - idx;
-
-            Vector3 p0 = pts[Mathf.Max(0, idx - 1)];
-            Vector3 p1 = pts[idx];
-            Vector3 p2 = pts[Mathf.Min(pts.Length - 1, idx + 1)];
-            Vector3 p3 = pts[Mathf.Min(pts.Length - 1, idx + 2)];
-
-            float t2 = localT * localT;
-            float t3 = t2 * localT;
-
-            return 0.5f * (
-                (2f * p1) +
-                (-p0 + p2) * localT +
-                (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 +
-                (-p0 + 3f * p1 - 3f * p2 + p3) * t3
-            );
+            Vector3[] pts = new Vector3[4];
+            Vector3[] fallback = GetPreset("left").LocalPoints;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 v = (raw.points != null && i < raw.points.Length) ? raw.points[i] : fallback[i];
+                pts[i] = new Vector3(
+                    Mathf.Clamp(float.IsNaN(v.x) ? 0f : v.x, -25f, 25f),
+                    Mathf.Clamp(float.IsNaN(v.y) ? 1f : v.y, 0f, 20f),
+                    Mathf.Clamp(float.IsNaN(v.z) ? -i * 6f : v.z, -30f, 5f));
+            }
+            return new CustomTrajectoryPath { id = id, name = name, points = pts };
         }
     }
 }

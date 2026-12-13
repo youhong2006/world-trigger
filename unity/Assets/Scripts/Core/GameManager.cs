@@ -51,7 +51,7 @@ namespace BorderFieldSystem
         public bool IsInHQ { get; private set; } = false;
         public bool IsPaused { get; private set; } = false;
         public Vector3 SafeSpawnPoint { get; set; } = GameConfig.CityGroundReturn;
-        public float SafeSpawnYaw { get; set; } = 0f;
+        public float SafeSpawnYaw { get; set; } = 180f;
 
         public bool IsGameplayActive =>
             !IsPaused &&
@@ -92,6 +92,7 @@ namespace BorderFieldSystem
         {
             DiscoverReferences();
             BindCombatListeners();
+            gameObject.AddComponent<CoverField>();
             ApplySettings();
             ApplyDayNightLighting(IsDay);
 
@@ -100,7 +101,8 @@ namespace BorderFieldSystem
                 SetCursorLocked(false);
                 if (Manifest != null && Manifest.destinations != null && Manifest.destinations.Count > 0)
                 {
-                    SelectDestination(0);
+                    int defaultIdx = Manifest.destinations.Count > 1 ? 1 : 0;
+                    SelectDestination(defaultIdx);
                 }
                 else if (cameraRig != null)
                 {
@@ -114,6 +116,7 @@ namespace BorderFieldSystem
             UnbindCombatListeners();
             if (Instance == this)
             {
+                if (_hitStopUntil > 0f && !IsPaused) Time.timeScale = 1f;
                 Instance = null;
             }
         }
@@ -129,6 +132,15 @@ namespace BorderFieldSystem
             if (meleeCombat == null) meleeCombat = FindFirstObjectByType<MeleeCombat>();
             if (grasshopperTrigger == null) grasshopperTrigger = FindFirstObjectByType<GrasshopperTrigger>();
             if (battleSessionManager == null) battleSessionManager = FindFirstObjectByType<BattleSessionManager>();
+
+            if (BorderAudioSystem.Instance == null && FindFirstObjectByType<BorderAudioSystem>() == null)
+            {
+                gameObject.AddComponent<BorderAudioSystem>();
+            }
+            if (BorderCombatVFX.Instance == null && FindFirstObjectByType<BorderCombatVFX>() == null)
+            {
+                gameObject.AddComponent<BorderCombatVFX>();
+            }
 
             if (sunLight == null)
             {
@@ -178,6 +190,10 @@ namespace BorderFieldSystem
 
         private void HandleCriticalBailout(BodyPartId part)
         {
+            if (playerMotor != null)
+            {
+                BorderCombatVFX.Instance?.TriggerBailoutBeam(playerMotor.transform.position);
+            }
             Notify($"警告：{GameConfig.BodyPartDisplayName(part)}損毀 — 觸發緊急脫離 (Bail Out)");
             if (Mode != GameMode.Battle && Mode != GameMode.RangeChallenge)
             {
@@ -187,6 +203,10 @@ namespace BorderFieldSystem
 
         private void HandleTrionExhausted()
         {
+            if (playerMotor != null)
+            {
+                BorderCombatVFX.Instance?.TriggerBailoutBeam(playerMotor.transform.position);
+            }
             Notify("三離子耗盡 — 緊急脫離啟動");
             if (Mode != GameMode.Battle && Mode != GameMode.RangeChallenge)
             {
@@ -198,6 +218,22 @@ namespace BorderFieldSystem
         {
             if (string.IsNullOrEmpty(message)) return;
             OnToast?.Invoke(message);
+        }
+
+        private float _hitStopUntil;
+
+        public void BeginHitStop()
+        {
+            if (!IsGameplayActive) return;
+            _hitStopUntil = Time.unscaledTime + 0.04f;
+            Time.timeScale = 0f;
+        }
+
+        private void Update()
+        {
+            if (_hitStopUntil <= 0f || Time.unscaledTime < _hitStopUntil) return;
+            _hitStopUntil = 0f;
+            if (!IsPaused) Time.timeScale = 1f;
         }
 
         public void SetMode(GameMode newMode)
@@ -431,7 +467,7 @@ namespace BorderFieldSystem
                 {
                     sunLight.transform.rotation = Quaternion.Euler(46f, -34f, 0f);
                     sunLight.color = new Color(1.0f, 0.965f, 0.90f, 1f);
-                    sunLight.intensity = 1.35f;
+                    sunLight.intensity = 1.20f;
                 }
                 else
                 {
@@ -441,18 +477,39 @@ namespace BorderFieldSystem
                 }
             }
 
-            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            Material sky = RenderSettings.skybox;
             if (day)
             {
-                RenderSettings.ambientLight = new Color(0.54f, 0.62f, 0.72f, 1f);
-                RenderSettings.fogColor = new Color(0.70f, 0.81f, 0.92f, 1f);
-                RenderSettings.fogDensity = 0.0014f;
+                RenderSettings.ambientSkyColor = new Color(0.71f, 0.83f, 0.92f, 1f);
+                RenderSettings.ambientEquatorColor = new Color(0.57f, 0.67f, 0.75f, 1f);
+                RenderSettings.ambientGroundColor = new Color(0.35f, 0.40f, 0.46f, 1f);
+                RenderSettings.fogColor = new Color(0.675f, 0.804f, 0.851f, 1f);
+                RenderSettings.fogDensity = 0.00032f;
+                if (sky != null && sky.HasProperty("_TopColor"))
+                {
+                    sky.SetColor("_TopColor", new Color(0.259f, 0.561f, 0.820f, 1f));
+                    sky.SetColor("_MidColor", new Color(0.447f, 0.710f, 0.894f, 1f));
+                    sky.SetColor("_HorizonColor", new Color(0.675f, 0.804f, 0.851f, 1f));
+                    sky.SetColor("_GroundColor", new Color(0.675f, 0.804f, 0.851f, 1f));
+                    sky.SetFloat("_SunGlowIntensity", 0.28f);
+                }
             }
             else
             {
-                RenderSettings.ambientLight = new Color(0.11f, 0.16f, 0.25f, 1f);
+                RenderSettings.ambientSkyColor = new Color(0.14f, 0.21f, 0.34f, 1f);
+                RenderSettings.ambientEquatorColor = new Color(0.09f, 0.14f, 0.22f, 1f);
+                RenderSettings.ambientGroundColor = new Color(0.05f, 0.07f, 0.12f, 1f);
                 RenderSettings.fogColor = new Color(0.055f, 0.095f, 0.165f, 1f);
-                RenderSettings.fogDensity = 0.0024f;
+                RenderSettings.fogDensity = 0.00065f;
+                if (sky != null && sky.HasProperty("_TopColor"))
+                {
+                    sky.SetColor("_TopColor", new Color(0.027f, 0.078f, 0.149f, 1f));
+                    sky.SetColor("_MidColor", new Color(0.078f, 0.153f, 0.243f, 1f));
+                    sky.SetColor("_HorizonColor", new Color(0.137f, 0.235f, 0.314f, 1f));
+                    sky.SetColor("_GroundColor", new Color(0.137f, 0.235f, 0.314f, 1f));
+                    sky.SetFloat("_SunGlowIntensity", 0.04f);
+                }
             }
         }
 
@@ -480,7 +537,7 @@ namespace BorderFieldSystem
                 if (Manifest != null)
                 {
                     SafeSpawnPoint = Manifest.cityGroundReturn.ToVector3();
-                    SafeSpawnYaw = 0f;
+                    SafeSpawnYaw = 180f;
                 }
 
                 if (Mode == GameMode.HQInterior)
