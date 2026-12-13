@@ -534,6 +534,7 @@ namespace BorderFieldSystem.Editor
                 AssetDatabase.AddObjectToAsset(bloom, profile);
             }
             bloom.active = true;
+            bloom.clamp.Override(4f);
             bloom.threshold.Override(1.12f);
             bloom.intensity.Override(0.42f);
             bloom.scatter.Override(0.62f);

@@ -91,7 +91,9 @@ Shader "BORDER/TrionHolo"
                 VertexPositionInputs posInputs = GetVertexPositionInputs(input.positionOS.xyz);
                 output.positionCS = posInputs.positionCS;
                 output.positionWS = posInputs.positionWS;
-                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                // A degenerate procedural vertex can have no normal. Avoid normalize(0) in the vertex stage.
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS, false);
+                output.normalWS = normalWS * rsqrt(max(dot(normalWS, normalWS), 1e-8));
                 output.uv = input.uv;
                 output.fogFactor = ComputeFogFactor(posInputs.positionCS.z);
 
@@ -103,7 +105,7 @@ Shader "BORDER/TrionHolo"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
-                half3 normalWS = SafeNormalize(input.normalWS);
+                float3 normalWS = SafeNormalize((float3)input.normalWS);
                 half3 viewDirWS = SafeNormalize(GetWorldSpaceViewDir(input.positionWS));
 
                 // Double-sided Fresnel rim glow so Cull Off cubes, shields, and portals glow cleanly on both faces.

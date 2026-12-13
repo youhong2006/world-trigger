@@ -183,6 +183,7 @@ namespace BorderFieldSystem
             tipGo.transform.SetParent(_bladeRoot.transform, false);
             tipGo.transform.localPosition = new Vector3(0f, 1.32f, 0f);
             _bladeTrail = tipGo.AddComponent<TrailRenderer>();
+            _bladeTrail.generateLightingData = true;
             _bladeTrail.time = 0.24f;
             _bladeTrail.minVertexDistance = 0.04f;
             _bladeTrail.startWidth = 0.48f;

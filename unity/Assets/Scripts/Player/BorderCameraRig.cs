@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace BorderFieldSystem
 {
@@ -57,6 +58,8 @@ namespace BorderFieldSystem
                 camGo.AddComponent<AudioListener>();
             }
 
+            // Reject invalid HDR samples before the bloom downsample spreads them across the frame.
+            mainCamera.GetUniversalAdditionalCameraData().stopNaN = true;
             mainCamera.nearClipPlane = 0.08f;
             _targetDistance = Mathf.Clamp(defaultDistance, MinDistance, MaxDistance);
             _currentDistance = _targetDistance;

@@ -8,6 +8,7 @@
 
 | 版本 | 日期（台灣） | 遊戲提交 | 內容 |
 | --- | --- | --- | --- |
+| [V1.0.13](https://github.com/youhong2006/world-trigger/tree/V1.0.13) | 2026-12-13 | 以 `V1.0.13` 標籤為準 | 修正六角盾與弧月刀氣網格法線相消引起的黑斑與大面積白光，補上光帶的光照資料、限制 Bloom 高亮值並啟用相機異常像素過濾。透過 Unity MCP 在 7F 驗證第一、第三人稱 HDR 畫面。 |
 | [V1.0.12](https://github.com/youhong2006/world-trigger/tree/V1.0.12) | 2026-12-13 | 以 `V1.0.12` 標籤為準 | Unity 6 加入 64 分割、展開擴散度、15 m/s 低速彈幕與雙側射擊。Q 點按連跳、長按放置、近牆蹬踏。單盾反擊、全周盾、H 旋空 22 m、命中停頓與刀鞘。獵犬八種彈道及三段追蹤圖、雙列觸發槽，三門市與 7F 的訓練柱及掩體可切割或擊碎。Unity 6000.3.11f1 無畫面 Play Mode 測試確認雙側 128 發、單盾反擊、全周防禦、牆面偵測、空間切割與載入 7F。網頁版 172 項測試通過。 |
 | [V1.0.11](https://github.com/youhong2006/world-trigger/tree/V1.0.11) | 2026-12-11 | 以 `V1.0.11` 標籤為準 | 新增 itch.io 專用相對路徑網頁建置指令 `npm run build:itch`（`vite build --base=./ --outDir dist-itch`，修正 iframe 子目錄資源路徑），並升級 `.github/workflows/deploy-itch.yml` 支援在尚未建置 Unity 6 WebGL 前即自動將目前可遊玩的網頁版推送至 `youhong2006/world-trigger:html5`（待日後推送 `unity/WebGLBuild/` 後自動無縫切換為 Unity 6 WebGL 版本）；同步於 GitHub Release `V1.0.11` 附上可直接拖曳上傳 itch.io 遊玩的 `world-trigger-V1.0.11-itch-html5.zip`。 |
 | [V1.0.10](https://github.com/youhong2006/world-trigger/tree/V1.0.10) | 2026-12-11 | 以 `V1.0.10` 標籤為準 | 新增完整 **Unity 6（URP 17）動漫渲染版專案（`unity/`）與本機測試 → GitHub 備份 → 網頁版／itch.io 自動同步管線**：以 `scripts/export-unity-assets.mjs` 與 `scripts/export-unity-textures.py` 匯出三門市地形聚落（`MikadoTerrain.glb`）、V1.0.9 動漫細節打磨版 BORDER 本部外觀與 350 m 真實頂樓（`BorderHQ_Exterior.glb`）、全 14 層獨立 BORDER 總部室內模型（`Floor_1F.glb`～`Floor_B3.glb`）、`adult-explorer.glb` 角色模型、6 張高解析 PNG BORDER 專屬貼圖與 Unity 左手座標 `hq_manifest.json`；撰寫 Unity 6 URP 17 動漫賽璐璐三階著色器（`BorderCelLit.shader`）、RenderGraph 深度＋法線全螢幕動漫描邊（`BorderAnimeOutlineFeature.cs` + `BorderAnimeOutline.shader`）與三離子全息光幕著色器（`BorderTrionHolo.shader`）；完整移植 20 支 C# 系統（高速移動與蚱蜢、四種子彈／分割／彈道規劃、刀劍連擊招架與六部位損傷、AI 單人實戰與固定靶挑戰、14 層電梯與雙向頂樓傳送、《境界觸發者》軍事戰術終端 UI）及 Unity 編輯器一鍵場景組裝＋WebGL/itch.io ZIP 打包工具（`WorldTriggerProjectBuilder.cs`）；並補齊 `scripts/sync-unity-backup.bat`/`.sh`、更新 `.github/workflows/pages.yml`（自動同步 `unity/WebGLBuild/` 至 `/world-trigger/unity/`）與新增 `.github/workflows/deploy-itch.yml`（`butler` 自動推送 `youhong2006/world-trigger:html5`）。20 支 Unity C# 腳本通過嚴格 C# 9.0 Roslyn 跨檔編譯零警告零錯誤驗證，既有網頁版 172 項測試與 Vite 建置全數通過。 |
@@ -22,13 +23,13 @@
 | [V1.0.1](https://github.com/youhong2006/world-trigger/tree/V1.0.1) | 2026-10-24 | 以 `V1.0.1` 標籤為準 | 城市基地改為實心，正門雙向傳送至獨立 BORDER 世界；重要設施、專用碰撞、電梯及 SIM-01 保留。 |
 | [V1.0.0](https://github.com/youhong2006/world-trigger/tree/V1.0.0) | 2026-10-24 | `505ce6c3192da3e7c544a5d7bb554738a9ba78d0` | 初始備份；包含單一大型地下機庫、特殊設施、四處獨立交通核心、中文導覽、問題位置紀錄與網格訓練場。159 項測試及瀏覽器操作檢查通過。 |
 
-[下載最新 V1.0.12 ZIP](https://github.com/youhong2006/world-trigger/archive/refs/tags/V1.0.12.zip)；[下載 itch.io 網頁遊玩包](https://github.com/youhong2006/world-trigger/releases/download/V1.0.11/world-trigger-V1.0.11-itch-html5.zip)；[下載 V1.0.0 ZIP](https://github.com/youhong2006/world-trigger/archive/refs/tags/V1.0.0.zip)。下載後依 README 安裝依賴及啟動。
+[下載最新 V1.0.13 ZIP](https://github.com/youhong2006/world-trigger/archive/refs/tags/V1.0.13.zip)；[下載 itch.io 網頁遊玩包](https://github.com/youhong2006/world-trigger/releases/download/V1.0.11/world-trigger-V1.0.11-itch-html5.zip)；[下載 V1.0.0 ZIP](https://github.com/youhong2006/world-trigger/archive/refs/tags/V1.0.0.zip)。下載後依 README 安裝依賴及啟動。
 
 ## 下次修正的發布方式
 
-1. 核對 GitHub 最新版本；下一版預定為 `V1.0.13`。
+1. 核對 GitHub 最新版本；下一版預定為 `V1.0.14`。
 2. 完成修正，同步更新 `package.json` 及 `package-lock.json` 的套件版本，並在上表新增紀錄。
-3. 完成相關驗證，提交程式後建立對應附註標籤，例如 `git tag -a V1.0.13 -m "V1.0.13: 修正內容"`。
+3. 完成相關驗證，提交程式後建立對應附註標籤，例如 `git tag -a V1.0.14 -m "V1.0.14: 修正內容"`。
 4. 上傳提交與標籤，確認 GitHub 備份存在；若有更新網站，再確認 Pages 部署結果。
 
 本次版本規則文件是後補的管理紀錄；`V1.0.0` 直接指向已驗證的遊戲提交 `505ce6c`。

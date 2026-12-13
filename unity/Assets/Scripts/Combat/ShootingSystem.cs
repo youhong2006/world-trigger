@@ -465,6 +465,7 @@ namespace BorderFieldSystem
 
                 // Glowing Trion beam trail ribbon (makes Asteroid, curving Viper & homing Hound trajectories pop!)
                 TrailRenderer tr = visual.AddComponent<TrailRenderer>();
+                tr.generateLightingData = true;
                 tr.time = type == TriggerType.Viper ? 0.38f : (type == TriggerType.Hound ? 0.32f : 0.20f);
                 tr.minVertexDistance = 0.08f;
                 tr.startWidth = cubeScale * 1.15f;
@@ -581,6 +582,7 @@ namespace BorderFieldSystem
             {
                 var lineGo = new GameObject("ViperTrajectoryPreview");
                 _viperPreviewLine = lineGo.AddComponent<LineRenderer>();
+                _viperPreviewLine.generateLightingData = true;
                 _viperPreviewLine.useWorldSpace = true;
                 _viperPreviewLine.startWidth = 0.075f;
                 _viperPreviewLine.endWidth = 0.035f;

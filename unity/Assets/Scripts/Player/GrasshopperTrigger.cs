@@ -127,6 +127,7 @@ namespace BorderFieldSystem
             var rimGo = new GameObject("HexRim");
             rimGo.transform.SetParent(parent.transform, false);
             LineRenderer lr = rimGo.AddComponent<LineRenderer>();
+            lr.generateLightingData = true;
             lr.useWorldSpace = false;
             lr.loop = true;
             lr.positionCount = 6;

@@ -175,6 +175,10 @@ namespace BorderFieldSystem
                     cyan * 2.2f,
                     transparent: true);
 
+            // Each plane has one face. Rendering both sides avoids opposite normals cancelling out.
+            _slashMat.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+            if (_shieldMat.HasProperty("_Cull")) _shieldMat.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+
             _shieldVisual = new GameObject("TrionShieldBarrier");
             MeshFilter mf = _shieldVisual.AddComponent<MeshFilter>();
             mf.sharedMesh = _shieldHexMesh;
@@ -185,6 +189,7 @@ namespace BorderFieldSystem
             var rimGo = new GameObject("ShieldRim");
             rimGo.transform.SetParent(_shieldVisual.transform, false);
             LineRenderer lr = rimGo.AddComponent<LineRenderer>();
+            lr.generateLightingData = true;
             lr.useWorldSpace = false;
             lr.loop = true;
             lr.positionCount = 6;
@@ -193,13 +198,14 @@ namespace BorderFieldSystem
             lr.sharedMaterial = _slashMat;
             for (int i = 0; i < 6; i++)
             {
-                float a = (i * 60f + 30f) * Mathf.Deg2Rad;
+                float a = i * 60f * Mathf.Deg2Rad;
                 lr.SetPosition(i, new Vector3(Mathf.Cos(a) * 0.98f, Mathf.Sin(a) * 0.98f, 0f));
             }
 
             _shieldVisual.SetActive(false);
             _shieldVisual.transform.SetParent(transform, true);
             _gold = GameManager.CreateTrionMaterial(new Color(1f, 0.78f, 0.18f), new Color(3.5f, 2.3f, 0.38f));
+            _gold.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
             _sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             _sphere.name = "Full Guard";
             _sphere.GetComponent<Collider>().enabled = false;
@@ -766,7 +772,8 @@ namespace BorderFieldSystem
             Mesh mesh = new Mesh { name = "BladeSlashArcMesh" };
             int vertCount = (segments + 1) * 2;
             Vector3[] verts = new Vector3[vertCount];
-            int[] tris = new int[segments * 12]; // double-sided
+            Vector3[] normals = new Vector3[vertCount];
+            int[] tris = new int[segments * 6];
 
             float startRad = -arcDeg * 0.5f * Mathf.Deg2Rad;
             float stepRad = (arcDeg * Mathf.Deg2Rad) / segments;
@@ -779,6 +786,7 @@ namespace BorderFieldSystem
                 float taper = Mathf.Sin((float)i / segments * Mathf.PI);
                 float rIn = Mathf.Lerp(outerRadius, innerRadius, taper);
 
+                normals[i * 2] = normals[i * 2 + 1] = Vector3.up;
                 verts[i * 2] = new Vector3(sin * rIn, 0f, cos * rIn);
                 verts[i * 2 + 1] = new Vector3(sin * outerRadius, 0f, cos * outerRadius);
             }
@@ -791,18 +799,13 @@ namespace BorderFieldSystem
                 int i2 = i0 + 2;
                 int i3 = i0 + 3;
 
-                // Top face
                 tris[ti++] = i0; tris[ti++] = i1; tris[ti++] = i3;
                 tris[ti++] = i0; tris[ti++] = i3; tris[ti++] = i2;
-
-                // Bottom face
-                tris[ti++] = i0; tris[ti++] = i3; tris[ti++] = i1;
-                tris[ti++] = i0; tris[ti++] = i2; tris[ti++] = i3;
             }
 
             mesh.vertices = verts;
             mesh.triangles = tris;
-            mesh.RecalculateNormals();
+            mesh.normals = normals;
             mesh.RecalculateBounds();
             return mesh;
         }
@@ -818,15 +821,13 @@ namespace BorderFieldSystem
                 verts[i + 1] = new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius, 0f);
             }
 
-            int[] tris = new int[36];
+            int[] tris = new int[18];
             int ti = 0;
             for (int i = 0; i < 6; i++)
             {
                 int next = (i + 1) % 6;
                 // Front
                 tris[ti++] = 0; tris[ti++] = 1 + i; tris[ti++] = 1 + next;
-                // Back
-                tris[ti++] = 0; tris[ti++] = 1 + next; tris[ti++] = 1 + i;
             }
 
             mesh.vertices = verts;
